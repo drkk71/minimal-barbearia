@@ -40,6 +40,21 @@ async function expectSelectedSlotContrast(slot: Locator) {
   expect(contrastRatio(styles.color, styles.backgroundColor)).toBeGreaterThanOrEqual(4.5);
 }
 
+async function expectCenteredDialog(page: Page, dialog: Locator) {
+  await expect(dialog).toBeVisible();
+  const box = await dialog.boundingBox();
+  expect(box).not.toBeNull();
+  const { innerWidth, innerHeight } = await page.evaluate(() => ({ innerWidth: window.innerWidth, innerHeight: window.innerHeight }));
+  expect(Math.abs(box!.x - (innerWidth - (box!.x + box!.width)))).toBeLessThanOrEqual(1);
+  expect(box!.x).toBeGreaterThanOrEqual(0);
+  expect(box!.y).toBeGreaterThanOrEqual(0);
+  expect(box!.x + box!.width).toBeLessThanOrEqual(innerWidth);
+  expect(box!.y + box!.height).toBeLessThanOrEqual(innerHeight);
+  const title = dialog.getByRole("heading", { level: 2 });
+  await expect(title).toHaveCSS("font-weight", "700");
+  await expect(title).toHaveCSS("font-family", /Syne/i);
+}
+
 test("escolhe serviços sem barreira de login", async ({ page }) => {
   await page.goto("/agendar?barber=thiago");
   await expect(page.getByRole("heading", { name: "Escolha seus serviços" })).toBeVisible();
@@ -135,7 +150,8 @@ test("cliente cria conta, usa pacote, confirma, baixa calendário, remarca e can
     await page.getByRole("button", { name: "Próximos", exact: true }).click();
     await page.getByRole("button", { name: "Remarcar", exact: true }).click();
     const dialog = page.getByRole("dialog");
-    await expect(dialog).toBeVisible();
+    await expectCenteredDialog(page, dialog);
+    await page.screenshot({ path: testInfo.outputPath("remarcar-dialog.png") });
     await page.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
     await expect(page.getByRole("button", { name: "Remarcar", exact: true })).toBeFocused();
