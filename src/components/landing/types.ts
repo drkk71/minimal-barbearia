@@ -1,3 +1,13 @@
+export interface LandingServicePromotion {
+  id: string;
+  title: string;
+  promoPriceCents: number;
+  daysOfWeek: number[];
+  endsAtIso: string;
+  showOnLanding: boolean;
+  isActiveToday: boolean;
+}
+
 export interface LandingServiceItem {
   id: string;
   name: string;
@@ -6,13 +16,34 @@ export interface LandingServiceItem {
   durationMinutes: number;
   basePriceCents: number;
   priceCents: number;
-  promotion: {
-    id: string;
-    title: string;
-    description: string | null;
-    endsAtIso: string;
-    showOnLanding: boolean;
-  } | null;
+  landingPromotion: LandingServicePromotion | null;
+}
+
+const WEEKDAY_LABELS = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"] as const;
+
+export function isSegQuaDays(daysOfWeek: number[]): boolean {
+  return (
+    daysOfWeek.length === 3 &&
+    daysOfWeek.includes(1) &&
+    daysOfWeek.includes(2) &&
+    daysOfWeek.includes(3)
+  );
+}
+
+export function formatWeekdaysShort(daysOfWeek: number[]): string {
+  if (isSegQuaDays(daysOfWeek)) return "Seg a Qua";
+  return [...daysOfWeek]
+    .sort((a, b) => a - b)
+    .map((day) => WEEKDAY_LABELS[day] ?? "")
+    .filter(Boolean)
+    .join(" · ");
+}
+
+export function formatDiscountOff(discountCents: number): string {
+  if (discountCents % 100 === 0) {
+    return `-R$ ${discountCents / 100}`;
+  }
+  return `-R$ ${(discountCents / 100).toFixed(2).replace(".", ",")}`;
 }
 
 export interface LandingPackageItem {

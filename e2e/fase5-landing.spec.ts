@@ -82,11 +82,51 @@ test.describe("Fase 5 — Landing Page Premium (/)", () => {
     });
     expect(jsonLd.hasMap).toContain("-21.09706497,-45.09000778");
 
-    // Real DB services (18 seed services) + category tabs filtering
+    // Real DB services (18 seed services) + Seg a Qua automatic promotion + category tabs filtering
     const serviceSection = page.locator("#servicos");
     await expect(serviceSection.getByRole("tab", { name: /Todos/i })).toHaveAttribute("aria-selected", "true");
-    await expect(serviceSection.getByRole("heading", { name: "Corte e Barba", exact: true })).toBeVisible();
-    await expect(serviceSection.getByRole("heading", { name: "Barboterapia", exact: true })).toBeVisible();
+    await expect(serviceSection.locator("article[data-service-name]")).toHaveCount(18);
+    await expect(serviceSection.locator('article[data-has-promo="true"]')).toHaveCount(5);
+    await expect(serviceSection.locator("del")).toHaveCount(5);
+
+    const promoBanner = serviceSection.getByTestId("seg-qua-promo-banner");
+    await expect(promoBanner).toBeVisible();
+    await expect(promoBanner).toContainText("PROMOÇÃO AUTOMÁTICA · SEGUNDA A QUARTA");
+    await expect(promoBanner).toContainText(
+      "R$ 5,00 de desconto nos 5 serviços principais. De quinta a sábado, valor padrão cheio.",
+    );
+
+    const promoServices = [
+      { name: "Corte", base: "R$ 35,00", promo: "R$ 30,00" },
+      { name: "Corte e Barba", base: "R$ 55,00", promo: "R$ 50,00" },
+      { name: "Corte, Barba e Sobrancelha", base: "R$ 60,00", promo: "R$ 55,00" },
+      { name: "Corte e Sobrancelha", base: "R$ 43,00", promo: "R$ 38,00" },
+      { name: "Barba", base: "R$ 25,00", promo: "R$ 20,00" },
+    ];
+    for (const item of promoServices) {
+      const card = serviceSection.locator(`article[data-service-name="${item.name}"]`);
+      await expect(card).toBeVisible();
+      await expect(card).toHaveAttribute("data-has-promo", "true");
+      await expect(card).toContainText("PROMO · SEG A QUA (-R$ 5)");
+      await expect(card.locator("del")).toHaveText(item.base);
+      await expect(card).toContainText(item.promo);
+      await expect(card).toContainText(`Seg a Qua · ${item.base} Qui–Sáb`);
+    }
+
+    const regularServices = [
+      { name: "Pezinho", price: "R$ 15,00" },
+      { name: "Barboterapia", price: "R$ 30,00" },
+      { name: "Corte Infantil", price: "R$ 35,00" },
+    ];
+    for (const item of regularServices) {
+      const card = serviceSection.locator(`article[data-service-name="${item.name}"]`);
+      await expect(card).toBeVisible();
+      await expect(card).toHaveAttribute("data-has-promo", "false");
+      await expect(card.locator("del")).toHaveCount(0);
+      await expect(card).not.toContainText("PROMO");
+      await expect(card).not.toContainText("Seg a Qua");
+      await expect(card).toContainText(item.price);
+    }
 
     await serviceSection.getByRole("tab", { name: /Barba/i }).click();
     await expect(serviceSection.getByRole("tab", { name: /Barba/i })).toHaveAttribute("aria-selected", "true");
@@ -158,12 +198,17 @@ test.describe("Fase 5 — Landing Page Premium (/)", () => {
     await expect(locationSection.getByText("Rua Fernão Dias, 308A — Centro")).toBeVisible();
     await expect(locationSection.getByText("08:00 às 20:00")).toBeVisible();
 
-    // FAQ accordion interaction
+    // FAQ accordion interaction (including Seg-Qua promotion rule)
     const faqSection = page.locator("#duvidas");
     await faqSection.scrollIntoViewIfNeeded();
     const secondSummary = faqSection.locator("summary", { hasText: "Posso escolher qualquer barbeiro?" });
     await secondSummary.click();
     await expect(faqSection.getByText(/Qualquer disponível/)).toBeVisible();
+    const promoFaqSummary = faqSection.locator("summary", {
+      hasText: "Como funciona a promoção de segunda a quarta?",
+    });
+    await promoFaqSummary.click();
+    await expect(faqSection.getByText(/recebem R\$ 5,00 de desconto automático/)).toBeVisible();
 
     // F5-02: Clear tonal separation between FAQ (#0A0A0A), Final CTA (#F4F3EF), and Footer (#050505)
     const finalCtaSection = page.locator("#agendar-agora");
@@ -242,6 +287,8 @@ test.describe("Fase 5 — Landing Page Premium (/)", () => {
     await page.goto("/", { waitUntil: "domcontentloaded" });
 
     await expect(page.getByRole("heading", { level: 1, name: "Corte preciso. Visual sem excesso." })).toBeVisible();
+    await expect(page.locator("#servicos").getByTestId("seg-qua-promo-banner")).toBeVisible();
+    await expect(page.locator('#servicos article[data-service-name="Corte"] del')).toHaveText("R$ 35,00");
     await expect(page.locator("#servicos").getByRole("heading", { name: "Corte e Barba", exact: true })).toBeVisible();
     await expect(page.locator("#pacotes").getByRole("heading", { name: "4x Cortes e Barba" })).toBeVisible();
     await expect(page.locator("#barbeiros").getByRole("heading", { name: "Thiago" })).toBeVisible();

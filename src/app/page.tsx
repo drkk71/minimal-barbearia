@@ -21,7 +21,7 @@ import {
   type LandingPackageItem,
   type LandingServiceItem,
 } from "@/components/landing/types";
-import { pickPromotion } from "@/lib/booking/pricing";
+import { listCatalog } from "@/lib/booking/pricing";
 import { prisma } from "@/lib/prisma";
 
 export const dynamic = "force-dynamic";
@@ -38,10 +38,14 @@ export const metadata: Metadata = {
   },
 };
 
-function getTodayGroup(now: Date, timeZone: string): "weekday" | "saturday" | "sunday" {
+function getTodayWeekday(now: Date, timeZone: string): number {
   const weekday = new Intl.DateTimeFormat("en-US", { weekday: "short", timeZone }).format(now);
-  if (weekday === "Sat") return "saturday";
-  if (weekday === "Sun") return "sunday";
+  return ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"].indexOf(weekday);
+}
+
+function getTodayGroup(todayWeekday: number): "weekday" | "saturday" | "sunday" {
+  if (todayWeekday === 6) return "saturday";
+  if (todayWeekday === 0) return "sunday";
   return "weekday";
 }
 
@@ -87,21 +91,10 @@ const BARBER_SHOP_JSON_LD = {
 
 export default async function HomePage() {
   const now = new Date();
+  const nowMs = now.getTime();
 
-  const [rawServices, rawPackages, rawBarbers, settings] = await Promise.all([
-    prisma.service.findMany({
-      where: { isActive: true },
-      include: {
-        promotions: {
-          where: {
-            isActive: true,
-            startsAt: { lte: now },
-            endsAt: { gte: now },
-          },
-        },
-      },
-      orderBy: [{ sortOrder: "asc" }, { name: "asc" }],
-    }),
+  const [catalogServices, rawPackages, rawBarbers, settings] = await Promise.all([
+    listCatalog(now),
     prisma.package.findMany({
       where: { isActive: true },
       include: {
@@ -126,25 +119,52 @@ export default async function HomePage() {
   ]);
 
   const timezone = settings?.timezone || "America/Sao_Paulo";
-  const todayGroup = getTodayGroup(now, timezone);
+  const todayWeekday = getTodayWeekday(now, timezone);
+  const todayGroup = getTodayGroup(todayWeekday);
 
-  const services: LandingServiceItem[] = rawServices.map((svc) => {
-    const best = pickPromotion(svc.priceCents, svc.promotions, now);
+  const services: LandingServiceItem[] = catalogServices.map((svc) => {
+    const eligiblePromos = svc.promotions
+      .filter(
+        (p) =>
+          p.showOnLanding &&
+          p.startsAt.getTime() <= nowMs &&
+          nowMs <= p.endsAt.getTime() &&
+          p.promoPriceCents < svc.basePriceCents,
+      )
+      .map((p) => ({
+        ...p,
+        isActiveToday: p.daysOfWeek.length === 0 || p.daysOfWeek.includes(todayWeekday),
+      }))
+      .sort((a, b) => {
+        if (a.promoPriceCents !== b.promoPriceCents) {
+          return a.promoPriceCents - b.promoPriceCents;
+        }
+        const aUnrestricted = a.daysOfWeek.length === 0 ? 0 : 1;
+        const bUnrestricted = b.daysOfWeek.length === 0 ? 0 : 1;
+        if (aUnrestricted !== bUnrestricted) return aUnrestricted - bUnrestricted;
+        if (a.isActiveToday !== b.isActiveToday) return a.isActiveToday ? -1 : 1;
+        return 0;
+      });
+
+    const featuredPromo = eligiblePromos[0] ?? null;
+
     return {
-      id: svc.id,
+      id: svc.serviceId,
       name: svc.name,
       category: svc.category,
       description: svc.description,
       durationMinutes: svc.durationMinutes,
-      basePriceCents: svc.priceCents,
-      priceCents: best?.priceCents ?? svc.priceCents,
-      promotion: best
+      basePriceCents: svc.basePriceCents,
+      priceCents: svc.priceCents,
+      landingPromotion: featuredPromo
         ? {
-            id: best.promotion.id,
-            title: best.promotion.title,
-            description: best.promotion.description,
-            endsAtIso: best.promotion.endsAt.toISOString(),
-            showOnLanding: best.promotion.showOnLanding,
+            id: featuredPromo.id,
+            title: featuredPromo.title,
+            promoPriceCents: featuredPromo.promoPriceCents,
+            daysOfWeek: featuredPromo.daysOfWeek,
+            endsAtIso: featuredPromo.endsAt.toISOString(),
+            showOnLanding: featuredPromo.showOnLanding,
+            isActiveToday: featuredPromo.isActiveToday,
           }
         : null,
     };
@@ -189,7 +209,7 @@ export default async function HomePage() {
       <main id="conteudo">
         <HeroSection />
         <ExperienceSection />
-        <ServicesSection services={services} timezone={timezone} />
+        <ServicesSection services={services} timezone={timezone} todayWeekday={todayWeekday} />
         <PackagesSection packages={packages} />
         <BarbersSection barbers={barbers} />
         <BeforeAfterSection />

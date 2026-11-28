@@ -25,6 +25,10 @@ const FAQ_ITEMS = [
     a: "Não. O pagamento é feito na barbearia, ao final do atendimento: dinheiro, Pix, débito (Visa, Master) ou crédito (Visa, Master, Elo e outros).",
   },
   {
+    q: "Como funciona a promoção de segunda a quarta?",
+    a: "De segunda a quarta, os 5 serviços principais (Corte, Corte e Barba, Corte, Barba e Sobrancelha, Corte e Sobrancelha e Barba) recebem R$ 5,00 de desconto automático conforme a data do agendamento. De quinta a sábado vale o valor padrão cheio, e os demais 13 serviços seguem com preço normal.",
+  },
+  {
     q: "Como compro e ativo um pacote?",
     a: "Na barbearia. Você paga o pacote presencialmente e o Thiago ativa na sua conta. A partir daí, os créditos aparecem em Minha conta e podem ser usados ao confirmar os próximos agendamentos.",
   },
@@ -46,7 +50,7 @@ const FAQ_ITEMS = [
   },
   {
     q: "Posso marcar mais de um serviço de uma vez?",
-    a: "Pode. Selecione quantos quiser — o agendamento soma a duração e o valor e só mostra horários em que tudo cabe sem pressa.",
+    a: "Pode. Selecione quantos quiser — o agendamento soma a duração e o valor (já aplicando o desconto automático de segunda a quarta quando você escolhe esses dias) e só mostra horários em que tudo cabe sem pressa.",
   },
 ] as const;
 

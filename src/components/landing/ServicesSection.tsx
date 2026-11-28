@@ -1,9 +1,10 @@
 "use client";
 
 /* Fold 3 Reference Note:
- * Inspiration: PLAYBOOK §3 Fold 5 interactive category tabs + 1px hairline ledger grid (Blade & Co. + Hodiie).
- * Move: Obsidian #0A0A0A ground breaking from Graphite Fold 2; live PostgreSQL catalog + active promotions
- *       with amber PROMO badge, strikethrough base price, and direct /agendar?service=<id> handoff.
+ * Inspiration: referências visuais.txt (Hodiie 1px hairline ledger + Blade & Co. surgical brass precision + DESIGN.md).
+ * Move: Obsidian #0A0A0A ground breaking from Graphite Fold 2; live PostgreSQL catalog via listCatalog() with
+ *       editorial Mon-Wed automatic discount strip, explicit PROMO · SEG A QUA (-R$ 5) badges on the 5 main services,
+ *       high-contrast strikethrough base price + promotional price + Thu-Sat rule caption, and direct /agendar?service=<id>.
  */
 
 import { useMemo, useState } from "react";
@@ -13,16 +14,25 @@ import {
   CATEGORY_ORDER,
   FALLBACK_SERVICE_DESCRIPTIONS,
   formatDayMonth,
+  formatDiscountOff,
   formatMoney,
+  formatWeekdaysShort,
+  isSegQuaDays,
   type LandingServiceItem,
 } from "./types";
 
 interface ServicesSectionProps {
   services: LandingServiceItem[];
   timezone: string;
+  todayWeekday: number;
 }
 
-export function ServicesSection({ services, timezone }: ServicesSectionProps) {
+function shouldShowEndDate(isoDate: string): boolean {
+  const year = new Date(isoDate).getUTCFullYear();
+  return Number.isFinite(year) && year < 2090;
+}
+
+export function ServicesSection({ services, timezone, todayWeekday }: ServicesSectionProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>("Todos");
 
   const categories = useMemo(() => {
@@ -42,10 +52,25 @@ export function ServicesSection({ services, timezone }: ServicesSectionProps) {
     return services.filter((svc) => svc.category === selectedCategory);
   }, [services, selectedCategory]);
 
-  const activePromotions = useMemo(
-    () => services.filter((svc) => svc.promotion && svc.promotion.showOnLanding),
+  const segQuaPromotions = useMemo(
+    () =>
+      services.filter(
+        (svc) => svc.landingPromotion !== null && isSegQuaDays(svc.landingPromotion.daysOfWeek),
+      ),
     [services],
   );
+
+  const immediatePromotions = useMemo(
+    () =>
+      services.filter(
+        (svc) => svc.landingPromotion !== null && svc.landingPromotion.daysOfWeek.length === 0,
+      ),
+    [services],
+  );
+
+  const hasAnyPromotion = segQuaPromotions.length > 0 || immediatePromotions.length > 0;
+  const isSegQuaToday = [1, 2, 3].includes(todayWeekday);
+  const isQuiSabToday = [4, 5, 6].includes(todayWeekday);
 
   return (
     <section
@@ -67,18 +92,61 @@ export function ServicesSection({ services, timezone }: ServicesSectionProps) {
           </p>
         </div>
 
-        {activePromotions.length > 0 && (
-          <div className={s.promoBanner} role="region" aria-label="Promoções ativas">
-            <div className={s.promoBannerTitle}>
-              <span className={s.promoBadge}>PROMO</span>
-              <span>
-                {activePromotions
-                  .map((svc) => `${svc.name}: ${svc.promotion?.title ?? ""}`)
-                  .join(" · ")}
-              </span>
+        {segQuaPromotions.length > 0 && (
+          <div
+            className={s.promoBanner}
+            role="region"
+            aria-label="Promoção automática de segunda a quarta"
+            data-testid="seg-qua-promo-banner"
+          >
+            <div className={s.promoBannerMain}>
+              <div className={s.promoBannerPills}>
+                <span className={s.promoBadge}>PROMOÇÃO AUTOMÁTICA · SEGUNDA A QUARTA</span>
+                {isSegQuaToday ? (
+                  <span className={s.promoTodayActive}>Hoje tem desconto (-R$ 5,00)</span>
+                ) : (
+                  <span className={s.promoTodayStandard}>
+                    {isQuiSabToday
+                      ? "Hoje: valor padrão · Agende Seg–Qua para -R$ 5,00"
+                      : "Desconto automático ao agendar Seg–Qua"}
+                  </span>
+                )}
+              </div>
+
+              <p className={s.promoBannerHeadline}>
+                R$ 5,00 de desconto nos 5 serviços principais. De quinta a sábado, valor padrão
+                cheio.
+              </p>
+
+              <p className={s.promoBannerSub}>
+                {isSegQuaToday
+                  ? "Hoje é dia promocional (Segunda a Quarta): o desconto de R$ 5,00 já é aplicado automaticamente ao escolher seu horário. Os outros 13 serviços mantêm o valor padrão."
+                  : "Ao escolher Segunda, Terça ou Quarta na agenda, o desconto de R$ 5,00 entra automaticamente. Os outros 13 serviços mantêm o valor padrão."}
+              </p>
             </div>
-            <span className={`${s.mono} ${s.serviceMeta}`}>
-              Promoções aplicadas automaticamente ao agendar.
+
+            <div className={s.promoBannerLedger} aria-label="Resumo de valores por dia da semana">
+              <div className={`${s.promoLedgerCell} ${s.promoLedgerCellHighlight}`}>
+                <span className={s.promoLedgerDays}>SEG · TER · QUA</span>
+                <strong className={s.promoLedgerValue}>-R$ 5,00</strong>
+                <span className={s.promoLedgerCaption}>5 principais</span>
+              </div>
+              <div className={s.promoLedgerCell}>
+                <span className={s.promoLedgerDays}>QUI · SEX · SÁB</span>
+                <strong className={s.promoLedgerValue}>Valor padrão</strong>
+                <span className={s.promoLedgerCaption}>Tabela cheia</span>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {immediatePromotions.length > 0 && (
+          <div className={s.promoExtraBanner} role="region" aria-label="Ofertas ativas hoje">
+            <span className={s.promoBadge}>OFERTA ATIVA HOJE</span>
+            <span className={s.promoExtraText}>
+              {immediatePromotions
+                .map((svc) => `${svc.name}: ${svc.landingPromotion?.title ?? ""}`)
+                .join(" · ")}
             </span>
           </div>
         )}
@@ -126,15 +194,32 @@ export function ServicesSection({ services, timezone }: ServicesSectionProps) {
                   service.description?.trim() ||
                   FALLBACK_SERVICE_DESCRIPTIONS[service.name] ||
                   null;
+                const promo = service.landingPromotion;
                 const hasPromo =
-                  service.promotion !== null && service.priceCents < service.basePriceCents;
-                const showPromoBadge = service.promotion !== null && service.promotion.showOnLanding;
-                const endsFormatted = service.promotion
-                  ? formatDayMonth(service.promotion.endsAtIso, timezone)
-                  : "";
+                  promo !== null && promo.promoPriceCents < service.basePriceCents;
+                const isSegQua = hasPromo && isSegQuaDays(promo.daysOfWeek);
+                const isRecurring = hasPromo && promo.daysOfWeek.length > 0;
+                const discountCents = hasPromo ? service.basePriceCents - promo.promoPriceCents : 0;
+                const endsFormatted =
+                  hasPromo && !isRecurring && shouldShowEndDate(promo.endsAtIso)
+                    ? formatDayMonth(promo.endsAtIso, timezone)
+                    : "";
+
+                const badgeLabel = hasPromo
+                  ? isSegQua
+                    ? `PROMO · SEG A QUA (${formatDiscountOff(discountCents)})`
+                    : isRecurring
+                      ? `PROMO · ${formatWeekdaysShort(promo.daysOfWeek).toLocaleUpperCase("pt-BR")} (${formatDiscountOff(discountCents)})`
+                      : promo.title
+                  : null;
 
                 return (
-                  <article key={service.id} className={s.serviceRow}>
+                  <article
+                    key={service.id}
+                    className={`${s.serviceRow} ${hasPromo ? s.serviceRowPromo : ""}`}
+                    data-service-name={service.name}
+                    data-has-promo={hasPromo ? "true" : "false"}
+                  >
                     <div className={s.serviceTop}>
                       <div>
                         <h3 className={s.serviceName}>{service.name}</h3>
@@ -143,25 +228,34 @@ export function ServicesSection({ services, timezone }: ServicesSectionProps) {
                           MIN
                         </span>
                       </div>
-                      {showPromoBadge && <span className={s.promoBadge}>PROMO</span>}
+                      {badgeLabel && <span className={s.promoBadge}>{badgeLabel}</span>}
                     </div>
 
                     {desc && <p className={s.serviceDesc}>{desc}</p>}
 
-                    {showPromoBadge && service.promotion && (
-                      <p className={s.servicePromoInfo}>
-                        {service.promotion.title}
-                        {service.promotion.description ? ` — ${service.promotion.description}` : ""}
-                        {endsFormatted ? ` · Válida até ${endsFormatted}` : ""}
-                      </p>
-                    )}
-
                     <div className={s.serviceBottom}>
                       <div className={s.priceBlock}>
-                        {hasPromo && (
-                          <del className={s.priceOld}>{formatMoney(service.basePriceCents)}</del>
+                        {hasPromo ? (
+                          <div className={s.priceStack}>
+                            <div className={s.priceNumbers}>
+                              <del className={s.priceOld}>
+                                {formatMoney(service.basePriceCents)}
+                              </del>
+                              <span className={s.priceNow}>
+                                {formatMoney(promo.promoPriceCents)}
+                              </span>
+                            </div>
+                            <span className={s.priceRuleNote}>
+                              {isSegQua
+                                ? `Seg a Qua · ${formatMoney(service.basePriceCents)} Qui–Sáb`
+                                : isRecurring
+                                  ? `${formatWeekdaysShort(promo.daysOfWeek)} · ${formatMoney(service.basePriceCents)} demais dias`
+                                  : `Oferta ativa hoje${endsFormatted ? ` · até ${endsFormatted}` : ""}`}
+                            </span>
+                          </div>
+                        ) : (
+                          <span className={s.priceNow}>{formatMoney(service.basePriceCents)}</span>
                         )}
-                        <span className={s.priceNow}>{formatMoney(service.priceCents)}</span>
                       </div>
 
                       <a
@@ -183,9 +277,10 @@ export function ServicesSection({ services, timezone }: ServicesSectionProps) {
         </div>
 
         <div className={s.servicesFooter}>
-          {activePromotions.length > 0 ? (
+          {hasAnyPromotion ? (
             <p className={s.servicesPromoNote}>
-              Promoções aplicadas automaticamente ao agendar.
+              Promoção de Segunda a Quarta aplicada automaticamente pela data da visita. Quinta a
+              sábado: valor padrão cheio.
             </p>
           ) : (
             <span />

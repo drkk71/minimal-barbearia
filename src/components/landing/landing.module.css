@@ -1014,21 +1014,145 @@
  * ============================================================================ */
 .promoBanner {
   margin-bottom: 24px;
-  padding: 16px 20px;
+  padding: 20px 22px;
   border-radius: var(--radius-card);
+  border: 1px solid var(--border-accent);
+  border-left: 3px solid var(--accent);
+  background: var(--surface);
+  background-image: var(--sheen-brass);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px 28px;
+}
+
+.promoBannerMain {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.promoBannerPills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.promoTodayActive {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--status-success-bg);
+  border: 1px solid var(--status-success-border);
+  color: var(--status-success);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.promoTodayStandard {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-soft);
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.promoBannerHeadline {
+  margin: 0;
+  font-family: var(--font-body);
+  font-size: clamp(1rem, 1.3vw, 1.125rem);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.promoBannerSub {
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  color: var(--text-muted);
+  max-width: 68ch;
+}
+
+.promoBannerLedger {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(136px, 1fr));
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-ctl);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.promoLedgerCell {
+  background: var(--bg);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.promoLedgerCellHighlight {
+  background: var(--surface-elevated);
+}
+
+.promoLedgerDays {
+  font-family: var(--font-mono);
+  font-size: var(--text-micro);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.promoLedgerCellHighlight .promoLedgerDays {
+  color: var(--accent);
+}
+
+.promoLedgerValue {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.promoLedgerCellHighlight .promoLedgerValue {
+  color: var(--accent-light);
+}
+
+.promoLedgerCaption {
+  font-size: var(--text-label);
+  color: var(--text-muted);
+}
+
+.promoExtraBanner {
+  margin-bottom: 20px;
+  padding: 12px 16px;
+  border-radius: var(--radius-ctl);
   border: 1px solid var(--status-warning-border);
   background: var(--status-warning-bg);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
-.promoBannerTitle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.promoExtraText {
   font-size: var(--text-sm);
   color: var(--text);
 }
@@ -1104,6 +1228,11 @@
   transition: background-color var(--dur-med) var(--ease-ui);
 }
 
+.serviceRowPromo {
+  background-image: var(--sheen-brass);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
 .serviceRow:hover {
   background: var(--surface-elevated);
   background-image: var(--sheen-brass);
@@ -1111,9 +1240,10 @@
 
 .serviceTop {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 12px;
+  gap: 8px 12px;
 }
 
 .serviceName {
@@ -1135,6 +1265,7 @@
 .promoBadge {
   display: inline-flex;
   align-items: center;
+  max-width: 100%;
   padding: 4px 10px;
   border-radius: var(--radius-pill);
   background: var(--status-warning-bg);
@@ -1143,7 +1274,7 @@
   font-family: var(--font-mono);
   font-size: var(--text-micro);
   font-weight: 600;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
   flex-shrink: 0;
 }
@@ -1155,19 +1286,12 @@
   line-height: 1.45;
 }
 
-.servicePromoInfo {
-  margin: 0;
-  font-family: var(--font-mono);
-  font-size: var(--text-micro);
-  color: var(--status-warning);
-}
-
 .serviceBottom {
   margin-top: auto;
   padding-top: 14px;
   border-top: 1px solid var(--border);
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 12px;
 }
@@ -1176,20 +1300,45 @@
   display: flex;
   align-items: baseline;
   gap: 10px;
+  min-width: 0;
+}
+
+.priceStack {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.priceNumbers {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .priceNow {
   font-family: var(--font-mono);
-  font-size: 1.15rem;
-  font-weight: 600;
-  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--accent-light);
 }
 
 .priceOld {
   font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
   font-size: var(--text-sm);
   color: var(--text-muted);
   text-decoration: line-through;
+  text-decoration-thickness: 1.5px;
+}
+
+.priceRuleNote {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: var(--text-label);
+  color: var(--text-soft);
 }
 
 .serviceAction {
@@ -2203,6 +2352,7 @@
 @media (max-width: 1024px) {
   .sectionHead,
   .experienceTop,
+  .promoBanner,
   .barbersGrid,
   .compareLayout,
   .locationGrid,
@@ -2371,8 +2521,22 @@
     background: var(--bg-deep);
   }
 
+  .promoBanner {
+    padding: 16px;
+    gap: 14px;
+  }
+
+  .promoBannerLedger {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
   .servicesGrid {
     grid-template-columns: 1fr;
+  }
+
+  .serviceRow {
+    padding: 18px;
   }
 
   .barberCard {
