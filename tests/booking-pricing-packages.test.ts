@@ -1,0 +1,178 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { prisma } from "../src/lib/prisma";
+import { cancelAppointment, createAppointment, updateAppointmentStatus } from "../src/lib/booking/appointments";
+import { activateClientPackage, adjustClientPackage, listClientPackages } from "../src/lib/booking/packages";
+import { applyDiscount, isPromotionActive, listCatalog, quoteServices } from "../src/lib/booking/pricing";
+import { DAY_MS } from "../src/lib/booking/time";
+import { at, cleanupTestData, createClient, packageId, seedActors, serviceIds, settled, TEST_PROMO_PREFIX } from "./helpers/fixtures";
+
+const NOW = new Date("2099-01-01T00:00:00Z");
+let ctx: Awaited<ReturnType<typeof seedActors>>;
+beforeAll(async () => { await cleanupTestData(); ctx = await seedActors(); });
+afterAll(async () => { await cleanupTestData(); await prisma.$disconnect(); });
+
+const credits = async (id: string) => prisma.clientPackage.findUniqueOrThrow({ where: { id }, select: { remainingCredits: true, status: true } });
+
+describe("promotions — FIXED_PRICE and PERCENT, only while active", () => {
+  it("pure rules: discount maths and the active window", () => {
+    expect(applyDiscount(3500, "FIXED_PRICE", 2500)).toBe(2500);
+    expect(applyDiscount(3500, "FIXED_PRICE", 9000)).toBe(3500); // never above base
+    expect(applyDiscount(2500, "PERCENT", 20)).toBe(2000);
+    expect(applyDiscount(1500, "PERCENT", 33)).toBe(1005);
+    expect(applyDiscount(1500, "PERCENT", 100)).toBe(0);
+    const promo = { id: "p", title: "t", discountType: "PERCENT" as const, discountValue: 10, isActive: true,
+      startsAt: new Date("2099-01-10T00:00:00Z"), endsAt: new Date("2099-01-20T00:00:00Z") };
+    expect(isPromotionActive(promo, new Date("2099-01-10T00:00:00Z"))).toBe(true); // inclusive start
+    expect(isPromotionActive(promo, new Date("2099-01-20T00:00:00Z"))).toBe(true); // inclusive end
+    expect(isPromotionActive(promo, new Date("2099-01-20T00:00:01Z"))).toBe(false);
+    expect(isPromotionActive(promo, new Date("2099-01-09T23:59:59Z"))).toBe(false);
+    expect(isPromotionActive({ ...promo, isActive: false }, new Date("2099-01-15T00:00:00Z"))).toBe(false);
+  });
+
+  it("applies active promotions automatically and ignores expired, future and inactive ones", async () => {
+    const [corte, barba, pezinho, hidratacao] = await serviceIds("Corte", "Barba", "Pezinho", "Hidratação");
+    const window = { startsAt: new Date("2099-01-10T00:00:00Z"), endsAt: new Date("2099-01-31T00:00:00Z") };
+    await prisma.promotion.createMany({ data: [
+      { title: `${TEST_PROMO_PREFIX} Corte 25`, serviceId: corte, discountType: "FIXED_PRICE", discountValue: 2500, ...window },
+      { title: `${TEST_PROMO_PREFIX} Corte 10%`, serviceId: corte, discountType: "PERCENT", discountValue: 10, ...window }, // 3150 > 2500: best wins
+      { title: `${TEST_PROMO_PREFIX} Barba 20%`, serviceId: barba, discountType: "PERCENT", discountValue: 20, ...window },
+      { title: `${TEST_PROMO_PREFIX} Pezinho expirada`, serviceId: pezinho, discountType: "FIXED_PRICE", discountValue: 500,
+        startsAt: new Date("2098-12-01T00:00:00Z"), endsAt: new Date("2098-12-31T00:00:00Z") },
+      { title: `${TEST_PROMO_PREFIX} Pezinho futura`, serviceId: pezinho, discountType: "FIXED_PRICE", discountValue: 500,
+        startsAt: new Date("2099-02-01T00:00:00Z"), endsAt: new Date("2099-02-28T00:00:00Z") },
+      { title: `${TEST_PROMO_PREFIX} Hidratação inativa`, serviceId: hidratacao, discountType: "PERCENT", discountValue: 50, isActive: false, ...window },
+    ] });
+    const during = new Date("2099-01-15T12:00:00Z");
+    const quote = await quoteServices([corte, barba, pezinho, hidratacao], during);
+    expect(quote.lines.map((l) => [l.name, l.basePriceCents, l.priceCents, l.promotionTitle])).toEqual([
+      ["Corte", 3500, 2500, `${TEST_PROMO_PREFIX} Corte 25`],
+      ["Barba", 2500, 2000, `${TEST_PROMO_PREFIX} Barba 20%`],
+      ["Pezinho", 1500, 1500, null],
+      ["Hidratação", 1500, 1500, null],
+    ]);
+    expect(quote.totalPriceCents).toBe(7500);
+    expect(quote.totalDurationMinutes).toBe(90);
+    expect((await quoteServices([corte, barba], new Date("2099-02-15T00:00:00Z"))).totalPriceCents).toBe(6000);
+    expect((await listCatalog(during)).find((s) => s.name === "Corte")?.priceCents).toBe(2500);
+    expect((await listCatalog(new Date())).find((s) => s.name === "Corte")?.priceCents).toBe(3500); // real "now": untouched
+
+    // The booking snapshot freezes the price charged at booking time.
+    const { actor } = await createClient("promo");
+    const appt = await createAppointment(actor, { barberId: ctx.thiago.id, serviceIds: [corte, barba], startAt: at("2099-01-20", "10:00") }, during);
+    expect(appt.totalPriceCents).toBe(4500);
+    expect(appt.services.find((s) => s.serviceNameSnapshot === "Corte")?.priceCentsSnapshot).toBe(2500);
+  });
+
+  it("rejects inactive, unknown and duplicated services", async () => {
+    const [corte] = await serviceIds("Corte");
+    await expect(quoteServices([corte, corte])).rejects.toMatchObject({ code: "INVALID_INPUT" });
+    await expect(quoteServices(["nope"])).rejects.toMatchObject({ code: "SERVICE_UNAVAILABLE" });
+    await expect(quoteServices([])).rejects.toMatchObject({ code: "INVALID_INPUT" });
+  });
+});
+
+describe("packages — activation, atomic consumption, refund, expiry and audit log", () => {
+  it("ADMIN activates in person: credits, 30-day validity and +4 log; non-admins cannot", async () => {
+    const { user, actor } = await createClient("pkg-activate");
+    const now = new Date();
+    const pkg = await activateClientPackage(ctx.admin, { clientId: user.id, packageId: await packageId("Pacote 4 Cortes"), notes: "balcão" }, now);
+    expect(pkg).toMatchObject({ remainingCredits: 4, totalCredits: 4, status: "ACTIVE", activatedByAdminId: ctx.admin.id });
+    expect(pkg.expiresAt.getTime() - pkg.purchasedAt.getTime()).toBe(30 * DAY_MS);
+    expect(pkg.usageLogs.map((l) => l.delta)).toEqual([4]);
+    await expect(activateClientPackage(ctx.barber, { clientId: user.id, packageId: pkg.packageId })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(activateClientPackage(actor, { clientId: user.id, packageId: pkg.packageId })).rejects.toMatchObject({ code: "FORBIDDEN" });
+  });
+
+  it("consumes 4 → 3 → 2 → 1 → 0, becomes EXHAUSTED and blocks a 5th use without leaving a booking behind", async () => {
+    const { user, actor } = await createClient("pkg-consume");
+    const pkg = await activateClientPackage(ctx.admin, { clientId: user.id, packageId: await packageId("Pacote 4 Cortes") }, NOW);
+    const [corte] = await serviceIds("Corte");
+    const seen: number[] = [];
+    for (const [i, time] of ["08:00", "09:00", "10:00", "11:00"].entries()) {
+      const appt = await createAppointment(actor, { barberId: ctx.gustavo.id, serviceIds: [corte], startAt: at("2099-01-08", time), clientPackageId: pkg.id }, NOW);
+      expect(appt.totalPriceCents).toBe(0);
+      expect(appt.clientPackageId).toBe(pkg.id);
+      seen.push((await credits(pkg.id)).remainingCredits);
+      expect((await credits(pkg.id)).status).toBe(i === 3 ? "EXHAUSTED" : "ACTIVE");
+    }
+    expect(seen).toEqual([3, 2, 1, 0]);
+    const before = await prisma.appointment.count({ where: { clientId: user.id } });
+    await expect(createAppointment(actor, { barberId: ctx.gustavo.id, serviceIds: [corte], startAt: at("2099-01-08", "12:00"), clientPackageId: pkg.id }, NOW))
+      .rejects.toMatchObject({ code: "PACKAGE_EXHAUSTED" });
+    expect(await prisma.appointment.count({ where: { clientId: user.id } })).toBe(before); // transaction rolled back
+    const logs = await prisma.packageUsageLog.findMany({ where: { clientPackageId: pkg.id }, orderBy: { createdAt: "asc" } });
+    expect(logs.map((l) => l.delta)).toEqual([4, -1, -1, -1, -1]);
+    expect(logs.slice(1).every((l) => l.appointmentId)).toBe(true);
+  });
+
+  it("serializes concurrent use of the last credit (FOR UPDATE): 1 success + 1 PACKAGE_EXHAUSTED", async () => {
+    const { user, actor } = await createClient("pkg-race");
+    const pkg = await activateClientPackage(ctx.admin, { clientId: user.id, packageId: await packageId("Pacote 4 Barbas") }, NOW);
+    await adjustClientPackage(ctx.admin, { clientPackageId: pkg.id, delta: -3, reason: "teste: deixar 1 crédito" }, NOW);
+    const [barba] = await serviceIds("Barba");
+    const { ok, errors } = settled(await Promise.allSettled([
+      createAppointment(actor, { barberId: ctx.thiago.id, serviceIds: [barba], startAt: at("2099-01-05", "08:00"), clientPackageId: pkg.id }, NOW),
+      createAppointment(actor, { barberId: ctx.gustavo.id, serviceIds: [barba], startAt: at("2099-01-05", "08:00"), clientPackageId: pkg.id }, NOW),
+    ]));
+    expect(ok).toHaveLength(1);
+    expect(errors.map((e) => e.code)).toEqual(["PACKAGE_EXHAUSTED"]);
+    expect(await credits(pkg.id)).toEqual({ remainingCredits: 0, status: "EXHAUSTED" });
+  });
+
+  it("cancellation refunds the credit (+1), reactivates an exhausted package and is idempotent; NO_SHOW does not refund", async () => {
+    const { user, actor } = await createClient("pkg-refund");
+    const pkg = await activateClientPackage(ctx.admin, { clientId: user.id, packageId: await packageId("4x Cortes e Barba") }, NOW);
+    await adjustClientPackage(ctx.admin, { clientPackageId: pkg.id, delta: -2, reason: "teste" }, NOW);
+    const [combo] = await serviceIds("Corte e Barba");
+    const book = (time: string) => createAppointment(actor, { barberId: ctx.thiago.id, serviceIds: [combo], startAt: at("2099-01-06", time), clientPackageId: pkg.id }, NOW);
+    const a = await book("08:00");
+    const b = await book("09:00");
+    expect(await credits(pkg.id)).toEqual({ remainingCredits: 0, status: "EXHAUSTED" });
+    const res = await cancelAppointment(actor, a.id, {}, NOW);
+    expect(res.creditRefunded).toBe(true);
+    expect(await credits(pkg.id)).toEqual({ remainingCredits: 1, status: "ACTIVE" });
+    const logsForA = await prisma.packageUsageLog.findMany({ where: { appointmentId: a.id }, orderBy: { createdAt: "asc" } });
+    expect(logsForA.map((l) => l.delta)).toEqual([-1, 1]);
+    expect((await updateAppointmentStatus(ctx.admin, b.id, "NO_SHOW")).status).toBe("NO_SHOW");
+    expect(await credits(pkg.id)).toEqual({ remainingCredits: 1, status: "ACTIVE" });
+    // Refunded slot is bookable again and consumes again.
+    await book("08:00");
+    expect(await credits(pkg.id)).toEqual({ remainingCredits: 0, status: "EXHAUSTED" });
+  });
+
+  it("blocks expired packages (EXPIRED), other clients' packages and incompatible services", async () => {
+    const [owner, other] = await Promise.all([createClient("pkg-owner"), createClient("pkg-other")]);
+    const past = new Date(Date.now() - 60 * DAY_MS);
+    const expired = await activateClientPackage(ctx.admin, { clientId: owner.user.id, packageId: await packageId("Pacote 4 Cortes") }, past);
+    const [corte, barba] = await serviceIds("Corte", "Barba");
+    await expect(createAppointment(owner.actor, { barberId: ctx.thiago.id, serviceIds: [corte], startAt: at("2099-01-07", "08:00"), clientPackageId: expired.id }))
+      .rejects.toMatchObject({ code: "PACKAGE_EXPIRED" });
+    expect((await listClientPackages(owner.user.id)).find((p) => p.id === expired.id)?.status).toBe("EXPIRED");
+
+    const barbas = await activateClientPackage(ctx.admin, { clientId: owner.user.id, packageId: await packageId("Pacote 4 Barbas") }, NOW);
+    await expect(createAppointment(other.actor, { barberId: ctx.thiago.id, serviceIds: [barba], startAt: at("2099-01-07", "09:00"), clientPackageId: barbas.id }, NOW))
+      .rejects.toMatchObject({ code: "PACKAGE_NOT_OWNED", status: 403 });
+    await expect(createAppointment(owner.actor, { barberId: ctx.thiago.id, serviceIds: [corte], startAt: at("2099-01-07", "09:00"), clientPackageId: barbas.id }, NOW))
+      .rejects.toMatchObject({ code: "PACKAGE_INCOMPATIBLE" });
+    await expect(createAppointment(owner.actor, { barberId: ctx.thiago.id, serviceIds: [barba], startAt: at("2099-02-10", "09:00"), clientPackageId: barbas.id }, NOW))
+      .rejects.toMatchObject({ code: "PACKAGE_EXPIRED" }); // validity ends (2099-01-31) before the chosen start
+    // Package covers its own line; extra services are charged normally.
+    const mixed = await createAppointment(owner.actor, { barberId: ctx.thiago.id, serviceIds: [corte, barba], startAt: at("2099-01-07", "10:00"), clientPackageId: barbas.id }, NOW);
+    expect(mixed.totalPriceCents).toBe(3500);
+    expect((await credits(barbas.id)).remainingCredits).toBe(3);
+  });
+
+  it("ADMIN manual adjustment is audited and bounded to [0, totalCredits]", async () => {
+    const { user, actor } = await createClient("pkg-adjust");
+    const pkg = await activateClientPackage(ctx.admin, { clientId: user.id, packageId: await packageId("Pacote 4 Cortes") });
+    await expect(adjustClientPackage(ctx.admin, { clientPackageId: pkg.id, delta: 1, reason: "acima" })).rejects.toMatchObject({ code: "PACKAGE_BALANCE_OUT_OF_RANGE" });
+    await expect(adjustClientPackage(ctx.admin, { clientPackageId: pkg.id, delta: -5, reason: "abaixo" })).rejects.toMatchObject({ code: "PACKAGE_BALANCE_OUT_OF_RANGE" });
+    await expect(adjustClientPackage(ctx.barber, { clientPackageId: pkg.id, delta: -1, reason: "x" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    await expect(adjustClientPackage(actor, { clientPackageId: pkg.id, delta: -1, reason: "x" })).rejects.toMatchObject({ code: "FORBIDDEN" });
+    expect((await adjustClientPackage(ctx.admin, { clientPackageId: pkg.id, delta: -4, reason: "abatido no balcão" }))).toMatchObject({ remainingCredits: 0, status: "EXHAUSTED" });
+    expect((await adjustClientPackage(ctx.admin, { clientPackageId: pkg.id, delta: 2, reason: "estorno manual" }))).toMatchObject({ remainingCredits: 2, status: "ACTIVE" });
+    const logs = await prisma.packageUsageLog.findMany({ where: { clientPackageId: pkg.id }, orderBy: { createdAt: "asc" } });
+    expect(logs.map((l) => [l.delta, l.reason, l.actorUserId])).toEqual([
+      [4, "Ativação presencial do pacote", ctx.admin.id], [-4, "abatido no balcão", ctx.admin.id], [2, "estorno manual", ctx.admin.id]]);
+  });
+});
