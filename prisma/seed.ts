@@ -38,9 +38,10 @@ async function main() {
       const barber = await tx.barberProfile.upsert({ where: { slug: account.slug }, update: {},
         create: { userId: user.id, slug: account.slug, displayName: account.displayName, sortOrder } });
       for (let dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
-        await tx.workingHours.upsert({ where: { barberId_dayOfWeek: { barberId: barber.id, dayOfWeek } }, update: {},
+        await tx.workingHours.upsert({ where: { barberId_dayOfWeek: { barberId: barber.id, dayOfWeek } },
+          update: { breakStart: null, breakEnd: null },
           create: { barberId: barber.id, dayOfWeek, startTime: "08:00", endTime: dayOfWeek === 6 ? "18:00" : "20:00",
-            breakStart: dayOfWeek === 0 ? null : "12:00", breakEnd: dayOfWeek === 0 ? null : "13:00", isDayOff: dayOfWeek === 0 } });
+            breakStart: null, breakEnd: null, isDayOff: dayOfWeek === 0 } });
       }
     }
     const client = await tx.user.upsert({ where: { email: "cliente@minimal.test" }, update: {},
