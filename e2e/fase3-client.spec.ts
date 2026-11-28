@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { PrismaClient } from "@prisma/client";
 import { readFile } from "node:fs/promises";
 
@@ -10,6 +10,34 @@ async function quality(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await expect.poll(() => page.evaluate(() => Array.from(document.images).filter((img) => !img.complete || img.naturalWidth === 0).map((img) => img.getAttribute("src")))).toEqual([]);
   expect(await page.locator("main *").evaluateAll((elements) => elements.filter((el) => getComputedStyle(el).opacity === "0" && getComputedStyle(el).display !== "none").map((el) => el.tagName))).toEqual([]);
+}
+
+function relativeLuminance(rgb: string): number {
+  const match = rgb.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+  if (!match) throw new Error(`Unexpected RGB color: ${rgb}`);
+  const [r, g, b] = [Number(match[1]), Number(match[2]), Number(match[3])].map((c) => {
+    const srgb = c / 255;
+    return srgb <= 0.03928 ? srgb / 12.92 : ((srgb + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+function contrastRatio(fg: string, bg: string): number {
+  const l1 = relativeLuminance(fg);
+  const l2 = relativeLuminance(bg);
+  return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+}
+
+async function expectSelectedSlotContrast(slot: Locator) {
+  await expect(slot).toHaveAttribute("aria-pressed", "true");
+  await slot.hover();
+  await expect(slot).toHaveCSS("background-color", "rgb(200, 169, 126)");
+  await expect(slot).toHaveCSS("color", "rgb(10, 10, 10)");
+  const styles = await slot.evaluate((el) => {
+    const cs = getComputedStyle(el);
+    return { color: cs.color, backgroundColor: cs.backgroundColor };
+  });
+  expect(contrastRatio(styles.color, styles.backgroundColor)).toBeGreaterThanOrEqual(4.5);
 }
 
 test("escolhe serviços sem barreira de login", async ({ page }) => {
@@ -48,7 +76,9 @@ test("cliente cria conta, usa pacote, confirma, baixa calendário, remarca e can
     await page.screenshot({ path: testInfo.outputPath("profissionais.png"), fullPage: true });
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await page.getByLabel("Data do atendimento").fill(day);
-    await page.getByRole("button", { name: "08:00", exact: true }).click();
+    const chosenSlot = page.getByRole("button", { name: "08:00", exact: true });
+    await chosenSlot.click();
+    await expectSelectedSlotContrast(chosenSlot);
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await expect(page.getByRole("heading", { name: "Confira e confirme" })).toBeVisible();
     const saved = await page.evaluate(() => JSON.parse(sessionStorage.getItem("minimal.booking.v1")!));
@@ -92,6 +122,10 @@ test("cliente cria conta, usa pacote, confirma, baixa calendário, remarca e can
     const conflict = await page.request.post("/api/appointments", { data: { barberId: thiago.id, serviceIds: [corte.id], startAt: appointment.startAt.toISOString() } });
     expect(conflict.status()).toBe(409); expect((await conflict.json()).error.code).toBe("SLOT_UNAVAILABLE");
     await quality(page);
+    await expect(page.getByRole("link", { name: "Ver minha conta" })).toHaveCSS("font-size", "14px");
+    await expect(page.getByRole("link", { name: "Ver minha conta" })).toHaveCSS("font-weight", "600");
+    await expect(page.getByRole("button", { name: "Fazer novo agendamento" })).toHaveCSS("font-size", "14px");
+    await expect(page.getByRole("button", { name: "Fazer novo agendamento" })).toHaveCSS("font-weight", "600");
     await page.screenshot({ path: testInfo.outputPath("sucesso.png"), fullPage: true });
     await page.getByRole("link", { name: "Ver minha conta" }).click();
     await expect(page.getByRole("heading", { name: "Próximos Agendamentos" })).toBeVisible();
@@ -116,7 +150,9 @@ test("cliente cria conta, usa pacote, confirma, baixa calendário, remarca e can
     expect(errors).toEqual([expect.stringContaining("422")]);
     errors.length = 0;
     await dialog.getByLabel("Data do atendimento").fill(day);
-    await dialog.getByRole("button", { name: "10:00", exact: true }).click();
+    const rescheduleSlot = dialog.getByRole("button", { name: "10:00", exact: true });
+    await rescheduleSlot.click();
+    await expectSelectedSlotContrast(rescheduleSlot);
     await dialog.getByRole("button", { name: "Confirmar remarcação" }).click();
     await expect(page.getByText("Agendamento remarcado. Confira o novo horário abaixo.")).toBeVisible();
     expect((await db.appointment.findUniqueOrThrow({ where: { id: appointment.id } })).startAt.toISOString()).toBe(`${day}T13:00:00.000Z`);
@@ -154,7 +190,9 @@ test("conflito na confirmação recarrega os horários sem perder serviços", as
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     await page.getByLabel("Data do atendimento").fill(day);
-    await page.getByRole("button", { name: "08:00", exact: true }).click();
+    const chosenSlot = page.getByRole("button", { name: "08:00", exact: true });
+    await chosenSlot.click();
+    await expectSelectedSlotContrast(chosenSlot);
     await page.getByRole("button", { name: "Continuar", exact: true }).click();
     const service = await db.service.findUniqueOrThrow({ where: { name: "Corte" } });
     const competing = await page.request.post("/api/appointments", { data: { barberId: barber.id, serviceIds: [service.id], startAt: `${day}T11:00:00Z` } });
