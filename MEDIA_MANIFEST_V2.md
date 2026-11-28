@@ -14,7 +14,7 @@ Data: 2026-11-28. Responsavel: pane-848. Status: 10 imagens geradas e inspeciona
 
 | Caminho | Dimensoes (px) | Bytes | SHA-256 |
 |---|---:|---:|---|
-| public/images/v2/thiago-studio.png | 1122 x 1402 | 1840916 | 2c3b6d7a33cf2821cd5fe13827b28ca39445ebeef3f6870932a376e30685b623 |
+| public/images/v2/thiago-studio.png | 1122 x 1402 | 1595901 | ea1174eef88e30f0ddd7c7afb8341f26b8259e3874d89e8159707052b98189b6 |
 | public/images/v2/gustavo-studio.png | 1122 x 1402 | 2133226 | 31bff91ae9f069ba1f3d27af00912b2e75dd4d541b8d01cf0cf919488325b508 |
 | public/images/v2/antes-corte.png | 1122 x 1402 | 2215401 | 9c6ed9deca43e7b25fe4cf95f65cdcba9a10274cc02ce6c32aa6fa1f37ffa8be |
 | public/images/v2/depois-corte.png | 1122 x 1402 | 2060875 | 5e61058fd41dbc2b9415df084271f7f11e5c49b6b65b7f3ebffa577e698cfd52 |
@@ -100,3 +100,10 @@ Toalha preta dobrada e frasco preto sem rotulo com bomba cromada sobre pedra esc
 ## Ocorrencias durante geracao
 
 Algumas chamadas codex-cli terminaram com exit 0 sem salvar imagem (Reading additional input from stdin...). Foram repetidas com o mesmo provedor ate obter arquivo valido. Uma saida temporaria com conteudo de antes-corte chegou ao nome thiago-studio durante chamadas concorrentes: o conteudo foi conferido, classificado como antes-corte e o retrato do Thiago foi gerado novamente em chamada isolada com a referencia correta. As imagens finais deste inventario foram abertas apos as correcoes. O kit combo foi editado para incluir vidro fume e reinspecionado.
+
+## Correcao localizada F-04 (2026-11-28)
+
+- Thiago: suavizada somente a transicao externa da orelha na borda direita da imagem com queda de iluminacao em direcao ao fundo #050505, usando Pillow/NumPy; sem regeneracao por IA.
+- Inspecao com view_image: retrato completo e recorte da orelha ampliado 4x; halo rigido removido, preservando a textura interna.
+- Comparacao com os pixels anteriores: 6043 pixels alterados, todos dentro de x=750..837, y=461..649 (coordenadas inclusivas, origem zero). Pixels fora dessa regiao e do rosto/olhos/sorriso/barba identicos. PNG RGB 1122 x 1402 preservado.
+- Inventario acima atualizado com bytes e SHA-256 finais. Gate de pagina desktop/mobile permanece a cargo da integracao; esta correcao altera somente a matriz fotografica.
