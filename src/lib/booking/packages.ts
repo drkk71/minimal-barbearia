@@ -48,6 +48,18 @@ export async function lockUsablePackage(tx: Db, args: { clientPackageId: string;
   return pkg;
 }
 
+/**
+ * Reschedule guard: locks the package that paid for an appointment (credit already consumed, so
+ * balance is not rechecked) and rejects a new start at or after the package's validity end.
+ */
+export async function assertPackageValidForReschedule(tx: Db, args: { clientPackageId: string; startAt: Date; now: Date }) {
+  const pkg = await lockClientPackage(tx, args.clientPackageId);
+  if (pkg.status === "EXPIRED" || pkg.expiresAt.getTime() <= args.now.getTime()) throw new BookingError("PACKAGE_EXPIRED", "Pacote expirado.");
+  if (pkg.expiresAt.getTime() <= args.startAt.getTime())
+    throw new BookingError("PACKAGE_EXPIRED", "A validade do pacote termina antes do novo horário.");
+  return pkg;
+}
+
 /** Decrements one credit of an already locked package and writes the audit log (delta −1). */
 export async function consumeLockedPackage(tx: Db, pkg: LockedPackage, args: { appointmentId: string; actorUserId: string; now: Date }) {
   const remainingCredits = pkg.remainingCredits - 1;

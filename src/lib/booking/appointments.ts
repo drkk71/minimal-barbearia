@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { isRangeAvailable } from "./availability";
 import { assertCanManageBarber, getOwnBarberId, getShopSettings, isStaff, TX_OPTIONS, type Actor, type Db } from "./context";
 import { BookingError, isOverlapViolation } from "./errors";
-import { consumeLockedPackage, lockUsablePackage, refundAppointmentCredit } from "./packages";
+import { assertPackageValidForReschedule, consumeLockedPackage, lockUsablePackage, refundAppointmentCredit } from "./packages";
 import { quoteServices } from "./pricing";
 import { assertBookableStart, assertCancellable, MINUTE_MS } from "./time";
 
@@ -147,6 +147,9 @@ export async function rescheduleAppointment(actor: Actor, appointmentId: string,
         intervalMinutes: settings.slotIntervalMinutes, enforceGrid: !isStaff(actor), excludeAppointmentId: current.id })) { chosen = id; break; }
     }
     if (!chosen) throw new BookingError("SLOT_UNAVAILABLE", "Horário indisponível.");
+    // Lock order Appointment → BarberProfile → ClientPackage: the paying package must still be valid at the new start.
+    if (current.clientPackageId != null)
+      await assertPackageValidForReschedule(tx, { clientPackageId: current.clientPackageId, startAt: input.startAt, now });
     return tx.appointment.update({ where: { id: current.id }, data: { barberId: chosen, startAt: input.startAt, endAt }, include: appointmentInclude });
   }, TX_OPTIONS));
 }

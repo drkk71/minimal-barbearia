@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { prisma } from "../src/lib/prisma";
-import { cancelAppointment, createAppointment, updateAppointmentStatus } from "../src/lib/booking/appointments";
+import { cancelAppointment, createAppointment, rescheduleAppointment, updateAppointmentStatus } from "../src/lib/booking/appointments";
 import { activateClientPackage, adjustClientPackage, listClientPackages } from "../src/lib/booking/packages";
 import { applyDiscount, isPromotionActive, listCatalog, quoteServices } from "../src/lib/booking/pricing";
 import { DAY_MS } from "../src/lib/booking/time";
@@ -160,6 +160,25 @@ describe("packages — activation, atomic consumption, refund, expiry and audit 
     const mixed = await createAppointment(owner.actor, { barberId: ctx.thiago.id, serviceIds: [corte, barba], startAt: at("2099-01-07", "10:00"), clientPackageId: barbas.id }, NOW);
     expect(mixed.totalPriceCents).toBe(3500);
     expect((await credits(barbas.id)).remainingCredits).toBe(3);
+  });
+
+  it("rescheduling a package-paid appointment past the package validity fails with PACKAGE_EXPIRED and leaves it intact", async () => {
+    const { user, actor } = await createClient("pkg-resched");
+    const pkg = await activateClientPackage(ctx.admin, { clientId: user.id, packageId: await packageId("Pacote 4 Barbas") }, NOW); // expires 2099-01-31
+    const [barba] = await serviceIds("Barba");
+    const booked = await createAppointment(actor, { barberId: ctx.thiago.id, serviceIds: [barba], startAt: at("2099-01-08", "11:00"), clientPackageId: pkg.id }, NOW);
+    expect(booked.clientPackageId).toBe(pkg.id);
+    await expect(rescheduleAppointment(actor, booked.id, { startAt: at("2099-02-10", "11:00") }, NOW))
+      .rejects.toMatchObject({ code: "PACKAGE_EXPIRED", status: 422 });
+    const after = await prisma.appointment.findUniqueOrThrow({ where: { id: booked.id } });
+    expect(after.startAt.toISOString()).toBe(booked.startAt.toISOString());
+    expect(after.endAt.toISOString()).toBe(booked.endAt.toISOString());
+    expect(after.barberId).toBe(ctx.thiago.id);
+    expect(after.status).toBe("CONFIRMED");
+    expect(await credits(pkg.id)).toEqual({ remainingCredits: 3, status: "ACTIVE" });
+    // Inside the validity the same reschedule succeeds.
+    const moved = await rescheduleAppointment(actor, booked.id, { startAt: at("2099-01-20", "11:00") }, NOW);
+    expect(moved.startAt.toISOString()).toBe(at("2099-01-20", "11:00").toISOString());
   });
 
   it("ADMIN manual adjustment is audited and bounded to [0, totalCredits]", async () => {

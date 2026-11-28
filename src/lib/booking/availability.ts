@@ -53,28 +53,40 @@ export function containsRange(free: Interval[], start: number, end: number) {
 
 // ---------- the availability formula ----------
 
-/** (WorkingHours of the day − lunch) ∪ ExtraAvailability of the date. */
-export function openSegments(day: Pick<DayInputs, "date" | "timeZone" | "workingHours" | "extras">): Interval[] {
-  const at = (time: string) => zonedToUtc(day.date, time, day.timeZone).getTime();
+type OpenDay = Pick<DayInputs, "date" | "timeZone" | "workingHours" | "extras">;
+const clock = (day: OpenDay) => (time: string) => zonedToUtc(day.date, time, day.timeZone).getTime();
+
+/** WorkingHours of the day ∪ ExtraAvailability of the date (lunch is NOT removed here — see freeIntervals). */
+export function openSegments(day: OpenDay): Interval[] {
+  const at = clock(day);
   const segments: Interval[] = [];
   const wh = day.workingHours;
-  if (wh && !wh.isDayOff) {
-    const shift = [{ start: at(wh.startTime), end: at(wh.endTime) }];
-    const lunch = wh.breakStart != null && wh.breakEnd != null ? [{ start: at(wh.breakStart), end: at(wh.breakEnd) }] : [];
-    segments.push(...subtractIntervals(shift, lunch));
-  }
+  if (wh && !wh.isDayOff) segments.push({ start: at(wh.startTime), end: at(wh.endTime) });
   for (const extra of day.extras) segments.push({ start: at(extra.startTime), end: at(extra.endTime) });
   return mergeIntervals(segments);
 }
 
-/** open − (TimeBlock ∪ active Appointments). */
+/** The day's lunch break, only when the shift is worked and both breakStart and breakEnd are set. */
+export function lunchIntervals(day: OpenDay): Interval[] {
+  const wh = day.workingHours;
+  if (!wh || wh.isDayOff || wh.breakStart == null || wh.breakEnd == null) return [];
+  const at = clock(day);
+  return [{ start: at(wh.breakStart), end: at(wh.breakEnd) }];
+}
+
+/** SPEC §4: (WorkingHours ∪ ExtraAvailability) − (Lunch ∪ TimeBlock ∪ active Appointments). An extra never reopens lunch. */
 export function freeIntervals(day: DayInputs): Interval[] {
   const busy = [...day.blocks, ...day.appointments].map((b) => ({ start: b.startAt.getTime(), end: b.endAt.getTime() }));
-  return subtractIntervals(openSegments(day), busy);
+  return subtractIntervals(openSegments(day), [...lunchIntervals(day), ...busy]);
+}
+
+/** Segments that anchor the start grid: open − lunch, so the grid restarts exactly when lunch ends. */
+function gridSegments(day: OpenDay): Interval[] {
+  return subtractIntervals(openSegments(day), lunchIntervals(day));
 }
 
 /**
- * Start grid: every `intervalMinutes` from the start of each open segment. A start is offered only
+ * Start grid: every `intervalMinutes` from the start of each grid segment. A start is offered only
  * if the whole contiguous block [start, start + duration) fits inside one free interval.
  */
 export function computeSlots(day: DayInputs, opts: { durationMinutes: number; intervalMinutes: number; now: Date; leadMinutes: number }) {
@@ -82,7 +94,7 @@ export function computeSlots(day: DayInputs, opts: { durationMinutes: number; in
   const step = opts.intervalMinutes * MINUTE_MS;
   const duration = opts.durationMinutes * MINUTE_MS;
   const slots: number[] = [];
-  for (const seg of openSegments(day))
+  for (const seg of gridSegments(day))
     for (let t = seg.start; t + duration <= seg.end; t += step)
       if (isBookableStart(t, opts.now.getTime(), opts.leadMinutes) && containsRange(free, t, t + duration)) slots.push(t);
   return slots;
@@ -90,7 +102,7 @@ export function computeSlots(day: DayInputs, opts: { durationMinutes: number; in
 
 export function isOnGrid(day: DayInputs, start: number, intervalMinutes: number) {
   const step = intervalMinutes * MINUTE_MS;
-  return openSegments(day).some((seg) => start >= seg.start && start < seg.end && (start - seg.start) % step === 0);
+  return gridSegments(day).some((seg) => start >= seg.start && start < seg.end && (start - seg.start) % step === 0);
 }
 
 // ---------- database loaders ----------

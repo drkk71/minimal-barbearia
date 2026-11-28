@@ -82,6 +82,19 @@ describe("availability formula — (WorkingHours ∪ Extra) − (Lunch ∪ TimeB
     expect(slotTimes(halfBreak, 60)).toContain("12:00");
   });
 
+  it("extra availability never reopens lunch (Lunch is subtracted after the union)", () => {
+    const d = day("2099-03-02", { workingHours: { startTime: "08:00", endTime: "14:00", breakStart: "12:00", breakEnd: "13:00", isDayOff: false },
+      extras: [{ startTime: "12:00", endTime: "13:00" }] });
+    const slots = slotTimes(d, 30);
+    expect(slots).not.toContain("12:00");
+    expect(slots).not.toContain("12:30");
+    expect(slots).toEqual(["08:00", "08:30", "09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "13:00", "13:30"]);
+    expect(freeIntervals(d)).toEqual([
+      { start: at("2099-03-02", "08:00").getTime(), end: at("2099-03-02", "12:00").getTime() },
+      { start: at("2099-03-02", "13:00").getTime(), end: at("2099-03-02", "14:00").getTime() },
+    ]);
+  });
+
   it("unions extra availability: on a day off and as a continuous extension of the shift", () => {
     const sunday = day("2099-03-01", { workingHours: { startTime: "08:00", endTime: "20:00", breakStart: null, breakEnd: null, isDayOff: true } });
     expect(slotTimes(sunday, 30)).toEqual([]);
