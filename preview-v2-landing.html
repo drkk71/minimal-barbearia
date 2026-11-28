@@ -2251,6 +2251,95 @@
       .hero-h1 { font-size: 42px; }
     }
 
+    /* v8 · Less copy, more image. Espaço cinematic frame + perk medallions
+       (same light-medallion family as /agendar), review snap rail, pacote
+       mini-icons, illustrated location/payment. Radii: cards 20–24px, pills 999px. */
+    .espaco-cinema { position: relative; margin: 0; border-radius: 24px; overflow: hidden; border: 1px solid rgba(255,255,255,.10); background: #050505; aspect-ratio: 21 / 9; box-shadow: 0 40px 80px -40px rgba(0,0,0,.9); }
+    .espaco-cinema img { width: 100%; height: 100%; object-fit: cover; filter: grayscale(100%) contrast(1.12) brightness(.94); transform: scale(1.02); transition: transform 1400ms var(--ease-expo); }
+    .espaco-cinema:hover img { transform: scale(1.05); }
+    .espaco-cinema::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(5,5,5,.72), transparent 45%); pointer-events: none; }
+    .espaco-cinema-cap { position: absolute; left: 20px; right: 20px; bottom: 20px; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .espaco-cinema-cap .espaco-photo-badge { position: static; display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; }
+    .espaco-rating-chip { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 0 16px; border-radius: 999px; background: #FFFFFF; color: #0B0B0D; }
+    .espaco-rating-chip strong { font: 700 18px/1 var(--font-body); letter-spacing: -.03em; }
+    .mini-stars { font-size: 13px; letter-spacing: 2px; line-height: 1; }
+    .espaco-perks { list-style: none; margin: 16px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+    .perk-card { display: flex; align-items: center; gap: 16px; padding: 18px 20px; border-radius: 20px; background: #141417; border: 1px solid rgba(255,255,255,.08); transition: border-color 280ms var(--ease-expo), background-color 280ms var(--ease-expo); }
+    .perk-card:hover { border-color: rgba(255,255,255,.22); background: #18181B; }
+    .perk-medal, .loc-medal { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; background: radial-gradient(circle at 35% 28%, #FFFFFF, #F8F8F6 45%, #ECECE8); }
+    .perk-medal { width: 60px; height: 60px; box-shadow: inset 0 -2px 0 rgba(8,8,8,.06), 0 12px 24px -12px rgba(0,0,0,.85); }
+    .perk-medal svg { width: 40px; height: 40px; }
+    .perk-title { font: 600 15px/1.25 var(--font-body); letter-spacing: -.01em; color: #FFFFFF; }
+    .reviews-rail { margin-top: 16px; display: grid; grid-template-columns: minmax(0, .78fr) minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+    .reviews-rail:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 4px; border-radius: 20px; }
+    .review-card { margin: 0; min-height: 188px; padding: 22px 24px; border-radius: 20px; background: #050505; border: 1px solid #27272A; display: flex; flex-direction: column; justify-content: space-between; gap: 16px; }
+    .review-card.is-score { justify-content: center; gap: 12px; background: linear-gradient(160deg, #FFFFFF, #ECECE8); border-color: transparent; color: #0B0B0D; }
+    .review-score { font: 700 clamp(56px, 5vw, 72px)/.9 var(--font-body); letter-spacing: -.05em; }
+    .review-stars { display: inline-flex; gap: 4px; color: #FFFFFF; }
+    .review-card.is-score .review-stars { color: #0B0B0D; }
+    .review-stars svg { width: 16px; height: 16px; }
+    .review-meta { font: 600 10.5px/1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: #4A4A4F; }
+    .review-text { margin: 0; font: 400 clamp(24px, 2.2vw, 30px)/1.15 var(--font-display); font-synthesis: none; letter-spacing: -.02em; color: #FFFFFF; }
+    .review-author { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 14px; border-top: 1px solid #27272A; }
+    .review-author strong { font-size: 14px; font-weight: 600; color: #E4E4E7; }
+    .review-author span { font: 500 11px var(--font-mono); color: #A1A1AA; }
+
+    .pkg-list { gap: 12px; font-size: 14px; }
+    .pkg-list li { gap: 12px; }
+    .pkg-ico { --ico-cut: #F1F1EE; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #F1F1EE; color: #0B0B0D; }
+    .pkg-ico svg { width: 16px; height: 16px; }
+    .pkg-ico .ico-cut { fill: var(--ico-cut); }
+    .pkg-card.is-featured .pkg-ico { --ico-cut: #232326; background: #232326; color: #FFFFFF; }
+    .pkg-card.is-featured::before { opacity: .55; transition: opacity 600ms var(--ease-expo); }
+    .pkg-card.is-featured:hover { border-color: rgba(255,255,255,.24); box-shadow: 0 2px 6px rgba(8,8,8,.08), 0 36px 72px -30px rgba(8,8,8,.55), 0 0 56px -14px rgba(255,255,255,.18); }
+    .pkg-card.is-featured:hover::before { opacity: 1; }
+
+    .loc-details { gap: 16px; }
+    .loc-item { display: flex; align-items: center; gap: 16px; }
+    .loc-item > div { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+    .loc-medal { width: 56px; height: 56px; border: 1px solid var(--hairline); }
+    .loc-medal svg { width: 36px; height: 36px; }
+    .loc-medal.is-small { width: 44px; height: 44px; }
+    .loc-medal.is-small svg { width: 30px; height: 30px; }
+    .pay-tiles { list-style: none; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .pay-tile { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 18px 10px 16px; border-radius: 20px; background: var(--stone); border: 1px solid var(--hairline); text-align: center; }
+    .pay-medal { width: 56px; height: 56px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; background: #FFFFFF; border: 1px solid var(--hairline); }
+    .pay-medal svg { width: 38px; height: 38px; }
+    .pay-name { display: flex; flex-direction: column; gap: 3px; font: 600 14px/1.2 var(--font-body); color: var(--text); }
+    .pay-name small { font: 500 10px/1.3 var(--font-mono); letter-spacing: .04em; color: var(--graphite); }
+    .pay-note { margin: 10px 0 0; font: 600 10.5px/1.4 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--graphite); }
+    .horarios-head { display: flex; align-items: center; gap: 12px; padding: 14px 20px; border-bottom: 2px solid #050505; font: 600 11px/1.3 var(--font-mono); letter-spacing: .14em; text-transform: uppercase; }
+    .map-card { min-height: 220px; border-radius: 20px; }
+    .map-card-bottom { align-items: center; }
+
+    @media (max-width: 1024px) {
+      .espaco-perks { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 767px) {
+      .espaco-cinema { aspect-ratio: 4 / 3; border-radius: 20px; }
+      .espaco-cinema-cap { left: 12px; right: 12px; bottom: 12px; }
+      .espaco-cinema-cap .espaco-photo-badge, .espaco-rating-chip { min-height: 34px; padding: 0 12px; }
+      .espaco-cinema-cap .espaco-photo-badge { font-size: 9.5px; letter-spacing: .1em; }
+      .espaco-rating-chip strong { font-size: 15px; }
+      .mini-stars { font-size: 11px; letter-spacing: 1px; }
+      .espaco-perks { gap: 12px; }
+      .perk-card { flex-direction: column; align-items: flex-start; gap: 12px; padding: 16px; }
+      .perk-medal { width: 56px; height: 56px; }
+      .perk-medal svg { width: 38px; height: 38px; }
+      .perk-title { font-size: 14px; }
+      .reviews-rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scroll-padding-inline: var(--lado); overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; margin-inline: calc(var(--lado) * -1); padding: 2px var(--lado) 8px; }
+      .reviews-rail::-webkit-scrollbar { display: none; }
+      .review-card { flex: 0 0 80%; min-height: 172px; scroll-snap-align: start; }
+      .review-card.is-score { flex-basis: 58%; }
+      .horarios-row { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
+      .horarios-day { border-right: 2px solid #050505; border-bottom: 0; padding: 18px 16px; }
+      .horarios-time { padding: 18px 16px; font-size: 16px; }
+      .pay-tile { padding: 14px 6px 12px; }
+      .pay-medal { width: 50px; height: 50px; }
+      .pay-medal svg { width: 34px; height: 34px; }
+      .map-card-bottom .cta { width: 100%; }
+    }
+
   </style>
 </head>
 <body>
@@ -2447,9 +2536,7 @@
             <span class="eyebrow">01 · PROFISSIONAIS</span>
             <h2 class="section-h2" id="profissionais-title">Quem assume a cadeira.</h2>
           </div>
-          <p class="lead">
-            Escolha seu barbeiro diretamente ao reservar. Agenda individual atualizada em tempo real para atendimento pontual.
-          </p>
+          <p class="lead">Escolha seu barbeiro direto na reserva.</p>
         </div>
 
         <div class="barbers-diptych">
@@ -2540,120 +2627,144 @@
     </section>
 
     <!-- ======================================================================
-         FOLD 4 · ESTRUTURA, EXPERIÊNCIA & AVALIAÇÕES 5.0 (Graphite #0C0C0E)
-         Ref: post-03-estrutura.jpg + Aether 7/5 Architectural Bento
-         Move: Monochrome studio architecture + 2x2 hairline amenities (with
-         explicit "Café cortesia" owner confirmation flag) + real 5.0 AppBarber quotes
+         FOLD 4 · ESPAÇO & AVALIAÇÕES 5.0 (Studio #0E0E10)
+         Move: cinematic rounded studio frame + 4 rounded perk cards with
+         authored filled illustrations (light medallions, same family as the
+         /agendar 18 medallions) + horizontal snap rail of the 2 real
+         AppBarber reviews. 1 short sentence of copy, no text walls.
          ====================================================================== -->
     <section class="fold-espaco" id="espaco" aria-labelledby="espaco-title">
       <div class="container">
         <div class="section-head-split" data-reveal>
           <div>
-            <span class="eyebrow">03 · ESTRUTURA &amp; AVALIAÇÕES</span>
+            <span class="eyebrow">03 · ESPAÇO &amp; AVALIAÇÕES</span>
             <h2 class="section-h2" id="espaco-title">Conforto de estúdio. Nota 5.0 em Perdões.</h2>
           </div>
-          <p class="lead">
-            Estrutura pensada para quem valoriza pontualidade, ambiente silencioso e acabamento impecável do início ao fim.
-          </p>
+          <p class="lead">Pontual, silencioso e impecável do início ao fim.</p>
         </div>
 
-        <div class="espaco-bento">
-          <div class="espaco-left" data-reveal>
-            <div class="espaco-photo-card">
-              <img
-                src="./public/images/espaco-minimal.png"
-                alt="Ambiente interno da barbearia em estética monocromática minimalista"
-                width="1408"
-                height="768"
-                loading="lazy"
-              />
-              <span class="espaco-photo-badge">Ambiente Climatizado · Centro, Perdões/MG</span>
-            </div>
+        <figure class="espaco-cinema" data-reveal>
+          <img
+            src="./public/images/espaco-minimal.png"
+            alt="Ambiente interno da barbearia em estética monocromática minimalista"
+            width="1408"
+            height="768"
+            loading="lazy"
+          />
+          <figcaption class="espaco-cinema-cap">
+            <span class="espaco-photo-badge">Centro · Perdões/MG</span>
+            <span class="espaco-rating-chip" aria-label="Nota 5.0 de 5 no AppBarber">
+              <strong class="tabular">5.0</strong>
+              <span class="mini-stars" aria-hidden="true">★★★★★</span>
+            </span>
+          </figcaption>
+        </figure>
 
-            <div class="amenities-grid">
-              <div class="amenity-cell">
-                <div class="amenity-top">
-                  <span class="amenity-icon" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
-                    </svg>
-                  </span>
-                </div>
-                <h3 class="amenity-title">Estrutura totalmente climatizada</h3>
-                <p class="amenity-desc">Conforto térmico constante em todas as estações durante seu atendimento.</p>
-              </div>
+        <ul class="espaco-perks" aria-label="Diferenciais do espaço">
+          <li class="perk-card" data-reveal style="--stagger: 0">
+            <span class="perk-medal" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <ellipse cx="32" cy="57" rx="15" ry="2.4" fill="#D8D9DE"/>
+                <circle cx="18.5" cy="15.5" r="5.2" fill="#0B0B0D"/>
+                <circle cx="45.5" cy="15.5" r="5.2" fill="#0B0B0D"/>
+                <path d="M22.5 50.5l-3.2 4.2M41.5 50.5l3.2 4.2" stroke="#0B0B0D" stroke-width="2.6" stroke-linecap="round"/>
+                <circle cx="32" cy="34" r="19" fill="#0B0B0D"/>
+                <circle cx="32" cy="34" r="14.6" fill="#FFFFFF"/>
+                <path d="M44.2 28.4c2.4 7.6-1.4 15.6-8.8 18.6 6.2-.4 11.2-5.8 11.2-13 0-2-.8-4-2.4-5.6z" fill="#D8D9DE"/>
+                <path d="M32 21.6v3M32 43.4v3M19.6 34h3M41.4 34h3" stroke="#0B0B0D" stroke-width="1.6" stroke-linecap="round"/>
+                <path d="M32 34v-8.4M32 34l6.2 3.8" stroke="#0B0B0D" stroke-width="2.3" stroke-linecap="round"/>
+                <circle cx="32" cy="34" r="2.1" fill="#0B0B0D"/>
+                <path d="M17.6 27.6c1.6-4 4.4-7 8.2-8.6" stroke="#FFFFFF" stroke-width=".95" stroke-linecap="round" opacity=".9"/>
+                <path d="M15.6 13.6c.8-1.2 2-1.9 3.4-2" stroke="#FFFFFF" stroke-width=".85" stroke-linecap="round" opacity=".85"/>
+              </svg>
+            </span>
+            <span class="perk-title">Horário pontual</span>
+          </li>
+          <li class="perk-card" data-reveal style="--stagger: 1">
+            <span class="perk-medal" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <ellipse cx="32" cy="57" rx="17" ry="2.2" fill="#D8D9DE"/>
+                <rect x="9" y="13" width="46" height="20" rx="6.5" fill="#0B0B0D"/>
+                <rect x="14.5" y="25.4" width="35" height="3.4" rx="1.7" fill="#FFFFFF"/>
+                <circle cx="48" cy="18.8" r="1.7" fill="#FFFFFF"/>
+                <path d="M14.6 18.2h20" stroke="#FFFFFF" stroke-width=".95" stroke-linecap="round" opacity=".7"/>
+                <path d="M14 33.6h36" stroke="#9CA3AF" stroke-width="1.2" stroke-linecap="round"/>
+                <path d="M21 38.6c2.4 2.8-2.4 5.2 0 8.2s-2.4 5.2 0 7.6M32 38.6c2.4 2.8-2.4 5.2 0 8.2s-2.4 5.2 0 7.6M43 38.6c2.4 2.8-2.4 5.2 0 8.2s-2.4 5.2 0 7.6" stroke="#0B0B0D" stroke-width="1.9" stroke-linecap="round"/>
+                <path d="M53 44.5v8M49 48.5h8M50.2 45.7l5.6 5.6M55.8 45.7l-5.6 5.6" stroke="#9CA3AF" stroke-width="1.3" stroke-linecap="round"/>
+              </svg>
+            </span>
+            <span class="perk-title">Ambiente climatizado</span>
+          </li>
+          <li class="perk-card" data-reveal style="--stagger: 2">
+            <span class="perk-medal" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <path d="M22 40l20 5v14l-20-5z" fill="#D8D9DE"/>
+                <path d="M7 45l15-5 20 5 15-5v14l-15 5-20-5-15 5z" stroke="#0B0B0D" stroke-width="1.6" stroke-linejoin="round"/>
+                <path d="M22 40v14M42 45v14" stroke="#0B0B0D" stroke-width="1.2"/>
+                <path d="M32 6.5c-7.4 0-12.4 5.4-12.4 12 0 8.6 12.4 22.2 12.4 22.2S44.4 27.1 44.4 18.5c0-6.6-5-12-12.4-12z" fill="#0B0B0D"/>
+                <circle cx="32" cy="18.4" r="4.6" fill="#FFFFFF"/>
+                <path d="M23.8 14.6c1.2-3.2 4-5.2 7.2-5.6" stroke="#FFFFFF" stroke-width=".95" stroke-linecap="round" opacity=".9"/>
+                <ellipse cx="32" cy="41.6" rx="4.4" ry="1.3" fill="#9CA3AF"/>
+              </svg>
+            </span>
+            <span class="perk-title">Centro de Perdões</span>
+          </li>
+          <li class="perk-card" data-reveal style="--stagger: 3">
+            <span class="perk-medal" aria-hidden="true">
+              <svg viewBox="0 0 64 64" fill="none">
+                <ellipse cx="34" cy="57" rx="18" ry="2.2" fill="#D8D9DE"/>
+                <g transform="rotate(-9 27 25)">
+                  <rect x="8" y="14" width="38" height="22" rx="4" fill="#FFFFFF" stroke="#0B0B0D" stroke-width="1.6"/>
+                  <circle cx="27" cy="25" r="4.4" stroke="#0B0B0D" stroke-width="1.4"/>
+                  <path d="M12.5 18.5h4M37.5 31.5h4" stroke="#0B0B0D" stroke-width="1.4" stroke-linecap="round"/>
+                </g>
+                <rect x="18" y="29" width="38" height="24" rx="5" fill="#0B0B0D"/>
+                <rect x="18" y="34" width="38" height="4.6" fill="#4A4A4F"/>
+                <rect x="23" y="42.4" width="8" height="6" rx="1.6" fill="#D8D9DE"/>
+                <path d="M37 45.4h13" stroke="#FFFFFF" stroke-width="1.5" stroke-linecap="round" opacity=".9"/>
+                <path d="M22 31.6h15" stroke="#FFFFFF" stroke-width=".9" stroke-linecap="round" opacity=".6"/>
+              </svg>
+            </span>
+            <span class="perk-title">Pagamento presencial</span>
+          </li>
+        </ul>
 
-              <div class="amenity-cell">
-                <div class="amenity-top">
-                  <span class="amenity-icon" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                      <rect x="3" y="8" width="18" height="10" rx="3" />
-                      <path d="M6 18v3M18 18v3M7 8V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
-                    </svg>
-                  </span>
-                </div>
-                <h3 class="amenity-title">Ambiente exclusivo de espera</h3>
-                <p class="amenity-desc">Espaço reservado para seu conforto enquanto aguarda o início do serviço.</p>
-              </div>
+        <div class="reviews-rail" role="region" aria-label="Avaliações reais de clientes no AppBarber" tabindex="0" data-reveal>
+          <article class="review-card is-score">
+            <span class="review-score tabular">5.0</span>
+            <span class="review-stars" aria-label="5 de 5 estrelas">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+            </span>
+            <span class="review-meta">Média real · AppBarber</span>
+          </article>
 
-              <div class="amenity-cell">
-                <div class="amenity-top">
-                  <span class="amenity-icon" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5 5 0 0 1 7 0M12 20h.01" />
-                    </svg>
-                  </span>
-                </div>
-                <h3 class="amenity-title">Wi-Fi disponível</h3>
-                <p class="amenity-desc">Internet estável liberada para clientes durante toda a visita.</p>
-              </div>
+          <blockquote class="review-card">
+            <span class="review-stars" aria-label="5 de 5 estrelas">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+            </span>
+            <p class="review-text">“QUALIDADE E EXCELÊNCIA!”</p>
+            <footer class="review-author"><strong>Leonardo H. de Jesus</strong><span>AppBarber</span></footer>
+          </blockquote>
 
-              <div class="amenity-cell">
-                <div class="amenity-top">
-                  <span class="amenity-icon" aria-hidden="true">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                      <path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3" />
-                    </svg>
-                  </span>
-                  <span class="owner-check-pill">Conferir com o dono</span>
-                </div>
-                <h3 class="amenity-title">Café cortesia</h3>
-                <p class="amenity-desc">Presente no post institucional de estrutura — aguardando confirmação final do Thiago.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="reviews-column" data-reveal style="--stagger: 2">
-            <div class="rating-monolith">
-              <div class="rating-row">
-                <span class="rating-score tabular">5.0</span>
-                <div class="stars-row" aria-label="5 de 5 estrelas">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
-                </div>
-              </div>
-              <p class="rating-meta">Avaliação média real · AppBarber</p>
-            </div>
-
-            <blockquote class="quote-card" style="margin: 0;">
-              <p class="quote-text">“QUALIDADE E EXCELÊNCIA!”</p>
-              <footer class="quote-author">
-                <strong>Leonardo H. de Jesus</strong>
-                <span class="tabular">5.0 · AppBarber</span>
-              </footer>
-            </blockquote>
-
-            <blockquote class="quote-card" style="margin: 0;">
-              <p class="quote-text">“melhor da cidade, muito diferenciado!”</p>
-              <footer class="quote-author">
-                <strong>Lucas Dos Santos Silva</strong>
-                <span class="tabular">5.0 · AppBarber</span>
-              </footer>
-            </blockquote>
-          </div>
+          <blockquote class="review-card">
+            <span class="review-stars" aria-label="5 de 5 estrelas">
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z"/></svg>
+            </span>
+            <p class="review-text">“melhor da cidade, muito diferenciado!”</p>
+            <footer class="review-author"><strong>Lucas Dos Santos Silva</strong><span>AppBarber</span></footer>
+          </blockquote>
         </div>
       </div>
     </section>
@@ -2671,9 +2782,7 @@
             <span class="eyebrow">04 · MINIMAL CLUB / 30 DIAS</span>
             <h2 class="section-h2" id="pacotes-title">Seu estilo.<br>Em dia, por 30 dias.</h2>
           </div>
-          <p class="lead">
-            Mantenha o corte e a barba sempre alinhados pagando menos por sessão. Ativação presencial e controle automático de créditos em Minha Conta.
-          </p>
+          <p class="lead">Corte e barba sempre em dia, pagando menos.</p>
         </div>
 
         <div class="packages-grid">
@@ -2692,18 +2801,9 @@
               <p class="pkg-saving tabular">-29% · Economize R$ 40</p>
               <p class="pkg-unit tabular">R$ 25,00 por corte</p>
               <ul class="pkg-list">
-                <li>
-                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                  <span>4 cortes dentro de 30 dias</span>
-                </li>
-                <li>
-                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                  <span>Economia total de R$ 40,00</span>
-                </li>
-                <li>
-                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                  <span>Ativação presencial na barbearia</span>
-                </li>
+                <li><span class="pkg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 15.2L16.8 3.1l1.5 1-6.5 10.7zM15.4 15.2L7.2 3.1l-1.5 1 6.5 10.7z" fill="currentColor"/><circle cx="6.6" cy="17.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.4" cy="17.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2.1"/></svg></span><span>4 cortes em 30 dias</span></li>
+                <li><span class="pkg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3v3.4M16.5 3v3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3.5" y="5" width="17" height="15.5" rx="3.4" fill="currentColor"/><rect x="6.6" y="10.6" width="3" height="3" rx=".8" class="ico-cut"/><rect x="10.5" y="10.6" width="3" height="3" rx=".8" class="ico-cut"/><rect x="14.4" y="10.6" width="3" height="3" rx=".8" class="ico-cut" opacity=".45"/><rect x="6.6" y="14.8" width="3" height="3" rx=".8" class="ico-cut" opacity=".45"/></svg></span><span>Reserva online com crédito</span></li>
+                <li><span class="pkg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2L4.7 4h14.6L21 9.2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z" fill="currentColor"/><path d="M5 12.8V20h14v-7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="14.6" width="4" height="5.4" rx=".8" fill="currentColor"/></svg></span><span>Ativação na barbearia</span></li>
               </ul>
             </div>
             <a class="cta cta-editorial" href="./preview-v2-agendar.html">Quero este pacote</a>
@@ -2723,20 +2823,11 @@
                 <span class="pkg-period">/ 30 dias</span>
               </div>
               <p class="pkg-saving tabular">-32% · Economize R$ 70</p>
-              <p class="pkg-unit tabular">4 visitas por R$ 150 · R$ 37,50 cada</p>
+              <p class="pkg-unit tabular">R$ 37,50 por visita</p>
               <ul class="pkg-list">
-                <li>
-                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                  <span>4 combos Corte + Barba em 30 dias</span>
-                </li>
-                <li>
-                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                  <span>Economia total de R$ 70,00</span>
-                </li>
-                <li>
-                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                  <span>Saldo e validade direto em /minha-conta</span>
-                </li>
+                <li><span class="pkg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 15.2L16.8 3.1l1.5 1-6.5 10.7zM15.4 15.2L7.2 3.1l-1.5 1 6.5 10.7z" fill="currentColor"/><circle cx="6.6" cy="17.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2.1"/><circle cx="17.4" cy="17.6" r="2.7" fill="none" stroke="currentColor" stroke-width="2.1"/></svg></span><span>4 Corte + Barba em 30 dias</span></li>
+                <li><span class="pkg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3v3.4M16.5 3v3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3.5" y="5" width="17" height="15.5" rx="3.4" fill="currentColor"/><rect x="6.6" y="10.6" width="3" height="3" rx=".8" class="ico-cut"/><rect x="10.5" y="10.6" width="3" height="3" rx=".8" class="ico-cut"/><rect x="14.4" y="10.6" width="3" height="3" rx=".8" class="ico-cut" opacity=".45"/><rect x="6.6" y="14.8" width="3" height="3" rx=".8" class="ico-cut" opacity=".45"/></svg></span><span>Reserva online com crédito</span></li>
+                <li><span class="pkg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7.4V6.6A2.6 2.6 0 0 1 7.6 4H18v3.4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3.5" y="7.4" width="17" height="12.6" rx="3.2" fill="currentColor"/><rect x="14" y="11.6" width="6.5" height="4.2" rx="2.1" class="ico-cut"/><circle cx="16.4" cy="13.7" r="1" fill="currentColor"/></svg></span><span>Saldo em Minha Conta</span></li>
               </ul>
             </div>
             <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Quero este pacote</a>
@@ -2757,18 +2848,9 @@
               <p class="pkg-saving tabular">-30% · Economize R$ 30</p>
               <p class="pkg-unit tabular">R$ 17,50 por barba</p>
               <ul class="pkg-list">
-                <li>
-                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                  <span>4 barbas dentro de 30 dias</span>
-                </li>
-                <li>
-                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                  <span>Economia total de R$ 30,00</span>
-                </li>
-                <li>
-                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
-                  <span>Ativação presencial na barbearia</span>
-                </li>
+                <li><span class="pkg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.6 13.4L13.2 2.8l3.4 3.4-7.6 7.6z" fill="currentColor"/><path d="M9.6 14.4l2-2 8.9 7.1-1.9 1.9z" fill="currentColor" opacity=".55"/><circle cx="10.6" cy="13.4" r="1.3" class="ico-cut"/></svg></span><span>4 barbas em 30 dias</span></li>
+                <li><span class="pkg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 3v3.4M16.5 3v3.4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><rect x="3.5" y="5" width="17" height="15.5" rx="3.4" fill="currentColor"/><rect x="6.6" y="10.6" width="3" height="3" rx=".8" class="ico-cut"/><rect x="10.5" y="10.6" width="3" height="3" rx=".8" class="ico-cut"/><rect x="14.4" y="10.6" width="3" height="3" rx=".8" class="ico-cut" opacity=".45"/><rect x="6.6" y="14.8" width="3" height="3" rx=".8" class="ico-cut" opacity=".45"/></svg></span><span>Reserva online com crédito</span></li>
+                <li><span class="pkg-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.2L4.7 4h14.6L21 9.2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z" fill="currentColor"/><path d="M5 12.8V20h14v-7.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><rect x="10" y="14.6" width="4" height="5.4" rx=".8" fill="currentColor"/></svg></span><span>Ativação na barbearia</span></li>
               </ul>
             </div>
             <a class="cta cta-editorial" href="./preview-v2-agendar.html">Quero este pacote</a>
@@ -2780,9 +2862,7 @@
           <div class="promo-copy">
             <span class="promo-tag">Promoção automática · Seg a Qua</span>
             <h3 class="promo-title">8% a 20% OFF de Seg a Qua nos 5 principais serviços.</h3>
-            <p class="promo-desc">
-              Desconto aplicado automaticamente ao escolher data de <strong>Segunda a Quarta</strong> no agendamento online. De <strong>Quinta a Sábado</strong> vigora o valor padrão.
-            </p>
+            <p class="promo-desc">Automático no agendamento. Qui–Sáb: valor padrão.</p>
           </div>
           <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Agendar com desconto</a>
         </div>
@@ -2790,10 +2870,10 @@
     </section>
 
     <!-- ======================================================================
-         FOLD 6 · LOCALIZAÇÃO, HORÁRIOS & MAPA (Pitch #050505 + White Board)
-         Ref: post-05-horarios.jpg (white rounded table with 2px black dividers)
-         Move: 5/7 split pairing pure white high-contrast schedule board with
-         monochrome Perdões/MG map card and direct Google Maps link (0 arrows)
+         FOLD 6 · LOCALIZAÇÃO & HORÁRIOS (Paper #FFFFFF)
+         Move: authored filled mini-illustrations (pin, clock, Pix/Cartão/
+         Dinheiro) on light medallions + rounded schedule board + dark map
+         card with a filled pin. All essential data kept, extra copy removed.
          ====================================================================== -->
     <section class="fold-localizacao" data-surface="light" id="horarios" aria-labelledby="localizacao-title">
       <div class="container loc-grid">
@@ -2802,74 +2882,121 @@
           <h2 class="section-h2" id="localizacao-title">No centro de Perdões, no seu horário.</h2>
 
           <div class="loc-details">
-            <div class="loc-row">
-              <span class="loc-k">Endereço</span>
-              <span class="loc-v">Rua Fernão Dias, 308A — Centro, Perdões/MG</span>
-              <span class="loc-sub">Perto do CB Supermercados · CEP 37260-000</span>
+            <div class="loc-item">
+              <span class="loc-medal" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <ellipse cx="32" cy="55" rx="11" ry="2.6" fill="#D8D9DE"/>
+                  <path d="M32 7c-9.4 0-15.6 6.8-15.6 15.2 0 11 15.6 29.4 15.6 29.4s15.6-18.4 15.6-29.4C47.6 13.8 41.4 7 32 7z" fill="#0B0B0D"/>
+                  <circle cx="32" cy="22" r="6" fill="#FFFFFF"/>
+                  <path d="M21.6 17.4c1.6-4.2 5.2-7 9.4-7.4" stroke="#FFFFFF" stroke-width="1.1" stroke-linecap="round" opacity=".9"/>
+                </svg>
+              </span>
+              <div>
+                <span class="loc-v">Rua Fernão Dias, 308A — Centro, Perdões/MG</span>
+                <span class="loc-sub">Perto do CB Supermercados · CEP 37260-000</span>
+              </div>
             </div>
 
-            <div class="loc-row">
-              <span class="loc-k">Contato &amp; Instagram</span>
-              <span class="loc-v tabular">(35) 99881-0820 · @minimalbarbearia</span>
-            </div>
-
-            <div class="loc-row">
-              <span class="loc-k">Pagamentos (100% presencial)</span>
-              <div class="pay-chips">
-                <span class="pay-chip">Dinheiro</span>
-                <span class="pay-chip">Pix</span>
-                <span class="pay-chip">Débito</span>
-                <span class="pay-chip">Crédito</span>
+            <div class="loc-item">
+              <span class="loc-medal" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <ellipse cx="32" cy="57" rx="12" ry="2.4" fill="#D8D9DE"/>
+                  <rect x="20" y="6" width="24" height="46" rx="6.5" fill="#0B0B0D"/>
+                  <rect x="23.4" y="12" width="17.2" height="30" rx="2.4" fill="#FFFFFF"/>
+                  <path d="M26.6 19h10.8M26.6 24h7" stroke="#9CA3AF" stroke-width="2" stroke-linecap="round"/>
+                  <rect x="26.6" y="29.4" width="10.8" height="7.6" rx="3.8" fill="#0B0B0D"/>
+                  <circle cx="32" cy="47" r="1.9" fill="#FFFFFF"/>
+                  <path d="M23.2 9.4h6" stroke="#FFFFFF" stroke-width=".9" stroke-linecap="round" opacity=".7"/>
+                </svg>
+              </span>
+              <div>
+                <span class="loc-v tabular">(35) 99881-0820</span>
+                <span class="loc-sub">@minimalbarbearia</span>
               </div>
             </div>
           </div>
 
+          <ul class="pay-tiles" aria-label="Pagamento 100% presencial">
+            <li class="pay-tile">
+              <span class="pay-medal" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <path d="M32 9l9.6 9.6L32 28.2l-9.6-9.6z" fill="#0B0B0D"/>
+                  <path d="M32 35.8l9.6 9.6L32 55l-9.6-9.6z" fill="#0B0B0D"/>
+                  <path d="M18.6 22.4l9.6 9.6-9.6 9.6L9 32z" fill="#0B0B0D"/>
+                  <path d="M45.4 22.4L55 32l-9.6 9.6-9.6-9.6z" fill="#9CA3AF"/>
+                  <path d="M27 14l3.6-3.6" stroke="#FFFFFF" stroke-width="1" stroke-linecap="round" opacity=".9"/>
+                </svg>
+              </span>
+              <span class="pay-name">Pix</span>
+            </li>
+            <li class="pay-tile">
+              <span class="pay-medal" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <rect x="9" y="17" width="46" height="30" rx="6" fill="#0B0B0D"/>
+                  <rect x="9" y="23.6" width="46" height="5.6" fill="#4A4A4F"/>
+                  <rect x="15" y="34" width="10" height="7.6" rx="2" fill="#D8D9DE"/>
+                  <path d="M32 38h16" stroke="#FFFFFF" stroke-width="1.8" stroke-linecap="round" opacity=".9"/>
+                  <path d="M14 20.4h18" stroke="#FFFFFF" stroke-width=".9" stroke-linecap="round" opacity=".6"/>
+                </svg>
+              </span>
+              <span class="pay-name">Cartão<small>Débito · Crédito</small></span>
+            </li>
+            <li class="pay-tile">
+              <span class="pay-medal" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <rect x="12" y="13" width="42" height="24" rx="4" fill="#FFFFFF" stroke="#0B0B0D" stroke-width="1.6" transform="rotate(-8 33 25)"/>
+                  <rect x="8" y="24" width="46" height="26" rx="4.4" fill="#0B0B0D"/>
+                  <circle cx="31" cy="37" r="6.4" fill="#FFFFFF"/>
+                  <path d="M31 33.6v6.8M29 35.4c0-1 .9-1.6 2-1.6s2 .6 2 1.6-.9 1.4-2 1.6-2 .6-2 1.6.9 1.6 2 1.6 2-.6 2-1.6" stroke="#0B0B0D" stroke-width="1.1" stroke-linecap="round"/>
+                  <circle cx="15.4" cy="37" r="2" fill="#9CA3AF"/>
+                  <circle cx="46.6" cy="37" r="2" fill="#9CA3AF"/>
+                </svg>
+              </span>
+              <span class="pay-name">Dinheiro</span>
+            </li>
+          </ul>
+          <p class="pay-note">Pagamento 100% presencial</p>
+
           <div class="loc-actions">
             <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Agendar horário</a>
-            <a
-              class="cta cta-glass"
-              href="https://www.google.com/maps?q=-21.09706497,-45.09000778"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Abrir no Google Maps
-            </a>
           </div>
         </div>
 
         <div class="loc-right-stack" data-reveal style="--stagger: 2">
-          <!-- High-Contrast Pure White Schedule Board (post-05-horarios.jpg) -->
           <div class="horarios-board" aria-label="Horários de funcionamento da Minimal Barbearia">
+            <div class="horarios-head">
+              <span class="loc-medal is-small" aria-hidden="true">
+                <svg viewBox="0 0 64 64" fill="none">
+                  <circle cx="32" cy="33" r="22" fill="#0B0B0D"/>
+                  <circle cx="32" cy="33" r="17" fill="#FFFFFF"/>
+                  <path d="M45.8 26.6c2.8 8.8-1.6 18-10.2 21.6 7.2-.4 13-6.6 13-15.2 0-2.4-1-4.6-2.8-6.4z" fill="#D8D9DE"/>
+                  <path d="M32 18.6v3.4M32 44v3.4M17.6 33H21M43 33h3.4" stroke="#0B0B0D" stroke-width="1.8" stroke-linecap="round"/>
+                  <path d="M32 33v-9.6M32 33l7 4.4" stroke="#0B0B0D" stroke-width="2.6" stroke-linecap="round"/>
+                  <circle cx="32" cy="33" r="2.4" fill="#0B0B0D"/>
+                </svg>
+              </span>
+              <span>Horário de funcionamento</span>
+            </div>
             <div class="horarios-row">
               <div class="horarios-day">Segunda<br />a Sexta</div>
-              <div class="horarios-time tabular">
-                <span>08:00 às 20:00</span>
-                <small>Atendimento contínuo com hora marcada</small>
-              </div>
+              <div class="horarios-time tabular"><span>08:00 às 20:00</span></div>
             </div>
             <div class="horarios-row">
               <div class="horarios-day">Sábado</div>
-              <div class="horarios-time tabular">
-                <span>08:00 às 18:00</span>
-                <small>Valor padrão de tabela</small>
-              </div>
+              <div class="horarios-time tabular"><span>08:00 às 18:00</span></div>
             </div>
             <div class="horarios-row">
               <div class="horarios-day">Domingo</div>
-              <div class="horarios-time">
-                <span>Fechado</span>
-                <small>Exceto horário extra liberado pelo barbeiro</small>
-              </div>
+              <div class="horarios-time"><span>Fechado</span></div>
             </div>
             <div class="horarios-promo-foot">
-              <span>Seg–Qua: até 20% OFF nos 5 principais serviços</span>
+              <span>Seg–Qua: até 20% OFF</span>
               <span>Qui–Sáb: valor padrão</span>
             </div>
           </div>
 
-          <!-- Monochrome Architectural Map Card -->
           <div class="map-card">
-            <svg class="map-grid-bg" viewBox="0 0 640 240" preserveAspectRatio="none" aria-hidden="true">
+            <svg class="map-grid-bg" viewBox="0 0 640 240" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
               <g stroke="#27272A" stroke-width="1">
                 <line x1="0" y1="48" x2="640" y2="48" />
                 <line x1="0" y1="112" x2="640" y2="112" />
@@ -2881,8 +3008,10 @@
               </g>
               <path d="M0 148 L220 112 L420 112 L640 78" stroke="#D4D4D8" stroke-width="2" stroke-opacity="0.45" fill="none" />
               <path d="M260 0 L260 240" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.28" fill="none" />
-              <circle cx="260" cy="112" r="26" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-dasharray="4 4" />
-              <circle cx="260" cy="112" r="6" fill="#FFFFFF" />
+              <circle cx="320" cy="112" r="30" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-dasharray="4 4" />
+              <ellipse cx="320" cy="113" rx="9" ry="3" fill="#FFFFFF" fill-opacity="0.22" />
+              <path d="M320 64c-12 0-20 8.6-20 19.4 0 14 20 29.6 20 29.6s20-15.6 20-29.6C340 72.6 332 64 320 64z" fill="#FFFFFF" />
+              <circle cx="320" cy="83" r="7" fill="#0C0C0E" />
             </svg>
 
             <div class="map-card-top">
@@ -2890,17 +3019,13 @@
                 <span class="map-pin-dot" aria-hidden="true"></span>
                 <span>Minimal Barbearia · Centro</span>
               </span>
-              <span class="map-coords tabular">-21.097065, -45.090008</span>
             </div>
 
             <div class="map-card-bottom">
-              <div>
-                <strong>Rua Fernão Dias, 308A — Perdões/MG</strong>
-                <span>Referência: perto do CB Supermercados</span>
-              </div>
+              <strong>Rua Fernão Dias, 308A — Perdões/MG</strong>
               <a
                 class="cta cta-glass"
-                style="min-height: 40px; padding: 0 18px; font-size: 12.5px;"
+                style="min-height: 44px; padding: 0 18px; font-size: 13px;"
                 href="https://www.google.com/maps?q=-21.09706497,-45.09000778"
                 target="_blank"
                 rel="noopener noreferrer"
@@ -2922,9 +3047,6 @@
         <div class="faq-sticky" data-reveal>
           <span class="eyebrow">06 · DÚVIDAS DIRETAS</span>
           <h2 class="section-h2" id="faq-title">Dúvidas diretas antes de agendar.</h2>
-          <p class="lead" style="margin-top: 16px;">
-            Respostas objetivas sobre pagamento presencial, promoção de segunda a quarta, pacotes mensais e remarcação online.
-          </p>
         </div>
 
         <div class="faq-list" data-reveal style="--stagger: 1">
@@ -3021,9 +3143,7 @@
         <div class="final-cta-panel" data-reveal>
           <span class="eyebrow">AGENDAMENTO ONLINE</span>
           <h2 class="section-h2" id="cta-final-title">Escolha seu horário e garanta sua cadeira.</h2>
-          <p class="lead">
-            Reserve em segundos com Thiago, Gustavo ou no primeiro horário disponível em Perdões.
-          </p>
+          <p class="lead">Thiago ou Gustavo, em poucos toques.</p>
           <div class="final-cta-actions">
             <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Reservar meu horário agora</a>
             <a class="cta cta-conic-chrome" href="/minha-conta">Acessar Minha Conta</a>
