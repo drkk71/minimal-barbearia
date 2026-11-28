@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#050505" />
-  <title>Minimal Barbearia — Perdões/MG · Preview v2 (P&amp;B + Cromo + 3D)</title>
+  <meta name="theme-color" content="#F9F9F7" />
+  <title>Minimal Barbearia — Perdões/MG · Branco Galeria</title>
 
   <!-- Fonts: Instrument Serif (Display), Inter (UI/Body), JetBrains Mono (Labels/Tabular) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -85,7 +85,7 @@
       --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
       --dur-fast:      180ms;
       --dur-med:       280ms;
-      --dur-editorial: 720ms;
+      --dur-editorial: 700ms;
 
       /* Layer B · Semantic Slots */
       --bg:               var(--brand-bg);
@@ -267,7 +267,7 @@
       transition:
         opacity var(--dur-editorial) var(--ease-expo),
         transform var(--dur-editorial) var(--ease-expo);
-      transition-delay: calc(var(--stagger, 0) * 70ms);
+      transition-delay: calc(var(--stagger, 0) * 75ms);
     }
 
     html.js-reveal-ready [data-reveal].is-visible {
@@ -683,7 +683,7 @@
     }
 
     /* ==========================================================================
-     * FOLD 1 · HERO 3D CINEMATOGRÁFICO (Pure Black #000000 / #050505)
+     * FOLD 1 · HERO BRANCO GALERIA / ESCULTURA CROMADA
      * Ref: post-01-onde-fica.jpg + NOIR Three.js r160 + Scrolltide §5.1 & §5.3
      * ========================================================================== */
     .fold-hero {
@@ -974,64 +974,27 @@
     }
 
     /* ==========================================================================
-     * FOLD 3 · TRANSFORMAÇÃO — ANTES & DEPOIS (2 FOTOS LADO A LADO, SEM SLIDER)
+     * FOLD 3 · TRANSFORMAÇÃO — LOOKBOOK EDITORIAL ASSIMÉTRICO
      * TONAL RUPTURE LIGHT (#F5F5F4)
      * ========================================================================== */
     /* Reference: Grotesk Zero registration grids + Aura Aether Architects photographic stage.
        Mineral gallery, monumental indices and a pointer/keyboard curtain; photos remain uncropped. */
-    .fold-antes-depois {
-      --bg: #F3F3F0;
-      --text: #080808;
-      --accent: #080808;
-      --cta-bg: #080808;
-      --ba-grid: rgba(8,8,8,0.06);
-      --ba-photo-bg: #080808;
-      --ba-chrome: linear-gradient(130deg, #FFFFFF, #A1A1AA, #E4E4E7);
-      background: var(--bg); color: var(--text); padding-block: var(--sec); border-block: 1px solid var(--border-strong); position: relative; isolation: isolate; }
-    .fold-antes-depois::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--ba-grid) 1px, transparent 1px), linear-gradient(90deg, var(--ba-grid) 1px, transparent 1px); background-size: 88px 88px; pointer-events: none; }
-    .ba-heading { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 32px; }
-    .ba-heading .section-h2 { max-width: 650px; }
-    .ba-edition { font: 500 11px/1.7 var(--font-mono); color: var(--text-muted); letter-spacing: .1em; text-align: right; }
-    .ba-mode { display: flex; width: max-content; max-width: 100%; padding: 4px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); margin: 0 auto 28px; }
-    .ba-mode button { min-height: 44px; padding: 10px 22px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font: 500 13px var(--font-body); cursor: pointer; transition: background 300ms var(--ease-expo), color 300ms var(--ease-expo), transform 300ms var(--ease-expo); }
-    .ba-mode button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
-    .ba-mode button:hover { color: var(--text); background: var(--surface-elevated); }
-    .ba-mode button[aria-selected="true"]:hover { color: var(--accent-ink); background: var(--accent-hover); }
-    .ba-mode button:active { transform: scale(.97); }
-    .ba-mode button:disabled { opacity: .45; cursor: default; }
-    .ba-mode button:focus-visible, .ba-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
-    .ba-stage { max-width: 1000px; margin-inline: auto; position: relative; }
-    .ba-stage::before, .ba-stage::after { content: '+'; position: absolute; top: -19px; color: var(--text); font: 16px var(--font-mono); }
-    .ba-stage::before { left: -7px; } .ba-stage::after { right: -7px; }
-    .ba-panel:not([hidden]) { animation: ba-enter 380ms var(--ease-expo) both; }
-    .ba-panel[hidden], .ba-mode[hidden] { display: none; }
-    @keyframes ba-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-    .ba-pair-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(12px,3vw,40px); }
-    .ba-frame { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; position: relative; min-width: 0; }
-    .ba-index { display: block; font: 500 clamp(64px,9vw,128px)/.95 var(--font-body); letter-spacing: -.08em; color: var(--text); opacity: .13; margin-bottom: -12px; }
-    .ba-media { aspect-ratio: 4/5; overflow: hidden; border-radius: 0; background: var(--surface); }
-    .ba-media img, .ba-comparator img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
-    .ba-caption { padding: 16px 0; border-bottom: 1px solid var(--border-strong); }
-    .ba-label { font: 500 clamp(9px,1vw,11px)/1.7 var(--font-mono); letter-spacing: .08em; color: var(--text-soft); }
-    .ba-techniques { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: center; margin: 26px 0 0; padding: 0; list-style: none; color: var(--text-soft); font: 500 11px/1.7 var(--font-mono); }
-    .ba-techniques li::before { content: '+'; margin-right: 8px; color: var(--text-muted); }
-    .ba-comparator { position: relative; width: min(100%,480px); margin-inline: auto; aspect-ratio: 4/5; background: var(--surface); --split: 50%; touch-action: pan-y; }
-    .ba-comparator > img, .ba-curtain { position: absolute; inset: 0; }
-    .ba-curtain { clip-path: inset(0 calc(100% - var(--split)) 0 0); pointer-events: none; }
-    .ba-divider { position: absolute; top: 0; bottom: 0; left: var(--split); width: 1px; background: var(--brand-light-surface); pointer-events: none; }
-    .ba-pin { position: absolute; top: 50%; left: 0; transform: translate(-50%,-50%); width: 48px; height: 48px; border-radius: 50%; background: var(--ba-chrome); color: var(--ba-photo-bg); border: 3px solid var(--surface); display: grid; place-items: center; font: 600 17px var(--font-mono); box-shadow: 0 0 0 1px var(--border-strong); }
-    .ba-range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; touch-action: pan-y; }
-    .ba-comparator:focus-within { outline: 2px solid var(--accent); outline-offset: 6px; }
-    .ba-compare-labels { display: flex; justify-content: space-between; max-width: 480px; margin: 16px auto 0; color: var(--text-soft); font: 10px var(--font-mono); }
-    .ba-instruction { text-align: center; margin-top: 18px; font-size: 13px; color: var(--text-muted); }
-    .ba-keyboard { display: none; white-space: nowrap; }
-    @media (min-width: 768px) { .ba-keyboard { display: inline; } }
-    .fold-antes-depois .ba-media, .fold-antes-depois .ba-comparator { background: var(--ba-photo-bg); outline: 1px solid var(--border-strong); }
-    .fold-antes-depois .cta-chrome-primary { box-shadow: none; }
-    .fold-antes-depois .cta-chrome-primary::after { display: none; }
-    .ba-footer-bar { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
-    .ba-footer-note { max-width: 60ch; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
-    .ba-footer-note strong { color: var(--text-soft); font-weight: 500; }
+    /* Lookbook: 35% archival portrait / 58% finished cut; no cropping. */
+    .fold-antes-depois { position: relative; background: var(--bg); color: var(--text); padding-block: var(--sec); }
+    .ba-heading { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 40px; margin-bottom: 64px; }
+    .ba-heading .lead { max-width: 34ch; justify-self: end; }
+    .ba-lookbook { display: grid; grid-template-columns: 35fr 58fr; gap: 7%; align-items: start; }
+    .ba-frame { margin: 0; min-width: 0; }
+    .ba-before { padding-top: 100px; }
+    .ba-photo { transform: translate3d(0,var(--parallax,0px),0); }
+    .ba-media { aspect-ratio: 4/5; border: 1px solid var(--border); background: var(--surface); }
+    .ba-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .ba-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--border); }
+    .ba-label { font: 500 11px/1.5 var(--font-mono); letter-spacing: .12em; }
+    .ba-caption small { font-size: 12px; color: var(--text-muted); }
+    .ba-techniques { list-style: none; padding: 0; margin: 24px 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; color: var(--text-muted); }
+    .ba-techniques li { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+    .ba-after .cta { border-radius: 0; }
 
     /* ==========================================================================
      * FOLD 4 · ESPAÇO, EXPERIÊNCIA & AVALIAÇÕES 5.0 (Graphite #0C0C0E)
@@ -2016,10 +1979,10 @@
       }
 
       .ba-heading { display: block; }
-      .ba-edition { text-align: left; margin-top: 18px; }
-      .ba-pair-grid { gap: 12px; }
+
+
       .ba-techniques { justify-content: flex-start; gap: 8px; flex-direction: column; }
-      .ba-footer-bar .cta { width: 100%; }
+
       .ba-label { font-size: 9px; letter-spacing: 0; }
 
       /* Fold 4 Mobile */
@@ -2110,9 +2073,113 @@
         display: none !important;
       }
     }
+
+    /* DESIGN addendum — owner-directed Branco Galeria / Preto de Precisão.
+       Extends existing DESIGN.md in this single-file preview (file gate).
+       Intent: choose a barber and book. Hierarchy: sculptural pole, finished cut,
+       flagship pass. References: Grotesk Zero hairlines + Aether architecture.
+       A1 palette → B surface slots → C section/component tokens; 8px rhythm.
+       Original portraits/FAQ retained; all motion progressively enhanced. */
+    :root {
+      --gallery: #F9F9F7; --stone: #F6F6F4; --club: #F7F7F5;
+      --precision: #080808; --graphite: #4A4A4F; --paper: #FFFFFF;
+      --professionals-bg: #0A0A0B; --studio-bg: #0E0E10;
+      --closing-bg: #08080A; --flagship: #09090B; --hairline: #D8D8D4;
+      --nav-light: rgba(249,249,247,.88); --nav-dark: rgba(10,10,12,.88);
+      --nav-line: rgba(8,8,8,.08); --watermark: rgba(8,8,8,.035);
+      --sec: clamp(72px,8vw,116px);
+    }
+    [data-surface="light"] { --text: var(--precision); --text-soft: var(--graphite); --text-muted: var(--graphite); --accent: var(--precision); --cta-bg: var(--precision); --cta-fg: var(--paper); }
+    section { scroll-margin-top: 100px; }
+    .reading-progress { position: fixed; inset: 0 0 auto; height: 2px; z-index: 100; background: var(--precision); transform: scaleX(0); transform-origin: left; pointer-events: none; mix-blend-mode: difference; background: var(--paper); }
+    .site-header { --nav-ink: var(--precision); --nav-bg: var(--nav-light); --nav-border: var(--nav-line); --nav-cta-bg: var(--precision); --nav-cta-ink: var(--paper); --accent: var(--nav-ink); }
+    .site-header.is-dark { --nav-ink: var(--paper); --nav-bg: var(--nav-dark); --nav-border: rgba(255,255,255,.16); --nav-cta-bg: var(--paper); --nav-cta-ink: var(--precision); }
+    .header-capsule { color: var(--nav-ink); background: var(--nav-bg); border-color: var(--nav-border); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 28px rgba(0,0,0,.06); transition: background-color 280ms var(--ease-expo), border-color 280ms var(--ease-expo), color 280ms var(--ease-expo); }
+    .site-header .brand-wordmark, .site-header .brand-sub, .site-header .nav-links a, .site-header .nav-account, .site-header .mobile-menu-btn { color: var(--nav-ink); transition: color 280ms var(--ease-expo); }
+    .site-header .brand-sub, .site-header .mobile-menu-btn { border-color: var(--nav-border); }
+    .site-header .brand-logo { display: none; }
+    .site-header .nav-links a::after { background: currentColor; }
+    .site-header .header-cta { background: var(--nav-cta-bg); color: var(--nav-cta-ink); border-color: var(--nav-cta-bg); box-shadow: none; }
+    .site-header .header-cta:hover { opacity: .85; }
+    .site-header .nav-links a { min-height: 44px; display: inline-flex; align-items: center; }
+    .fold-hero { --bg: var(--gallery); background: var(--bg); }
+    .hero-radial-stage-light, .fold-hero::after { background: none; }
+    .hero-hollow-bg { color: var(--watermark); opacity: 1; }
+    .hero-ctas .cta-glass { color: var(--text); }
+    .hero-lead { color: var(--graphite); }
+    .hero-ctas .cta-chrome-primary { box-shadow: none; }
+    .hero-3d-stage::after { content: ''; position: absolute; width: 29%; height: 4%; bottom: -2%; left: 35.5%; background: radial-gradient(ellipse,rgba(8,8,8,.21),transparent 70%); filter: blur(7px); pointer-events: none; }
+    .hero-3d-fallback svg g { transform: rotate(11.46deg); transform-origin: 130px 220px; }
+    .fold-profissionais { background: var(--professionals-bg); }
+    .fold-antes-depois { --bg: var(--stone); }
+    .fold-espaco { background: var(--studio-bg); }
+    .fold-pacotes { --bg: var(--club); }
+    .fold-localizacao { --bg: var(--paper); background: var(--bg); color: var(--text); border-top: 1px solid var(--hairline); border-bottom: 0; }
+    .fold-faq, .fold-final-cta, .site-footer { background: var(--closing-bg); }
+    .pkg-card { position: relative; padding: 32px 28px; gap: 32px; border-radius: 0; background: transparent; border: 1px solid var(--hairline); box-shadow: none; }
+    .pkg-card:hover { transform: translateY(-3px); border-color: var(--precision); }
+    .pkg-card.is-featured { background: var(--flagship); border: 1px solid var(--graphite); box-shadow: none; }
+    .pkg-card.is-featured::after { content: ''; position: absolute; inset: -60% -100%; pointer-events: none; background: linear-gradient(115deg,transparent 40%,rgba(255,255,255,.09) 50%,transparent 60%); transform: translateX(-40%); transition: transform 700ms var(--ease-expo); }
+    .pkg-card.is-featured:hover::after { transform: translateX(40%); }
+    .pkg-card > * { position: relative; z-index: 1; }
+    .pkg-top-row { min-height: 30px; flex-wrap: wrap; }
+    .pkg-validity { font-size: 9px; letter-spacing: .08em; }
+    .pkg-badge { border-radius: 0; font-size: 9px; padding: 6px 8px; }
+    .pkg-name { font: 400 clamp(24px,2.2vw,32px)/1.1 var(--font-display); min-height: 2.2em; }
+    .pkg-original { display: flex; align-items: baseline; gap: 12px; margin: 28px 0 12px; font-size: 12px; color: var(--graphite); }
+    .pkg-original del { font-size: 22px; font-weight: 500; text-decoration-thickness: 1px; text-decoration-color: currentColor; }
+    .pkg-card.is-featured .pkg-original { color: var(--brand-ink-soft); }
+    .pkg-price-row { margin-top: 0; gap: 10px; flex-wrap: wrap; }
+    .pkg-price { font-size: clamp(48px,4.4vw,66px); font-weight: 500; }
+    .pkg-saving { margin: 24px 0 0; font: 600 12px/1.5 var(--font-body); letter-spacing: -.02em; }
+    .pkg-unit { margin-top: 8px; min-height: 3em; font-size: 13px; }
+    .pkg-card .cta { min-height: 50px; border-radius: 0; }
+    .promo-strip { border-radius: 0; box-shadow: none; }
+    .loc-k, .loc-sub { color: var(--text-muted); }
+    .loc-v { color: var(--text); }
+    .loc-details { border-color: var(--hairline); }
+    .loc-actions .cta-glass { color: var(--text); border-color: var(--hairline); background: transparent; box-shadow: none; }
+    .loc-actions .cta-glass:hover { background: var(--stone); }
+    .loc-actions .cta-chrome-primary { box-shadow: none; }
+    .pay-chip { background: var(--stone); color: var(--text); border-color: var(--hairline); }
+    .horarios-board { border-radius: 0; border: 1px solid var(--hairline); box-shadow: none; }
+    .map-card { --text: var(--paper); }
+    @media (max-width: 767px) {
+      .fold-hero { min-height: 100svh; padding-top: calc(80px + 32svh); padding-bottom: 24px; align-items: flex-end; }
+      .hero-3d-stage { left: 0; right: 0; width: 100%; margin-inline: auto; top: 68px; height: 32svh; }
+      .hero-hollow-bg { top: 21%; }
+      .hero-h1 { font-size: clamp(42px,11.3vw,48px); }
+      .hero-lead { font-size: 16px; line-height: 1.5; margin-top: 12px; max-width: 36ch; }
+      .hero-ctas { margin-top: 16px; gap: 0; }
+      .hero-proof { gap: 6px; padding-top: 12px; margin-top: 4px; }
+      .proof-item { font-size: 9px; }
+      .ba-heading { grid-template-columns: 1fr; gap: 22px; margin-bottom: 36px; }
+      .ba-heading .lead { justify-self: start; font-size: 16px; }
+      .ba-lookbook { grid-template-columns: 1fr; gap: 32px; }
+      .ba-before { width: 58%; padding-top: 0; }
+      .ba-after { width: 88%; justify-self: end; }
+      .ba-caption { padding: 12px 0; }
+      .ba-caption small { display: none; }
+      .ba-label { font-size: 10px; }
+      .ba-techniques { display: grid; gap: 8px; margin: 20px 0; }
+      .ba-after .cta { width: 100%; padding-inline: 12px; font-size: 13px; }
+      .pkg-card { padding: 28px 24px; }
+      .pkg-name { min-height: 0; font-size: 32px; }
+      .pkg-price { font-size: 60px; }
+      .pkg-unit { min-height: 0; }
+    }
+    @media (max-width: 767px) and (max-height: 700px) {
+      .fold-hero { padding-top: 254px; padding-bottom: 18px; }
+      .hero-3d-stage { top: 64px; height: 190px; }
+      .hero-h1 { font-size: 42px; }
+      .hero-hollow-bg { top: 22%; }
+    }
+    @media (prefers-reduced-motion: reduce) { .ba-photo { transform: none; } }
+
   </style>
 </head>
 <body>
+  <div class="reading-progress" aria-hidden="true"></div>
   <div class="grain-overlay" aria-hidden="true"></div>
 
   <!-- ========================================================================
@@ -2181,7 +2248,7 @@
          Move: Transparent chrome Barber Pole 3D + editorial serif display +
          dedicated 390×844 vertical layout keeping CTA 100% above the fold
          ====================================================================== -->
-    <section class="fold-hero" id="hero" aria-labelledby="hero-title">
+    <section class="fold-hero" data-surface="light" id="hero" aria-labelledby="hero-title">
 <div class="hero-radial-stage-light" aria-hidden="true"></div>
       <div class="hero-hollow-bg" aria-hidden="true">MINIMAL</div>
 
@@ -2227,9 +2294,9 @@
             <svg viewBox="0 0 260 440" fill="none" xmlns="http://www.w3.org/2000/svg">
               <defs>
                 <linearGradient id="chromeCap" x1="0" y1="0" x2="1" y2="0.4">
-                  <stop offset="0%" stop-color="#52525B" />
+                  <stop offset="0%" stop-color="#18181B" />
                   <stop offset="28%" stop-color="#FFFFFF" />
-                  <stop offset="56%" stop-color="#A1A1AA" />
+                  <stop offset="56%" stop-color="#4A4A4F" />
                   <stop offset="82%" stop-color="#F4F4F5" />
                   <stop offset="100%" stop-color="#27272A" />
                 </linearGradient>
@@ -2242,13 +2309,13 @@
                 <pattern id="monoStripes" width="80" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(-34)">
                   <rect width="80" height="80" fill="#FFFFFF" />
                   <rect y="0" width="80" height="22" fill="#050505" />
-                  <rect y="40" width="80" height="20" fill="#71717A" />
+                  <rect y="40" width="80" height="20" fill="#7E848E" />
                 </pattern>
                 <clipPath id="poleTube">
                   <rect x="78" y="98" width="104" height="244" rx="8" />
                 </clipPath>
               </defs>
-              <g transform="rotate(-12 130 220)">
+              <g transform="rotate(11.46 130 220)">
                 <!-- Top Dome & Collars -->
                 <path d="M84 96 C84 52, 176 52, 176 96 Z" fill="url(#chromeCap)" />
                 <rect x="68" y="88" width="124" height="14" rx="7" fill="url(#chromeCap)" />
@@ -2367,43 +2434,29 @@
     </section>
 
     <!-- ======================================================================
-         FOLD 3 · TRANSFORMAÇÃO — ANTES & DEPOIS (2 FOTOS LADO A LADO, SEM SLIDER)
+         FOLD 3 · TRANSFORMAÇÃO — LOOKBOOK EDITORIAL ASSIMÉTRICO
          Ref: anti-ai-slop-sections §3 Tonal Rupture Light (#F5F5F4)
-         Move: Mineral photographic gallery with registration grid and monumental indices,
-         uncropped 4:5 plates, segmented modes and an accessible comparison curtain
+         Move: Recessed before portrait and hero-scale finished cut,
+         uncropped 4:5 plates in an asymmetric 35/58 editorial lookbook
          ====================================================================== -->
     <section class="fold-antes-depois" id="antes-depois" data-surface="light" aria-labelledby="antes-depois-title">
       <div class="container">
         <div class="ba-heading" data-reveal>
-          <div><span class="eyebrow">02 · TRANSFORMAÇÃO</span><h2 class="section-h2" id="antes-depois-title">Antes e depois<br>no detalhe.</h2></div>
-          <p class="ba-edition">MINIMAL / ESTUDO DE CORTE<br>MESMO ROSTO. OUTRA PRESENÇA.</p>
+          <div><span class="eyebrow">02 · TRANSFORMAÇÃO</span><h2 class="section-h2" id="antes-depois-title">Precisão que se vê.</h2></div>
+          <p class="lead">Do primeiro traço ao último detalhe.<br>Um acabamento que muda a presença.</p>
         </div>
-        <div class="ba-mode" role="tablist" aria-label="Visualização da transformação" hidden>
-          <button type="button" id="ba-tab-pair" role="tab" aria-selected="true" aria-controls="ba-pair">Lado a lado</button>
-          <button type="button" id="ba-tab-compare" role="tab" aria-selected="false" aria-controls="ba-compare" tabindex="-1">Comparar</button>
-        </div>
-        <div class="ba-stage">
-          <div class="ba-panel" id="ba-pair" role="tabpanel" aria-labelledby="ba-tab-pair">
-            <div class="ba-pair-grid">
-              <figure class="ba-frame"><span class="ba-index" aria-hidden="true">01</span><div class="ba-media"><img src="./public/images/v2/antes-corte-color.png" alt="Estado inicial: cabelo e barba antes do acabamento, em cor natural" width="1122" height="1402" loading="lazy"></div><figcaption class="ba-caption"><span class="ba-label">01 · ESTADO INICIAL</span></figcaption></figure>
-              <figure class="ba-frame"><span class="ba-index" aria-hidden="true">02</span><div class="ba-media"><img src="./public/images/v2/depois-corte-color.png" alt="Acabamento Minimal: degradê lateral e barba alinhada, em cor natural" width="1122" height="1402" loading="lazy"></div><figcaption class="ba-caption"><span class="ba-label">02 · ACABAMENTO MINIMAL</span></figcaption></figure>
-            </div>
+        <div class="ba-lookbook">
+          <figure class="ba-frame ba-before" data-reveal>
+            <div class="ba-photo"><div class="ba-media"><img src="./public/images/v2/antes-corte-color.png" alt="Antes do corte: cabelo e barba em seu estado inicial" width="1122" height="1402" loading="lazy"></div>
+            <figcaption class="ba-caption"><span class="ba-label">01 · ANTES</span><small>O ponto de partida.</small></figcaption></div>
+          </figure>
+          <div class="ba-after" data-reveal style="--stagger: 1">
+            <figure class="ba-frame ba-photo"><div class="ba-media"><img src="./public/images/v2/depois-corte-color.png" alt="Depois do corte: fade lateral, topo texturizado e barba alinhada, rosto inteiro" width="1122" height="1402" loading="lazy"></div>
+              <figcaption class="ba-caption"><span class="ba-label">02 · DEPOIS</span><small>O detalhe faz a diferença.</small></figcaption>
+            </figure>
+            <ul class="ba-techniques" aria-label="Ficha de acabamento"><li>Fade lateral limpo</li><li>Topo texturizado</li><li>Barba à navalha</li></ul>
+            <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Quero agendar meu corte</a>
           </div>
-          <div class="ba-panel" id="ba-compare" role="tabpanel" aria-labelledby="ba-tab-compare" hidden>
-            <div class="ba-comparator">
-              <img src="./public/images/v2/depois-corte-color.png" alt="Depois: acabamento Minimal" width="1122" height="1402" loading="lazy">
-              <div class="ba-curtain"><img src="./public/images/v2/antes-corte-color.png" alt="Antes: estado inicial" width="1122" height="1402" loading="lazy"></div>
-              <div class="ba-divider" aria-hidden="true"><span class="ba-pin">Ⅱ</span></div>
-              <input class="ba-range" id="ba-slider" type="range" min="0" max="100" value="50" aria-label="Proporção da foto antes do corte. Arraste o pino ou use as teclas seta esquerda e seta direita para comparar" aria-valuetext="50% antes, 50% depois">
-            </div>
-            <div class="ba-compare-labels"><span>01 · ANTES</span><span>02 · DEPOIS</span></div>
-            <p class="ba-instruction">Arraste o pino para comparar<span class="ba-keyboard"> · Teclado: ← / →</span></p>
-          </div>
-        </div>
-        <ul class="ba-techniques" aria-label="Técnicas de acabamento"><li>Fade limpo lateral</li><li>Topo texturizado</li><li>Contorno à navalha</li></ul>
-        <div class="ba-footer-bar">
-          <p class="ba-footer-note"><strong>Demonstração ilustrativa.</strong> Imagens geradas por IA para representar o padrão estético da Minimal; serão substituídas por fotos reais de clientes. Os 18 serviços estão no agendamento.</p>
-          <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Quero agendar meu corte</a>
         </div>
       </div>
     </section>
@@ -2537,8 +2590,8 @@
       <div class="container">
         <div class="section-head-split" data-reveal>
           <div>
-            <span class="eyebrow">04 · PACOTES MENSAIS</span>
-            <h2 class="section-h2" id="pacotes-title">Pacotes de 30 dias. Menos custo por visita.</h2>
+            <span class="eyebrow">04 · MINIMAL CLUB / 30 DIAS</span>
+            <h2 class="section-h2" id="pacotes-title">Seu estilo.<br>Em dia, por 30 dias.</h2>
           </div>
           <p class="lead">
             Mantenha o corte e a barba sempre alinhados pagando menos por sessão. Ativação presencial e controle automático de créditos em Minha Conta.
@@ -2553,11 +2606,13 @@
                 <span class="pkg-validity">30 dias · 4 créditos</span>
               </div>
               <h3 class="pkg-name">Pacote 4 Cortes</h3>
+              <p class="pkg-original">Valor avulso <del>R$ 140</del></p>
               <div class="pkg-price-row">
                 <span class="pkg-price tabular">R$ 100</span>
                 <span class="pkg-period">/ 30 dias</span>
               </div>
-              <p class="pkg-unit tabular">De R$ 35,00 por <strong>R$ 25,00</strong> cada corte.</p>
+              <p class="pkg-saving tabular">-29% · Economize R$ 40</p>
+              <p class="pkg-unit tabular">R$ 25,00 por corte</p>
               <ul class="pkg-list">
                 <li>
                   <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
@@ -2576,19 +2631,21 @@
             <a class="cta cta-editorial" href="./preview-v2-agendar.html">Quero este pacote</a>
           </article>
 
-          <!-- 4x Cortes e Barba (Inverted Featured Tier) -->
+          <!-- Pacote 4 Cortes e Barba (Inverted Featured Tier) -->
           <article class="pkg-card is-featured" data-reveal style="--stagger: 1">
             <div>
               <div class="pkg-top-row">
                 <span class="pkg-validity">30 dias · 4 créditos</span>
-                <span class="pkg-badge">Mais completo</span>
+                <span class="pkg-badge">MAIS ESCOLHIDO</span>
               </div>
-              <h3 class="pkg-name">4x Cortes e Barba</h3>
+              <h3 class="pkg-name">Pacote 4 Cortes e Barba</h3>
+              <p class="pkg-original">Valor avulso <del>R$ 220</del></p>
               <div class="pkg-price-row">
                 <span class="pkg-price tabular">R$ 150</span>
                 <span class="pkg-period">/ 30 dias</span>
               </div>
-              <p class="pkg-unit tabular">4 cortes e barbas pelo valor de 3 — de R$ 55,00 por <strong>R$ 37,50</strong> cada.</p>
+              <p class="pkg-saving tabular">-32% · Economize R$ 70</p>
+              <p class="pkg-unit tabular">4 visitas por R$ 150 · R$ 37,50 cada</p>
               <ul class="pkg-list">
                 <li>
                   <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
@@ -2614,11 +2671,13 @@
                 <span class="pkg-validity">30 dias · 4 créditos</span>
               </div>
               <h3 class="pkg-name">Pacote 4 Barbas</h3>
+              <p class="pkg-original">Valor avulso <del>R$ 100</del></p>
               <div class="pkg-price-row">
                 <span class="pkg-price tabular">R$ 70</span>
                 <span class="pkg-period">/ 30 dias</span>
               </div>
-              <p class="pkg-unit tabular">4 barbas pelo valor de 3 — de R$ 25,00 por <strong>R$ 17,50</strong> cada.</p>
+              <p class="pkg-saving tabular">-30% · Economize R$ 30</p>
+              <p class="pkg-unit tabular">R$ 17,50 por barba</p>
               <ul class="pkg-list">
                 <li>
                   <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
@@ -2658,7 +2717,7 @@
          Move: 5/7 split pairing pure white high-contrast schedule board with
          monochrome Perdões/MG map card and direct Google Maps link (0 arrows)
          ====================================================================== -->
-    <section class="fold-localizacao" id="horarios" aria-labelledby="localizacao-title">
+    <section class="fold-localizacao" data-surface="light" id="horarios" aria-labelledby="localizacao-title">
       <div class="container loc-grid">
         <div data-reveal>
           <span class="eyebrow">05 · LOCALIZAÇÃO &amp; HORÁRIOS</span>
@@ -3002,6 +3061,7 @@
         const setDrawer = (open) => {
           drawer.classList.toggle("is-open", open);
           drawer.setAttribute("aria-hidden", open ? "false" : "true");
+          drawer.inert = !open;
           menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
           menuBtn.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
         };
@@ -3012,6 +3072,8 @@
           link.addEventListener("click", () => setDrawer(false));
         });
       }
+
+      drawer.inert = true;
 
       // Exclusive FAQ: all answers remain readable when JavaScript is unavailable.
       const faqItems = [...document.querySelectorAll('.faq-item')];
@@ -3029,30 +3091,32 @@
         });
         item.querySelector('.faq-panel').inert = trigger.getAttribute('aria-expanded') !== 'true';
       });
-      const baTabs = [...document.querySelectorAll('.ba-mode button')];
-      document.querySelector('.ba-mode').hidden = false;
-      function selectBaTab(tab) {
-        baTabs.forEach((other) => {
-          const active = tab === other;
-          other.setAttribute('aria-selected', String(active));
-          other.tabIndex = active ? 0 : -1;
-          document.getElementById(other.getAttribute('aria-controls')).hidden = !active;
-        });
+      // Sample the surface beneath the floating capsule, including direct anchor jumps.
+      const header = document.querySelector('.site-header');
+      const regions = [...document.querySelectorAll('main > section, .marquee-strip, .site-footer')];
+      const progress = document.querySelector('.reading-progress');
+      let scrollPending = false;
+      function syncScroll() {
+        scrollPending = false;
+        const y = header.getBoundingClientRect().top + header.offsetHeight / 2;
+        const region = regions.find(el => { const r = el.getBoundingClientRect(); return r.top <= y && r.bottom > y; });
+        header.classList.toggle('is-dark', drawer.classList.contains('is-open') || (region && region.dataset.surface !== 'light'));
+        const extent = document.documentElement.scrollHeight - innerHeight;
+        progress.style.transform = `scaleX(${extent > 0 ? Math.min(1, scrollY / extent) : 0})`;
+        if (!reducedMotion && finePointer) {
+          document.querySelectorAll('.ba-photo').forEach((el, i) => {
+            const r = document.getElementById('antes-depois').getBoundingClientRect();
+            const shift = Math.max(-12, Math.min(12, (innerHeight / 2 - r.top - r.height / 2) * (i ? -.018 : .024)));
+            el.style.setProperty('--parallax', `${shift.toFixed(2)}px`);
+          });
+        }
       }
-      baTabs.forEach((tab, index) => {
-        tab.addEventListener('click', () => selectBaTab(tab));
-        tab.addEventListener('keydown', (event) => {
-          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
-          event.preventDefault();
-          const next = event.key === 'Home' ? baTabs[0] : event.key === 'End' ? baTabs[1] : baTabs[1-index];
-          selectBaTab(next); next.focus();
-        });
-      });
-      const baSlider = document.getElementById('ba-slider');
-      baSlider.addEventListener('input', () => {
-        baSlider.closest('.ba-comparator').style.setProperty('--split', baSlider.value + '%');
-        baSlider.setAttribute('aria-valuetext', baSlider.value + '% antes, ' + (100 - baSlider.value) + '% depois');
-      });
+      const queueScroll = () => { if (!scrollPending) { scrollPending = true; requestAnimationFrame(syncScroll); } };
+      window.addEventListener('scroll', queueScroll, {passive: true});
+      window.addEventListener('resize', queueScroll);
+      new MutationObserver(queueScroll).observe(drawer, {attributes: true, attributeFilter: ['class']});
+      syncScroll();
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && drawer.classList.contains('is-open')) { menuBtn.click(); menuBtn.focus(); } });
 
       // 3. Desktop Pointer Micro-Interactions (naocodei j12 spotlight + j14 magnetic CTA)
       if (!reducedMotion && finePointer) {
@@ -3123,7 +3187,7 @@
           let isMobile = window.innerWidth < 768;
           renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
           renderer.toneMapping = THREE.ACESFilmicToneMapping;
-          renderer.toneMappingExposure = 1.18;
+          renderer.toneMappingExposure = 0.94;
           renderer.outputColorSpace = THREE.SRGBColorSpace;
 
           const scene = new THREE.Scene();
@@ -3141,9 +3205,9 @@
           }
 
           // 3-Point Monochrome Studio Lighting
-          scene.add(new THREE.AmbientLight(0xd4d4d8, 0.55));
+          scene.add(new THREE.AmbientLight(0xd4d4d8, 0.28));
 
-          const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+          const keyLight = new THREE.DirectionalLight(0xffffff, 2.2);
           keyLight.position.set(4.2, 5.4, 5.5);
           scene.add(keyLight);
 
@@ -3169,10 +3233,10 @@
             const numWraps = 2;
             const pitch = 2;
             const bands = [
-              { end: 0.27, rgb: [5, 5, 5] },
+              { end: 0.27, rgb: [10, 10, 10] },
               { end: 0.50, rgb: [255, 255, 255] },
-              { end: 0.74, rgb: [113, 113, 122] },
-              { end: 1.00, rgb: [244, 244, 245] },
+              { end: 0.74, rgb: [126, 132, 142] },
+              { end: 1.00, rgb: [255, 255, 255] },
             ];
             const pixels = ctx.createImageData(size, size);
             for (let y = 0; y < size; y++) {
@@ -3205,13 +3269,13 @@
 
           // Barber Pole 3D Assembly
           const poleRoot = new THREE.Group();
-          poleRoot.rotation.set(0.08, 0.22, isMobile ? 0 : -0.18); // Iconic editorial tilt from post-01
+          poleRoot.rotation.set(0.08, 0.22, -0.20); // Iconic editorial tilt from post-01
           scene.add(poleRoot);
 
           const chromeMat = new THREE.MeshStandardMaterial({
-            color: 0xe8e8ec,
+            color: 0x7e848e,
             metalness: 0.94,
-            roughness: 0.14,
+            roughness: 0.12,
           });
 
           const darkSteelMat = new THREE.MeshStandardMaterial({
@@ -3236,7 +3300,7 @@
           const glassMat = new THREE.MeshPhysicalMaterial({
             color: 0xffffff,
             transparent: true,
-            opacity: 0.18,
+            opacity: 0.12,
             roughness: 0.05,
             metalness: 0.12,
             clearcoat: 1.0,
@@ -3342,7 +3406,7 @@
           function resize() {
             isMobile = window.innerWidth < 768;
             camera.position.z = isMobile ? 8.8 : 8.1;
-            poleRoot.rotation.z = isMobile ? 0 : -0.18;
+            poleRoot.rotation.z = -0.20;
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
             const rect = stage.getBoundingClientRect();
             const w = Math.max(1, Math.floor(rect.width));
@@ -3421,7 +3485,7 @@
             poleRoot.position.y = Math.sin(elapsed * 1.15) * 0.08 - Math.min(window.scrollY, 400) * 0.00055;
             poleRoot.rotation.y = 0.22 + Math.sin(elapsed * 0.2) * 0.14 + curPointerX * 0.24 + dragRotation;
             poleRoot.rotation.x = 0.08 + curPointerY * 0.10;
-            poleRoot.rotation.z = isMobile ? 0 : -0.18;
+            poleRoot.rotation.z = -0.20;
 
             // Rim light subtly glides with pointer
             rimLight.position.x = -3.8 + curPointerX * 2.4;
