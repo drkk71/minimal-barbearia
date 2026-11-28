@@ -1,0 +1,301 @@
+/* ============================================================================
+ * MINIMAL BARBEARIA — Design System Tokens (4-Layer Open Design + Tailwind v4)
+ * ============================================================================
+ * Source of truth: DESIGN.md (version: minimal-barbearia-v1)
+ * Visual grounding:
+ *   - Brand originals: assets-originais/logo.jpg + post-01..post-06 (observed)
+ *   - DS Asimov: barbershop-landing-51-design-system (Blade & Co.) + noir (observed)
+ *   - Aura DS: immersive-worlds.DESIGN.md (observed)
+ *   - BR Reference Pole A: Hodiie Odontologia (observed)
+ *   - CTA Vault: frontend-mastery/03-motion-cta-prompts-code/cta-recipes.css
+ *
+ * Rules:
+ *   1. UI components MUST consume ONLY Layer B semantic slots (--bg, --surface,
+ *      --text, --accent, --border, --cta-*, --radius-*, --focus-ring).
+ *   2. Layer C signature effects are opt-in on Landing Page (/) and disabled
+ *      under [data-mode="conversion"] (/agendar, /minha-conta, /painel).
+ *   3. Zero Tailwind indigo/violet (#6366F1, #4F46E5, #8B5CF6, #6C63FF).
+ *   4. Mandatory @media (prefers-reduced-motion: reduce) guard included.
+ * ============================================================================ */
+
+@property --cta-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --cta-shimmer-x {
+  syntax: "<percentage>";
+  initial-value: -120%;
+  inherits: false;
+}
+
+:root {
+  /* ==========================================================================
+   * LAYER A1 · Identity & Structure (Marca Minimal Barbearia)
+   * Trocar a marca = trocar apenas esta camada.
+   * ========================================================================== */
+
+  /* Grounds & Surfaces */
+  --brand-void:          #050505; /* observed: Minimal posts 01–06, SPEC.md theme-color */
+  --brand-bg:            #0A0A0A; /* observed: Blade & Co. --black, SPEC.md */
+  --brand-surface:       #121212; /* observed: SPEC.md, Minimal posts graphite */
+  --brand-surface-2:     #18181B; /* observed: immersive-worlds surface, SPEC.md */
+  --brand-surface-3:     #222226; /* inferred: subtle hover elevation on dark controls */
+  --brand-light-bg:      #F4F3EF; /* inferred: tonal rupture stone (Hodiie #F3F3F1 + post-05) */
+  --brand-light-surface: #FFFFFF; /* observed: post-05-horarios.jpg white block, Hodiie --branco */
+
+  /* Inks */
+  --brand-ink:            #FFFFFF; /* observed: Minimal posts, immersive-worlds text-primary */
+  --brand-ink-soft:       #E8E6E1; /* observed: Blade & Co. --white-dim */
+  --brand-muted:          #A1A1AA; /* observed: immersive-worlds text-secondary (7.73:1 on #0A0A0A) */
+  --brand-subtle:         #8C8C96; /* inferred: tertiary captions (5.60:1 on #0A0A0A) */
+  --brand-ink-on-light:   #0A0A0A; /* observed: post-05-horarios.jpg, Blade & Co. --black */
+  --brand-muted-on-light: #52525B; /* inferred: secondary text on light rupture (6.98:1 on #F4F3EF) */
+
+  /* Surgical Metallic Brass Accent (JRL Blade Teeth & Lever) */
+  --brand-primary:       #C8A97E; /* observed: Blade & Co. --gold + JRL blade in post-03/05/06 */
+  --brand-primary-2:     #A8885E; /* observed: Blade & Co. --gold-dark (hover/pressed) */
+  --brand-primary-light: #DEC39B; /* inferred: specular highlight (from Blade & Co. #D4BC96) */
+
+  /* Hairlines */
+  --brand-line:             rgba(255, 255, 255, 0.12); /* observed: Hodiie --linha-escura */
+  --brand-line-strong:      rgba(255, 255, 255, 0.22); /* observed: cta-recipes .cta-glass */
+  --brand-line-gold:        rgba(200, 169, 126, 0.22); /* observed: Blade & Co. field border (.2) */
+  --brand-line-gold-strong: rgba(200, 169, 126, 0.52); /* inferred: active brass frame (NOIR .55) */
+  --brand-line-light:       rgba(10, 10, 10, 0.14);    /* inferred: light rupture hairline */
+
+  /* Typography Families (max 2 families + 1 mono; *-base avoids @theme inline self-reference) */
+  --font-display-base: "Syne", "Arial Black", system-ui, -apple-system, sans-serif; /* inferred: wide geometric display matching Minimal wordmark/posts */
+  --font-sans-base:    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;   /* observed: Hodiie, Blade & Co., immersive-worlds */
+  --font-mono-base:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; /* observed: immersive-worlds label-md */
+  --font-body:         var(--font-sans-base); /* semantic alias for non-Tailwind consumers */
+
+  /* Fluid Type Scale (web-native clamp) */
+  --text-display-xl: clamp(2.5rem, 6vw, 4.75rem);      /* 40px -> 76px (Hero H1) */
+  --text-display-lg: clamp(2rem, 4.4vw, 3.5rem);       /* 32px -> 56px (Section H2) */
+  --text-display-md: clamp(1.5rem, 2.8vw, 2.25rem);    /* 24px -> 36px (Feature/Card H2) */
+  --text-heading-sm: clamp(1.125rem, 1.5vw, 1.375rem); /* 18px -> 22px (Card Title / H3) */
+  --text-lead:       clamp(1rem, 1.25vw, 1.125rem);    /* 16px -> 18px (Hero/Section Lead) */
+  --text-body:       1rem;                              /* 16px (Body copy) */
+  --text-sm:         0.875rem;                          /* 14px (UI controls / Secondary copy) */
+  --text-label:      0.75rem;                           /* 12px (Mono labels / Badges) */
+  --text-micro:      0.6875rem;                         /* 11px (Eyebrows uppercase tracked) */
+
+  /* Structure & Spacing (8px base grid) */
+  --max:         1320px;                     /* inferred: within 1280–1360px vault spec */
+  --max-narrow:  720px;                      /* inferred: focused conversion flow (/agendar) */
+  --lado:        clamp(16px, 2.6vw, 48px);   /* observed: Hodiie --lado */
+  --sec:         clamp(64px, 8vw, 128px);    /* inferred: vertical section rhythm */
+  --sec-compact: clamp(40px, 5vw, 72px);     /* inferred: conversion routes padding */
+  --space-1:  4px;
+  --space-2:  8px;
+  --space-3:  12px;
+  --space-4:  16px;
+  --space-5:  20px;
+  --space-6:  24px;
+  --space-8:  32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+
+  /* ==========================================================================
+   * LAYER A2 · Fallback, Status & Motion Primitives
+   * ========================================================================== */
+
+  /* Curves (measured in vault) */
+  --ease-expo:   cubic-bezier(0.16, 1, 0.3, 1);    /* observed: Hodiie --curva-longa, Blade & Co., Plnty */
+  --ease-quiet:  cubic-bezier(0.22, 1, 0.36, 1);   /* observed: Dra. Laura WAAPI */
+  --ease-ui:     cubic-bezier(0.2, 0.8, 0.2, 1);   /* observed: Hodiie --curva */
+  --ease-cubic:  cubic-bezier(0.65, 0, 0.35, 1);   /* observed: Native Security / cta-recipes */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);/* inferred: cta-recipes tactile return */
+
+  /* Durations & Staggers */
+  --dur-instant:   120ms; /* inferred: /agendar + /painel snappy tap feedback */
+  --dur-fast:      180ms; /* observed: Plnty / cta-recipes --cta-dur-fast */
+  --dur-med:       280ms; /* observed: Plnty / cta-recipes --cta-dur-med */
+  --dur-editorial: 720ms; /* inferred: masked display reveal (650–850ms vault band) */
+  --dur-slow:      850ms; /* observed: editorial entrance ceiling */
+  --stagger-cards: 60ms;  /* inferred: service & barber cards cascade */
+  --stagger-steps: 100ms; /* inferred: hero lines & process steps */
+
+  /* Semantic Status (dark-calibrated, zero indigo/violet) */
+  --status-success:        #34D399;
+  --status-success-bg:     rgba(52, 211, 153, 0.12);
+  --status-success-border: rgba(52, 211, 153, 0.32);
+
+  --status-warning:        #E5A93C;
+  --status-warning-bg:     rgba(229, 169, 60, 0.14);
+  --status-warning-border: rgba(229, 169, 60, 0.36);
+
+  --status-danger:         #F87171;
+  --status-danger-bg:      rgba(248, 113, 113, 0.12);
+  --status-danger-border:  rgba(248, 113, 113, 0.32);
+
+  --status-neutral:        #94A3B8;
+  --status-neutral-bg:     rgba(148, 163, 184, 0.12);
+  --status-neutral-border: rgba(148, 163, 184, 0.28);
+
+  /* ==========================================================================
+   * LAYER B · Semantic Slots (Components consume ONLY this layer)
+   * ========================================================================== */
+
+  --bg:               var(--brand-bg);
+  --bg-deep:          var(--brand-void);
+  --surface:          var(--brand-surface);
+  --surface-elevated: var(--brand-surface-2);
+  --surface-hover:    var(--brand-surface-3);
+
+  --text:             var(--brand-ink);
+  --text-soft:        var(--brand-ink-soft);
+  --text-muted:       var(--brand-muted);
+  --text-subtle:      var(--brand-subtle);
+
+  --accent:           var(--brand-primary);
+  --accent-hover:     var(--brand-primary-2);
+  --accent-light:     var(--brand-primary-light);
+  --accent-ink:       var(--brand-ink-on-light);
+
+  --border:               var(--brand-line);
+  --border-strong:        var(--brand-line-strong);
+  --border-accent:        var(--brand-line-gold);
+  --border-accent-strong: var(--brand-line-gold-strong);
+
+  /* CTA Semantic Contract + cta-recipes.css bridge */
+  --cta-bg:               var(--accent);
+  --cta-bg-hover:         var(--accent-hover);
+  --cta-fg:               var(--accent-ink);
+  --cta-secondary-bg:     rgba(255, 255, 255, 0.06);
+  --cta-secondary-hover:  rgba(255, 255, 255, 0.14);
+  --cta-secondary-fg:     var(--text);
+  --cta-secondary-border: var(--border-strong);
+
+  --cta-ink:        var(--brand-bg);
+  --cta-paper:      var(--brand-ink);
+  --cta-accent:     var(--accent);
+  --cta-gold:       var(--accent-light);
+  --cta-font:       var(--font-sans-base);
+  --cta-ease-expo:  var(--ease-expo);
+  --cta-ease-smooth:var(--ease-ui);
+  --cta-ease-cubic: var(--ease-cubic);
+  --cta-ease-spring:var(--ease-spring);
+  --cta-dur-fast:   var(--dur-fast);
+  --cta-dur-med:    var(--dur-med);
+  --cta-dur-slow:   520ms;
+
+  /* Focus & Accessibility */
+  --focus-outline:  2px solid var(--accent);
+  --focus-ring:     0 0 0 3px color-mix(in srgb, var(--accent) 42%, transparent);
+  --cta-focus-ring: var(--focus-ring);
+
+  /* Radius Language (unified across entire app; *-base avoids @theme inline self-reference) */
+  --radius-card-base: 12px;
+  --radius-ctl-base:  10px;
+  --radius-pill-base: 9999px;
+  --radius-ctl:       var(--radius-ctl-base);
+
+  /* Mobile Touch Target Minimum */
+  --touch-min: 44px;
+
+  /* ==========================================================================
+   * LAYER C · Brand Extensions (Opt-in per fold on Landing Page `/`)
+   * ========================================================================== */
+
+  --glass-bg:       rgba(10, 10, 10, 0.62);              /* inferred: dark glass over photography */
+  --glass-bg-nav:   rgba(10, 10, 10, 0.78);              /* observed family: Blade & Co. + Hodiie */
+  --glass-border:   rgba(255, 255, 255, 0.14);           /* observed: Hodiie .16 / NOIR .12 */
+  --glass-blur:     blur(18px) saturate(120%);           /* observed family: Hodiie blur(18px) */
+  --shadow-card:    0 20px 50px -24px rgba(0, 0, 0, 0.85);
+  --shadow-brass:   0 14px 36px -14px rgba(200, 169, 126, 0.30); /* brand-tinted, never cold gray */
+  --sheen-brass:    linear-gradient(135deg, rgba(200, 169, 126, 0.09) 0%, transparent 52%); /* observed: Blade & Co. */
+  --scrim-portrait: linear-gradient(to top, rgba(5, 5, 5, 0.94) 0%, rgba(5, 5, 5, 0.42) 38%, transparent 66%);
+  --scrim-hero:     linear-gradient(90deg, rgba(5, 5, 5, 0.92) 0%, rgba(5, 5, 5, 0.68) 48%, rgba(5, 5, 5, 0.24) 100%);
+  --watermark-ink:  rgba(255, 255, 255, 0.035);          /* observed motif: Minimal posts cursive m */
+  --stroke-outline: 1px rgba(255, 255, 255, 0.14);       /* observed motif: Minimal posts hollow display */
+  --grain-opacity:  0.035;                               /* inferred: subtle architectural film texture */
+}
+
+/* ── Tonal Rupture Surface Remap (Layer B swap, zero component changes) ───── */
+[data-surface="light"] {
+  --bg:                   var(--brand-light-bg);
+  --bg-deep:              var(--brand-light-bg);
+  --surface:              var(--brand-light-surface);
+  --surface-elevated:     var(--brand-light-surface);
+  --surface-hover:        #ECEAE4;
+  --text:                 var(--brand-ink-on-light);
+  --text-soft:            #27272A;
+  --text-muted:           var(--brand-muted-on-light);
+  --text-subtle:          #71717A;
+  --border:               var(--brand-line-light);
+  --border-strong:        rgba(10, 10, 10, 0.26);
+  --cta-bg:               var(--brand-ink-on-light);
+  --cta-bg-hover:         #27272A;
+  --cta-fg:               var(--brand-light-surface);
+  --cta-secondary-bg:     transparent;
+  --cta-secondary-hover:  rgba(10, 10, 10, 0.06);
+  --cta-secondary-fg:     var(--brand-ink-on-light);
+  --cta-secondary-border: rgba(10, 10, 10, 0.24);
+  --shadow-card:          0 16px 40px -24px rgba(10, 10, 10, 0.16);
+}
+
+/* ── Ultra-Light Conversion Mode (/agendar, /minha-conta, /painel) ────────── */
+[data-mode="conversion"] {
+  --glass-bg:      var(--brand-surface);
+  --glass-bg-nav:  rgba(10, 10, 10, 0.96);
+  --glass-blur:    none;
+  --grain-opacity: 0;
+  --shadow-brass:  none;
+  --dur-fast:      120ms;
+  --dur-med:       150ms;
+  --dur-editorial: 0ms;
+  --dur-slow:      0ms;
+}
+
+/* ── Tailwind CSS v4 Derived @theme Mapping ───────────────────────────────── */
+@theme inline {
+  --color-void:             var(--bg-deep);
+  --color-background:       var(--bg);
+  --color-surface:          var(--surface);
+  --color-surface-elevated: var(--surface-elevated);
+  --color-surface-hover:    var(--surface-hover);
+  --color-foreground:       var(--text);
+  --color-foreground-soft:  var(--text-soft);
+  --color-muted:            var(--text-muted);
+  --color-subtle:           var(--text-subtle);
+  --color-accent:           var(--accent);
+  --color-accent-hover:     var(--accent-hover);
+  --color-accent-light:     var(--accent-light);
+  --color-accent-ink:       var(--accent-ink);
+  --color-border:           var(--border);
+  --color-border-strong:    var(--border-strong);
+  --color-border-accent:    var(--border-accent);
+  --color-success:          var(--status-success);
+  --color-warning:          var(--status-warning);
+  --color-danger:           var(--status-danger);
+  --color-neutral:          var(--status-neutral);
+
+  --font-display: var(--font-display-base);
+  --font-sans:    var(--font-sans-base);
+  --font-mono:    var(--font-mono-base);
+
+  --radius-card:    var(--radius-card-base);
+  --radius-control: var(--radius-ctl-base);
+  --radius-pill:    var(--radius-pill-base);
+}
+
+/* ── Mandatory Accessibility: Reduced Motion Guard ────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}

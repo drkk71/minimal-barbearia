@@ -1,0 +1,2287 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#050505" />
+  <title>Minimal Barbearia — Design System Preview (v1)</title>
+  <style>
+    /* ========================================================================
+     * MINIMAL BARBEARIA — SELF-CONTAINED DESIGN SYSTEM PREVIEW
+     * Zero external HTTP requests · Synchronized 1:1 with src/styles/tokens.css
+     * ======================================================================== */
+
+    @property --cta-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    @property --cta-shimmer-x {
+      syntax: "<percentage>";
+      initial-value: -120%;
+      inherits: false;
+    }
+
+    :root {
+      /* ── Layer A1 · Identity & Structure ── */
+      --brand-void:          #050505;
+      --brand-bg:            #0A0A0A;
+      --brand-surface:       #121212;
+      --brand-surface-2:     #18181B;
+      --brand-surface-3:     #222226;
+      --brand-light-bg:      #F4F3EF;
+      --brand-light-surface: #FFFFFF;
+
+      --brand-ink:            #FFFFFF;
+      --brand-ink-soft:       #E8E6E1;
+      --brand-muted:          #A1A1AA;
+      --brand-subtle:         #8C8C96;
+      --brand-ink-on-light:   #0A0A0A;
+      --brand-muted-on-light: #52525B;
+
+      --brand-primary:       #C8A97E;
+      --brand-primary-2:     #A8885E;
+      --brand-primary-light: #DEC39B;
+
+      --brand-line:             rgba(255, 255, 255, 0.12);
+      --brand-line-strong:      rgba(255, 255, 255, 0.22);
+      --brand-line-gold:        rgba(200, 169, 126, 0.22);
+      --brand-line-gold-strong: rgba(200, 169, 126, 0.52);
+      --brand-line-light:       rgba(10, 10, 10, 0.14);
+
+      /* Self-contained font stacks (Next.js production binds Syne / Inter / JetBrains Mono via next/font) */
+      --font-display-base: "Syne", "Bahnschrift", "Segoe UI Variable Display", "Arial Black", system-ui, sans-serif;
+      --font-sans-base:    "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono-base:    "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --font-display:      var(--font-display-base);
+      --font-body:         var(--font-sans-base);
+      --font-mono:         var(--font-mono-base);
+
+      --text-display-xl: clamp(2.35rem, 5.6vw, 4.5rem);
+      --text-display-lg: clamp(1.85rem, 4vw, 3.25rem);
+      --text-display-md: clamp(1.4rem, 2.5vw, 2.1rem);
+      --text-heading-sm: clamp(1.125rem, 1.5vw, 1.375rem);
+      --text-lead:       clamp(1rem, 1.25vw, 1.125rem);
+      --text-body:       1rem;
+      --text-sm:         0.875rem;
+      --text-label:      0.75rem;
+      --text-micro:      0.6875rem;
+
+      --max:         1320px;
+      --max-narrow:  720px;
+      --lado:        clamp(16px, 2.6vw, 48px);
+      --sec:         clamp(56px, 7vw, 112px);
+      --sec-compact: clamp(40px, 5vw, 72px);
+
+      /* ── Layer A2 · Fallback, Status & Motion Primitives ── */
+      --ease-expo:   cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-quiet:  cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-ui:     cubic-bezier(0.2, 0.8, 0.2, 1);
+      --ease-cubic:  cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+      --dur-instant:   120ms;
+      --dur-fast:      180ms;
+      --dur-med:       280ms;
+      --dur-editorial: 720ms;
+      --dur-slow:      850ms;
+      --stagger-cards: 60ms;
+      --stagger-steps: 100ms;
+
+      --status-success:        #34D399;
+      --status-success-bg:     rgba(52, 211, 153, 0.12);
+      --status-success-border: rgba(52, 211, 153, 0.32);
+
+      --status-warning:        #E5A93C;
+      --status-warning-bg:     rgba(229, 169, 60, 0.14);
+      --status-warning-border: rgba(229, 169, 60, 0.36);
+
+      --status-danger:         #F87171;
+      --status-danger-bg:      rgba(248, 113, 113, 0.12);
+      --status-danger-border:  rgba(248, 113, 113, 0.32);
+
+      --status-neutral:        #94A3B8;
+      --status-neutral-bg:     rgba(148, 163, 184, 0.12);
+      --status-neutral-border: rgba(148, 163, 184, 0.28);
+
+      /* ── Layer B · Semantic Slots (consumed exclusively by components) ── */
+      --bg:               var(--brand-bg);
+      --bg-deep:          var(--brand-void);
+      --surface:          var(--brand-surface);
+      --surface-elevated: var(--brand-surface-2);
+      --surface-hover:    var(--brand-surface-3);
+
+      --text:             var(--brand-ink);
+      --text-soft:        var(--brand-ink-soft);
+      --text-muted:       var(--brand-muted);
+      --text-subtle:      var(--brand-subtle);
+
+      --accent:           var(--brand-primary);
+      --accent-hover:     var(--brand-primary-2);
+      --accent-light:     var(--brand-primary-light);
+      --accent-ink:       var(--brand-ink-on-light);
+
+      --border:               var(--brand-line);
+      --border-strong:        var(--brand-line-strong);
+      --border-accent:        var(--brand-line-gold);
+      --border-accent-strong: var(--brand-line-gold-strong);
+
+      --cta-bg:               var(--accent);
+      --cta-bg-hover:         var(--accent-hover);
+      --cta-fg:               var(--accent-ink);
+      --cta-secondary-bg:     rgba(255, 255, 255, 0.06);
+      --cta-secondary-hover:  rgba(255, 255, 255, 0.14);
+      --cta-secondary-fg:     var(--text);
+      --cta-secondary-border: var(--border-strong);
+
+      --cta-ink:         var(--brand-bg);
+      --cta-paper:       var(--brand-ink);
+      --cta-accent:      var(--accent);
+      --cta-gold:        var(--accent-light);
+      --cta-font:        var(--font-body);
+      --cta-ease-expo:   var(--ease-expo);
+      --cta-ease-smooth: var(--ease-ui);
+      --cta-ease-cubic:  var(--ease-cubic);
+      --cta-ease-spring: var(--ease-spring);
+      --cta-dur-fast:    var(--dur-fast);
+      --cta-dur-med:     var(--dur-med);
+
+      --focus-outline:  2px solid var(--accent);
+      --focus-ring:     0 0 0 3px color-mix(in srgb, var(--accent) 42%, transparent);
+      --radius-card-base: 12px;
+      --radius-ctl-base:  10px;
+      --radius-pill-base: 9999px;
+      --radius-card:      var(--radius-card-base);
+      --radius-ctl:       var(--radius-ctl-base);
+      --radius-pill:      var(--radius-pill-base);
+      --touch-min:      44px;
+
+      /* ── Layer C · Brand Signature Extensions ── */
+      --glass-bg:       rgba(10, 10, 10, 0.62);
+      --glass-bg-nav:   rgba(10, 10, 10, 0.78);
+      --glass-border:   rgba(255, 255, 255, 0.14);
+      --glass-blur:     blur(18px) saturate(120%);
+      --shadow-card:    0 20px 50px -24px rgba(0, 0, 0, 0.85);
+      --shadow-brass:   0 14px 36px -14px rgba(200, 169, 126, 0.30);
+      --sheen-brass:    linear-gradient(135deg, rgba(200, 169, 126, 0.09) 0%, transparent 52%);
+      --scrim-portrait: linear-gradient(to top, rgba(5, 5, 5, 0.94) 0%, rgba(5, 5, 5, 0.42) 38%, transparent 66%);
+      --watermark-ink:  rgba(255, 255, 255, 0.035);
+      --stroke-outline: 1px rgba(255, 255, 255, 0.14);
+      --grain-opacity:  0.035;
+    }
+
+    [data-surface="light"] {
+      --bg:                   var(--brand-light-bg);
+      --bg-deep:              var(--brand-light-bg);
+      --surface:              var(--brand-light-surface);
+      --surface-elevated:     var(--brand-light-surface);
+      --surface-hover:        #ECEAE4;
+      --text:                 var(--brand-ink-on-light);
+      --text-soft:            #27272A;
+      --text-muted:           var(--brand-muted-on-light);
+      --text-subtle:          #71717A;
+      --border:               var(--brand-line-light);
+      --border-strong:        rgba(10, 10, 10, 0.26);
+      --cta-bg:               var(--brand-ink-on-light);
+      --cta-bg-hover:         #27272A;
+      --cta-fg:               var(--brand-light-surface);
+      --cta-secondary-bg:     transparent;
+      --cta-secondary-hover:  rgba(10, 10, 10, 0.06);
+      --cta-secondary-fg:     var(--brand-ink-on-light);
+      --cta-secondary-border: rgba(10, 10, 10, 0.24);
+      --shadow-card:          0 16px 40px -24px rgba(10, 10, 10, 0.14);
+    }
+
+    [data-mode="conversion"] {
+      --glass-bg:      var(--brand-surface);
+      --glass-bg-nav:  rgba(10, 10, 10, 0.96);
+      --glass-blur:    none;
+      --grain-opacity: 0;
+      --shadow-brass:  none;
+      --dur-fast:      120ms;
+      --dur-med:       150ms;
+      --dur-editorial: 0ms;
+    }
+
+    /* ── Reset & Base ─────────────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg-deep);
+      color: var(--text);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: var(--text-body);
+      line-height: 1.55;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+
+    img { max-width: 100%; display: block; }
+    a { color: inherit; }
+
+    .skip-link {
+      position: fixed;
+      top: -100px;
+      left: 16px;
+      z-index: 200;
+      padding: 10px 16px;
+      border-radius: var(--radius-ctl);
+      background: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus { top: 16px; }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin-inline: auto;
+      padding-inline: var(--lado);
+    }
+
+    .section {
+      position: relative;
+      padding-block: var(--sec);
+      border-top: 1px solid var(--border);
+    }
+
+    .section--void    { background: var(--bg-deep); }
+    .section--bg      { background: var(--bg); }
+    .section--surface { background: var(--surface); }
+    .section--light   {
+      background: var(--bg);
+      color: var(--text);
+      border-top-color: var(--border);
+    }
+
+    /* ── Typography Utilities ─────────────────────────────────────────────── */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: var(--text-micro);
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin: 0 0 14px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 1px;
+      background: currentColor;
+      flex-shrink: 0;
+    }
+    [data-surface="light"] .eyebrow { color: var(--text-muted); }
+
+    h1, h2, h3, h4 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .display-xl {
+      font-family: var(--font-display);
+      font-weight: 800;
+      font-size: var(--text-display-xl);
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      text-transform: uppercase;
+    }
+
+    .display-lg {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-display-lg);
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+    }
+
+    .display-md {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: var(--text-display-md);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+    }
+
+    .lead {
+      font-size: var(--text-lead);
+      line-height: 1.55;
+      color: var(--text-soft);
+      max-width: 56ch;
+      margin: 0;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .section-head {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 24px;
+      align-items: end;
+      margin-bottom: 40px;
+    }
+    .section-head p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+      max-width: 46ch;
+    }
+
+    /* ── Fold 0 · Floating Glass Header ───────────────────────────────────── */
+    .header-wrap {
+      position: sticky;
+      top: 12px;
+      z-index: 60;
+      padding-inline: var(--lado);
+      pointer-events: none;
+    }
+
+    .nav-capsule {
+      pointer-events: auto;
+      max-width: var(--max);
+      margin-inline: auto;
+      min-height: 64px;
+      padding: 8px 10px 8px 16px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-nav);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-lockup {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+
+    .brand-mark {
+      width: 38px;
+      height: 38px;
+      border-radius: var(--radius-pill);
+      background: var(--brand-void);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .brand-mark img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-words {
+      display: flex;
+      flex-direction: column;
+      line-height: 1;
+    }
+    .brand-words strong {
+      font-family: var(--font-display);
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--brand-ink);
+    }
+    .brand-words span {
+      font-family: var(--font-mono);
+      font-size: 0.58rem;
+      letter-spacing: 0.34em;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .nav-links a {
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      text-decoration: none;
+      padding: 8px 2px;
+      position: relative;
+      transition: color var(--dur-fast) var(--ease-ui);
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4px;
+      height: 1px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform var(--dur-med) var(--ease-expo);
+    }
+    .nav-links a:hover,
+    .nav-links a:focus-visible { color: var(--text); outline: none; }
+    .nav-links a:hover::after,
+    .nav-links a:focus-visible::after { transform: scaleX(1); }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .mode-toggle {
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-soft);
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: border-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui);
+    }
+    .mode-toggle:hover { border-color: var(--accent); color: var(--accent); }
+    .mode-toggle[aria-pressed="true"] {
+      border-color: var(--accent);
+      background: rgba(200, 169, 126, 0.14);
+      color: var(--accent);
+    }
+    .mode-toggle:focus-visible {
+      outline: var(--focus-outline);
+      outline-offset: 2px;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* ── CTAs (Adapted from vault cta-recipes.css to Layer B tokens) ──────── */
+    .cta {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: var(--touch-min);
+      padding: 0.8rem 1.45rem;
+      font-family: var(--cta-font);
+      font-size: 0.9rem;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      text-decoration: none;
+      white-space: nowrap;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid transparent;
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        transform var(--dur-fast) var(--ease-expo),
+        background-color var(--dur-med) var(--ease-ui),
+        color var(--dur-med) var(--ease-ui),
+        border-color var(--dur-med) var(--ease-ui),
+        box-shadow var(--dur-med) var(--ease-ui);
+    }
+
+    .cta:focus-visible,
+    .cta.is-focus {
+      outline: var(--focus-outline);
+      outline-offset: 3px;
+      box-shadow: var(--focus-ring);
+    }
+
+    .cta:disabled,
+    .cta[aria-disabled="true"] {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Recipe #3: Pill Arrow (Primary Brass) */
+    .cta-pill-arrow {
+      border-radius: var(--radius-pill);
+      padding: 0.38rem 0.42rem 0.38rem 1.35rem;
+      gap: 0.85rem;
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+    }
+    .cta-pill-arrow .cta-arrow-badge {
+      position: relative;
+      display: inline-grid;
+      place-items: center;
+      width: 2.2rem;
+      height: 2.2rem;
+      border-radius: var(--radius-pill);
+      background: var(--cta-fg);
+      color: var(--brand-ink);
+      overflow: hidden;
+      transition: transform var(--dur-med) var(--ease-expo);
+    }
+    [data-surface="light"] .cta-pill-arrow .cta-arrow-badge {
+      background: var(--accent);
+      color: var(--brand-ink-on-light);
+    }
+    .cta-pill-arrow .cta-arrow-a,
+    .cta-pill-arrow .cta-arrow-b {
+      position: absolute;
+      transition: transform var(--dur-med) var(--ease-expo), opacity var(--dur-fast) var(--ease-ui);
+    }
+    .cta-pill-arrow .cta-arrow-a { transform: translateX(0); opacity: 1; }
+    .cta-pill-arrow .cta-arrow-b { transform: translateX(-2.6rem); opacity: 0; }
+
+    .cta-pill-arrow:hover,
+    .cta-pill-arrow.is-hover {
+      background: var(--cta-bg-hover);
+      box-shadow: var(--shadow-brass);
+    }
+    .cta-pill-arrow:hover .cta-arrow-badge,
+    .cta-pill-arrow.is-hover .cta-arrow-badge { transform: scale(1.06); }
+    .cta-pill-arrow:hover .cta-arrow-a,
+    .cta-pill-arrow.is-hover .cta-arrow-a { transform: translateX(2.6rem); opacity: 0; }
+    .cta-pill-arrow:hover .cta-arrow-b,
+    .cta-pill-arrow.is-hover .cta-arrow-b { transform: translateX(0); opacity: 1; }
+    .cta-pill-arrow:active,
+    .cta-pill-arrow.is-active { transform: scale(0.98); }
+
+    /* Recipe #2: Shimmer Sweep (Dark Conversion / Obsidian) */
+    @keyframes cta-shimmer-pass {
+      0%   { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(260%) skewX(-22deg); }
+    }
+    .cta-shimmer {
+      overflow: hidden;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(180deg, var(--surface-hover) 0%, var(--surface) 100%);
+      border-color: var(--border-accent);
+      color: var(--text);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), var(--shadow-card);
+    }
+    .cta-shimmer::after {
+      content: "";
+      position: absolute;
+      inset: -20% auto -20% 0;
+      width: 38%;
+      background: linear-gradient(90deg, transparent 0%, rgba(200, 169, 126, 0.34) 50%, transparent 100%);
+      transform: translateX(-140%) skewX(-22deg);
+      pointer-events: none;
+    }
+    .cta-shimmer:hover::after,
+    .cta-shimmer.is-hover::after {
+      animation: cta-shimmer-pass 780ms var(--ease-expo) forwards;
+    }
+    .cta-shimmer:hover,
+    .cta-shimmer.is-hover {
+      border-color: var(--border-accent-strong);
+      transform: translateY(-1px);
+    }
+    .cta-shimmer:active,
+    .cta-shimmer.is-active { transform: translateY(0) scale(0.985); }
+
+    /* Recipe #8: Frosted Glass Secondary */
+    .cta-glass {
+      border-radius: var(--radius-pill);
+      background: var(--cta-secondary-bg);
+      color: var(--cta-secondary-fg);
+      border: 1px solid var(--cta-secondary-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+    }
+    .cta-glass:hover,
+    .cta-glass.is-hover {
+      background: var(--cta-secondary-hover);
+      border-color: rgba(255, 255, 255, 0.42);
+      transform: translateY(-1px);
+    }
+    .cta-glass:active,
+    .cta-glass.is-active { transform: translateY(0) scale(0.985); }
+
+    /* Recipe #9: Editorial Sharp Curtain Wipe */
+    .cta-editorial {
+      overflow: hidden;
+      border-radius: var(--radius-ctl);
+      padding: 0.85rem 1.35rem;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      background: transparent;
+      color: var(--text);
+      border: 1px solid var(--border-accent-strong);
+      z-index: 0;
+    }
+    .cta-editorial::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--accent);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 320ms var(--ease-cubic);
+      z-index: -1;
+    }
+    .cta-editorial:hover,
+    .cta-editorial.is-hover {
+      border-color: var(--accent);
+      color: var(--accent-ink);
+    }
+    .cta-editorial:hover::before,
+    .cta-editorial.is-hover::before { transform: scaleX(1); }
+    .cta-editorial:active,
+    .cta-editorial.is-active { transform: scale(0.985); }
+
+    .cta--sm {
+      min-height: 40px;
+      padding: 0.32rem 0.38rem 0.32rem 1rem;
+      font-size: 0.82rem;
+    }
+    .cta--sm .cta-arrow-badge { width: 1.85rem; height: 1.85rem; }
+
+    /* ── Fold 1 · Hero Specimen ───────────────────────────────────────────── */
+    .hero {
+      position: relative;
+      padding: clamp(52px, 7vw, 96px) 0 clamp(56px, 7vw, 96px);
+      background: var(--bg-deep);
+      overflow: hidden;
+      border-top: none;
+    }
+
+    .hero-watermark {
+      position: absolute;
+      right: -4%;
+      top: -8%;
+      width: min(620px, 72vw);
+      color: var(--watermark-ink);
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .hero-outline-bg {
+      position: absolute;
+      left: var(--lado);
+      bottom: 24px;
+      font-family: var(--font-display);
+      font-size: clamp(4rem, 11vw, 9.5rem);
+      font-weight: 800;
+      line-height: 0.9;
+      letter-spacing: 0.04em;
+      color: transparent;
+      -webkit-text-stroke: var(--stroke-outline);
+      opacity: 0.35;
+      pointer-events: none;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .hero-grid {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: center;
+    }
+
+    .hero-copy h1 { margin-bottom: 18px; }
+    .hero-copy h1 .accent-word { color: var(--accent); }
+    .hero-copy .lead { margin-bottom: 28px; }
+
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .hero-proof {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .proof-cell {
+      background: var(--surface);
+      padding: 14px 16px;
+    }
+    .proof-cell strong {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+    .proof-cell strong em {
+      font-style: normal;
+      color: var(--accent);
+    }
+    .proof-cell span {
+      display: block;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .hero-card {
+      background: var(--surface);
+      border: 1px solid var(--border-accent);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .hero-card-top {
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .hero-card-body {
+      padding: 24px;
+      display: grid;
+      gap: 18px;
+    }
+    .quote-real {
+      margin: 0;
+      padding: 16px 18px;
+      background: var(--surface-elevated);
+      border-left: 2px solid var(--accent);
+      border-radius: 0 var(--radius-ctl) var(--radius-ctl) 0;
+    }
+    .quote-real p {
+      margin: 0 0 6px;
+      font-size: 0.95rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .quote-real footer {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .amenities-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .amenity-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctl);
+      font-size: 0.82rem;
+      color: var(--text-soft);
+    }
+    .amenity-item svg { width: 16px; height: 16px; color: var(--accent); flex-shrink: 0; }
+
+    /* ── Fold 2 · Live Color Palette (4 Layers) ───────────────────────────── */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .swatch {
+      background: var(--bg);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      cursor: pointer;
+      border: 0;
+      text-align: left;
+      color: inherit;
+      font: inherit;
+      transition: background-color var(--dur-fast) var(--ease-ui);
+    }
+    .swatch:hover { background: var(--surface-elevated); }
+    .swatch:focus-visible { outline: var(--focus-outline); outline-offset: -2px; }
+
+    .swatch-chip {
+      height: 76px;
+      border-radius: var(--radius-ctl);
+      border: 1px solid var(--border-strong);
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 10px;
+    }
+    .swatch-badge {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      padding: 3px 7px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 5, 5, 0.72);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .swatch-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .swatch-meta strong { font-size: 0.9rem; font-weight: 600; }
+    .swatch-meta code {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+    }
+    .swatch-desc {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+    .swatch-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+    }
+    .tag--observed { border-color: var(--border-accent); color: var(--accent); }
+    .tag--success  { background: var(--status-success-bg); border-color: var(--status-success-border); color: var(--status-success); }
+    .tag--warning  { background: var(--status-warning-bg); border-color: var(--status-warning-border); color: var(--status-warning); }
+    .tag--danger   { background: var(--status-danger-bg);  border-color: var(--status-danger-border);  color: var(--status-danger); }
+    .tag--neutral  { background: var(--status-neutral-bg); border-color: var(--status-neutral-border); color: var(--status-neutral); }
+
+    .status-bar {
+      margin-top: 20px;
+      padding: 18px 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--bg);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* ── Fold 3 · Typography Specimen ─────────────────────────────────────── */
+    .type-list {
+      border-top: 1px solid var(--border);
+    }
+    .type-row {
+      display: grid;
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+      gap: 24px;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--border);
+      align-items: baseline;
+    }
+    .type-spec {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      display: grid;
+      gap: 4px;
+    }
+    .type-spec strong { color: var(--accent); font-size: 0.8rem; }
+
+    /* ── Fold 4 · CTA Engineering & State Matrix ──────────────────────────── */
+    .cta-showcase {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      margin-bottom: 28px;
+    }
+    .cta-tile {
+      background: var(--bg);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .cta-tile-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .cta-tile-head strong { font-size: 0.95rem; }
+
+    .state-matrix {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background: var(--bg);
+      padding: 24px;
+    }
+    .state-row {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .state-cell {
+      padding: 16px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctl);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .state-cell span.state-name {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-muted);
+    }
+
+    /* ── Fold 5 · Service Catalog (Hairline Grid + Category Tabs) ─────────── */
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+    .tab-pill {
+      min-height: 40px;
+      padding: 0 18px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-fast) var(--ease-ui), color var(--dur-fast) var(--ease-ui), border-color var(--dur-fast) var(--ease-ui);
+    }
+    .tab-pill:hover { border-color: var(--border-accent-strong); color: var(--text); }
+    .tab-pill[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+    .tab-pill:focus-visible { outline: var(--focus-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1px;
+      background: var(--border);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+
+    .service-card {
+      position: relative;
+      background: var(--surface);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: background-color var(--dur-med) var(--ease-ui);
+    }
+    .service-card:hover {
+      background: var(--surface-elevated);
+      background-image: var(--sheen-brass);
+    }
+    .service-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .service-card h3 {
+      font-family: var(--font-body);
+      font-size: 1.05rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+    .service-desc {
+      margin: 0;
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .service-bottom {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .price-block {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .price-now {
+      font-family: var(--font-mono);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+    .price-old {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--text-subtle);
+      text-decoration: line-through;
+    }
+    .service-link {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      text-decoration: none;
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+      transition: color var(--dur-fast) var(--ease-ui);
+    }
+    .service-link:hover { color: var(--accent); }
+    .service-link .arrow { transition: transform var(--dur-fast) var(--ease-expo); }
+    .service-link:hover .arrow { transform: translateX(4px); }
+
+    /* ── Fold 6 · Tonal Rupture Light Band (Packages + Schedule Table) ────── */
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+      margin-bottom: 44px;
+    }
+
+    .package-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .package-card--featured {
+      background: var(--brand-bg);
+      color: var(--brand-ink);
+      border: 1.5px solid var(--brand-primary);
+      box-shadow: var(--shadow-brass);
+    }
+    .package-card--featured h3,
+    .package-card--featured .pkg-price { color: var(--brand-ink); }
+    .package-card--featured .pkg-note  { color: var(--brand-muted); }
+    .package-card--featured .pkg-unit  { color: var(--brand-primary); }
+    .package-card--featured .cta-pill-arrow {
+      background: var(--brand-primary);
+      color: var(--brand-ink-on-light);
+    }
+    .package-card--featured .cta-pill-arrow .cta-arrow-badge {
+      background: var(--brand-ink-on-light);
+      color: var(--brand-ink);
+    }
+
+    .pkg-price {
+      font-family: var(--font-display);
+      font-size: 2.1rem;
+      font-weight: 800;
+      line-height: 1;
+      letter-spacing: -0.02em;
+    }
+    .pkg-unit {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .pkg-note {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+    }
+
+    /* Schedule Table inspired by post-05-horarios.jpg */
+    .schedule-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 24px;
+      align-items: center;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .schedule-box {
+      background: var(--brand-light-surface);
+      border: 1.5px solid var(--brand-ink-on-light);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+    }
+    .schedule-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .schedule-row + .schedule-row { border-top: 1.5px solid var(--brand-ink-on-light); }
+    .schedule-cell {
+      padding: 18px 22px;
+      font-size: 0.95rem;
+    }
+    .schedule-cell:first-child {
+      font-family: var(--font-display);
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+      border-right: 1.5px solid var(--brand-ink-on-light);
+    }
+    .schedule-cell:last-child {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+    }
+
+    /* ── Fold 7 · Barber Cards (Thiago & Gustavo — Face Protected 3:4) ────── */
+    .barbers-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 24px;
+    }
+
+    .barber-card {
+      position: relative;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      transition: border-color var(--dur-med) var(--ease-ui);
+    }
+    .barber-card:hover { border-color: var(--border-accent-strong); }
+
+    .barber-media {
+      position: relative;
+      aspect-ratio: 3 / 4;
+      background: var(--surface-elevated);
+      overflow: hidden;
+    }
+    .barber-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 18%;
+      transition: transform 520ms var(--ease-expo);
+    }
+    .barber-card:hover .barber-media img {
+      transform: scale(1.03);
+    }
+    .barber-media::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: var(--scrim-portrait);
+      pointer-events: none;
+    }
+
+    .barber-content {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .barber-role {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .barber-bio {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .barber-meta {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--text-subtle);
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      margin-top: auto;
+      display: grid;
+      gap: 6px;
+    }
+
+    /* ── Fold 8 · Ultra-Light Conversion Mode + 5+3 State Coverage ────────── */
+    .conversion-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: 24px;
+    }
+
+    .panel-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .slot-chip {
+      min-height: var(--touch-min);
+      border-radius: var(--radius-ctl);
+      border: 1px solid var(--border);
+      background: var(--surface-elevated);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-instant) var(--ease-ui), border-color var(--dur-instant) var(--ease-ui);
+    }
+    .slot-chip:hover:not(:disabled) { border-color: var(--accent); }
+    .slot-chip[aria-pressed="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      font-weight: 700;
+    }
+    .slot-chip:disabled {
+      opacity: 0.35;
+      text-decoration: line-through;
+      cursor: not-allowed;
+    }
+    .slot-chip:focus-visible { outline: var(--focus-outline); outline-offset: 2px; box-shadow: var(--focus-ring); }
+
+    .credit-bar {
+      height: 8px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-elevated);
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .credit-bar > span {
+      display: block;
+      height: 100%;
+      width: 75%;
+      background: var(--accent);
+    }
+
+    .states-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+    .ui-state-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .skeleton-line {
+      height: 12px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--surface-elevated) 25%, var(--surface-hover) 50%, var(--surface-elevated) 75%);
+      background-size: 200% 100%;
+      animation: minimal-pulse 1.5s linear infinite;
+    }
+    @keyframes minimal-pulse {
+      0%   { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+
+    /* ── Fold 9 · Contrasted Footer ───────────────────────────────────────── */
+    .footer {
+      background: var(--bg-deep);
+      border-top: 1px solid var(--border-accent);
+      padding: 48px 0 36px;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 2fr 1.2fr 1.2fr;
+      gap: 32px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border);
+    }
+    .footer h4 {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .footer p, .footer li {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+    .footer ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    .footer-bottom {
+      padding-top: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-subtle);
+    }
+
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 120;
+      padding: 12px 16px;
+      border-radius: var(--radius-ctl);
+      background: var(--surface-elevated);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      box-shadow: var(--shadow-card);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity var(--dur-fast) var(--ease-ui), transform var(--dur-fast) var(--ease-expo);
+    }
+    .toast.is-visible { opacity: 1; transform: translateY(0); }
+
+    /* ── Responsive Breakpoints (1024 / 768 / 390) ────────────────────────── */
+    @media (max-width: 1024px) {
+      .hero-grid,
+      .section-head,
+      .schedule-panel,
+      .conversion-grid,
+      .barbers-grid,
+      .footer-grid { grid-template-columns: 1fr; }
+      .swatch-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .packages-grid { grid-template-columns: 1fr; }
+      .state-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .states-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+      .nav-capsule { min-height: 56px; padding: 6px 8px 6px 12px; }
+      .mode-toggle span.mode-text { display: none; }
+      .type-row { grid-template-columns: 1fr; gap: 10px; }
+      .cta-showcase,
+      .services-grid,
+      .barber-card { grid-template-columns: 1fr; }
+      .hero-proof { grid-template-columns: 1fr; }
+      .hero-ctas .cta { width: 100%; }
+      .barber-media { aspect-ratio: 4 / 5; }
+    }
+
+    @media (max-width: 480px) {
+      .swatch-grid,
+      .state-row,
+      .states-4,
+      .amenities-strip { grid-template-columns: 1fr; }
+      .slots-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .schedule-row { grid-template-columns: 1fr; }
+      .schedule-cell:first-child { border-right: 0; border-bottom: 1px solid var(--border); padding-bottom: 10px; }
+      .schedule-cell:last-child { padding-top: 10px; }
+      .hero-outline-bg { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+      .cta-pill-arrow .cta-arrow-a,
+      .cta-pill-arrow .cta-arrow-b,
+      .cta-shimmer::after,
+      .cta-editorial::before { transform: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <!-- FOLD 0 · Floating Glass Header -->
+  <div class="header-wrap">
+    <header class="nav-capsule" aria-label="Navegação principal do Design System">
+      <a class="brand-lockup" href="#topo">
+        <span class="brand-mark">
+          <img src="./public/images/logo-minimal.png" alt="Logo Minimal Barbearia" width="38" height="38"
+               onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+          <svg style="display:none" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+            <text x="50%" y="66%" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="18" fill="#050505">m</text>
+          </svg>
+        </span>
+        <span class="brand-words">
+          <strong>MINIMAL</strong>
+          <span>BARBEARIA</span>
+        </span>
+      </a>
+
+      <nav aria-label="Seções do preview">
+        <ul class="nav-links">
+          <li><a href="#paleta">Paleta</a></li>
+          <li><a href="#tipografia">Tipografia</a></li>
+          <li><a href="#ctas">Botões CTA</a></li>
+          <li><a href="#servicos">Serviços &amp; Pacotes</a></li>
+          <li><a href="#barbeiros">Barbeiros</a></li>
+          <li><a href="#conversao">Conversão</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button type="button" class="mode-toggle" id="conversionToggle" aria-pressed="false" title="Alternar Modo Ultra-Leve (/agendar)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+          <span class="mode-text">Modo 4G</span>
+        </button>
+        <a class="cta cta-pill-arrow cta--sm" href="#conversao">
+          <span>Agendar</span>
+          <span class="cta-arrow-badge" aria-hidden="true">
+            <span class="cta-arrow-a">→</span>
+            <span class="cta-arrow-b">→</span>
+          </span>
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <main id="conteudo">
+    <!-- FOLD 1 · Hero Specimen -->
+    <section class="section hero" id="topo">
+      <svg class="hero-watermark" viewBox="0 0 400 400" fill="none" aria-hidden="true">
+        <circle cx="200" cy="200" r="188" stroke="currentColor" stroke-width="1.5" />
+        <text x="50%" y="62%" text-anchor="middle" font-family="Georgia, serif" font-style="italic" font-weight="700" font-size="220" fill="currentColor">m</text>
+      </svg>
+      <div class="hero-outline-bg" aria-hidden="true">MINIMAL BARBEARIA</div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Perdões · MG · Rua Fernão Dias, 308A</p>
+          <h1 class="display-xl">Corte preciso. Visual <span class="accent-word">sem excesso.</span></h1>
+          <p class="lead">
+            Design System vivo da <strong>Minimal Barbearia</strong>: preto profundo, superfícies grafite,
+            geometria larga de alto contraste e latão cirúrgico inspirado na lâmina JRL — pronto para converter
+            em <span class="mono">/agendar</span> em segundos.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="cta cta-pill-arrow" href="#conversao">
+              <span>Agendar meu horário</span>
+              <span class="cta-arrow-badge" aria-hidden="true">
+                <span class="cta-arrow-a">→</span>
+                <span class="cta-arrow-b">→</span>
+              </span>
+            </a>
+            <a class="cta cta-glass" href="#servicos">Ver serviços e pacotes</a>
+          </div>
+
+          <div class="hero-proof" aria-label="Dados reais da barbearia">
+            <div class="proof-cell">
+              <strong><em>★ 5.0</em> AppBarber</strong>
+              <span>Avaliações reais de clientes</span>
+            </div>
+            <div class="proof-cell">
+              <strong>08:00 — 20:00</strong>
+              <span>Seg a Sex · Sáb 08h–18h</span>
+            </div>
+            <div class="proof-cell">
+              <strong>18 serviços</strong>
+              <span>+ 3 pacotes presenciais</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="hero-card" aria-label="Prova social e estrutura real">
+          <div class="hero-card-top">
+            <span class="mono" style="font-size: 0.72rem; color: var(--accent); letter-spacing: 0.14em;">PROVA REAL · PERDÕES/MG</span>
+            <span class="tag tag--observed">DESIGN.md v1</span>
+          </div>
+          <div class="hero-card-body">
+            <blockquote class="quote-real">
+              <p>"QUALIDADE E EXCELÊNCIA!"</p>
+              <footer>— Leonardo H. de Jesus · ★ 5.0 AppBarber</footer>
+            </blockquote>
+            <blockquote class="quote-real">
+              <p>"melhor da cidade, muito diferenciado!"</p>
+              <footer>— Lucas Dos Santos Silva · ★ 5.0 AppBarber</footer>
+            </blockquote>
+            <div class="amenities-strip">
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v20M4.93 4.93l14.14 14.14M2 12h20M4.93 19.07L19.07 4.93"/></svg>
+                <span>Climatizada</span>
+              </div>
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>
+                <span>Café cortesia</span>
+              </div>
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+                <span>Wi-Fi disponível</span>
+              </div>
+              <div class="amenity-item">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="10" width="18" height="8" rx="2"/><path d="M7 10V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v4"/><path d="M5 18v2M19 18v2"/></svg>
+                <span>Espera exclusiva</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- FOLD 2 · Color Palette (4 Layers Open Design) -->
+    <section class="section section--surface" id="paleta">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Camadas A1 · A2 · B · C</p>
+            <h2 class="display-lg">Paleta viva &amp; contraste WCAG</h2>
+          </div>
+          <p>Clique em qualquer amostra para copiar o hex. Latão cirúrgico limitado a ≤ 8% da superfície; zero indigo/violeta genérico em toda a interface.</p>
+        </div>
+
+        <div class="swatch-grid">
+          <button type="button" class="swatch" data-copy="#050505">
+            <span class="swatch-chip" style="background:#050505;"><span class="swatch-badge">AAA 20.38:1</span></span>
+            <span class="swatch-meta"><strong>Pitch Void</strong><code>#050505</code></span>
+            <p class="swatch-desc">--brand-void · Hero, Footer, PWA theme-color</p>
+            <span class="swatch-tags"><span class="tag tag--observed">observed</span><span class="tag">A1</span></span>
+          </button>
+
+          <button type="button" class="swatch" data-copy="#0A0A0A">
+            <span class="swatch-chip" style="background:#0A0A0A;"><span class="swatch-badge">AAA 19.80:1</span></span>
+            <span class="swatch-meta"><strong>Obsidian Ground</strong><code>#0A0A0A</code></span>
+            <p class="swatch-desc">--brand-bg / --bg · Canvas principal</p>
+            <span class="swatch-tags"><span class="tag tag--observed">observed</span><span class="tag">A1 → B</span></span>
+          </button>
+
+          <button type="button" class="swatch" data-copy="#121212">
+            <span class="swatch-chip" style="background:#121212;"><span class="swatch-badge">AAA 18.74:1</span></span>
+            <span class="swatch-meta"><strong>Graphite Surface</strong><code>#121212</code></span>
+            <p class="swatch-desc">--brand-surface / --surface · Seções &amp; cards</p>
+            <span class="swatch-tags"><span class="tag tag--observed">observed</span><span class="tag">A1 → B</span></span>
+          </button>
+
+          <button type="button" class="swatch" data-copy="#18181B">
+            <span class="swatch-chip" style="background:#18181B;"><span class="swatch-badge">AAA 17.76:1</span></span>
+            <span class="swatch-meta"><strong>Zinc Elevated</strong><code>#18181B</code></span>
+            <p class="swatch-desc">--brand-surface-2 · Slots, inputs e modais</p>
+            <span class="swatch-tags"><span class="tag tag--observed">observed</span><span class="tag">A1 → B</span></span>
+          </button>
+
+          <button type="button" class="swatch" data-copy="#C8A97E">
+            <span class="swatch-chip" style="background:#C8A97E;"><span class="swatch-badge">AAA 8.90:1</span></span>
+            <span class="swatch-meta"><strong>JRL Brass</strong><code>#C8A97E</code></span>
+            <p class="swatch-desc">--accent / --cta-bg · Acento cirúrgico e CTA</p>
+            <span class="swatch-tags"><span class="tag tag--observed">observed</span><span class="tag">Blade &amp; Co.</span></span>
+          </button>
+
+          <button type="button" class="swatch" data-copy="#A8885E">
+            <span class="swatch-chip" style="background:#A8885E;"><span class="swatch-badge">AA+ 5.99:1</span></span>
+            <span class="swatch-meta"><strong>Deep Brass</strong><code>#A8885E</code></span>
+            <p class="swatch-desc">--accent-hover · Estado hover/pressed do CTA</p>
+            <span class="swatch-tags"><span class="tag tag--observed">observed</span><span class="tag">A1 → B</span></span>
+          </button>
+
+          <button type="button" class="swatch" data-copy="#F4F3EF">
+            <span class="swatch-chip" style="background:#F4F3EF;"><span class="swatch-badge">AAA 17.85:1</span></span>
+            <span class="swatch-meta"><strong>Mineral Rupture</strong><code>#F4F3EF</code></span>
+            <p class="swatch-desc">--brand-light-bg · Ruptura tonal (Pacotes/Horários)</p>
+            <span class="swatch-tags"><span class="tag">inferred</span><span class="tag">post-05 + Hodiie</span></span>
+          </button>
+
+          <button type="button" class="swatch" data-copy="#A1A1AA">
+            <span class="swatch-chip" style="background:#A1A1AA;"><span class="swatch-badge">AAA 7.73:1</span></span>
+            <span class="swatch-meta"><strong>Neutral Muted</strong><code>#A1A1AA</code></span>
+            <p class="swatch-desc">--text-muted · Metadados e legendas no escuro</p>
+            <span class="swatch-tags"><span class="tag tag--observed">observed</span><span class="tag">immersive-worlds</span></span>
+          </button>
+        </div>
+
+        <div class="status-bar" aria-label="Cores semânticas operacionais">
+          <span class="mono" style="font-size: 0.75rem; color: var(--text-muted);">STATUS OPERACIONAIS (/agendar · /minha-conta · /painel) — ZERO INDIGO/VIOLETA</span>
+          <div style="display:flex; flex-wrap:wrap; gap:8px;">
+            <span class="tag tag--success">● Confirmado / Ativo (#34D399)</span>
+            <span class="tag tag--warning">● Em Atendimento / Promo (#E5A93C)</span>
+            <span class="tag tag--danger">● Cancelado / Bloqueado (#F87171)</span>
+            <span class="tag tag--neutral">● Concluído / Histórico (#94A3B8)</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOLD 3 · Typography Specimen -->
+    <section class="section section--bg" id="tipografia">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Hierarquia Tipográfica</p>
+            <h2 class="display-lg">Geometria larga + precisão tabular</h2>
+          </div>
+          <p>Orçamento estrito de 2 famílias (Syne + Inter) + 1 mono (JetBrains Mono). Números em <code>tabular-nums</code> garantem alinhamento de preços e horários.</p>
+        </div>
+
+        <div class="type-list">
+          <div class="type-row">
+            <div class="type-spec">
+              <strong>DISPLAY XL · HERO H1</strong>
+              <span>Syne · 700 · uppercase</span>
+              <span>clamp(2.5rem, 6vw, 4.75rem)</span>
+              <span>lh 0.98 · tracking -0.03em</span>
+            </div>
+            <div class="display-xl">AGENDE SEU HORÁRIO</div>
+          </div>
+
+          <div class="type-row">
+            <div class="type-spec">
+              <strong>DISPLAY LG · SECTION H2</strong>
+              <span>Syne · 700</span>
+              <span>clamp(2rem, 4.4vw, 3.5rem)</span>
+              <span>lh 1.04 · tracking -0.025em</span>
+            </div>
+            <div class="display-lg">Serviços pensados no detalhe.</div>
+          </div>
+
+          <div class="type-row">
+            <div class="type-spec">
+              <strong>BODY MD · LEITURA &amp; UI</strong>
+              <span>Inter · 400 / 500 / 600</span>
+              <span>16px / line-height 1.55</span>
+              <span>Contraste 16.0:1 (#E8E6E1)</span>
+            </div>
+            <p class="lead">
+              Contamos com uma estrutura totalmente climatizada, café cortesia, Wi-Fi disponível e um ambiente exclusivo
+              para o seu conforto enquanto aguarda o atendimento na Rua Fernão Dias, 308A.
+            </p>
+          </div>
+
+          <div class="type-row">
+            <div class="type-spec">
+              <strong>LABEL &amp; MONO TABULAR</strong>
+              <span>JetBrains Mono · 500 / 600</span>
+              <span>11px–18px · tabular-nums</span>
+              <span>tracking 0.18em (eyebrow)</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:20px; align-items:baseline;">
+              <span class="mono" style="font-size:0.75rem; letter-spacing:0.18em; color:var(--accent);">SEG–SEX · 08:00 ÀS 20:00</span>
+              <span class="mono" style="font-size:1.35rem; font-weight:700; color:var(--text);">R$ 55,00</span>
+              <span class="mono" style="font-size:0.85rem; color:var(--text-muted);">60 MIN · CORTE E BARBA</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOLD 4 · CTA Recipes & Complete State Matrix -->
+    <section class="section section--surface" id="ctas">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Engenharia de CTAs · Cofre cta-recipes.css</p>
+            <h2 class="display-lg">Arquétipos &amp; matriz de estados</h2>
+          </div>
+          <p>Todos os botões consomem exclusivamente tokens da Camada B, respeitam alvo tátil ≥ 44px, copy em 1ª pessoa e guard <code>prefers-reduced-motion</code>.</p>
+        </div>
+
+        <div class="cta-showcase">
+          <div class="cta-tile">
+            <div class="cta-tile-head">
+              <strong>1. Primário Landing — <code>.cta-pill-arrow</code></strong>
+              <span class="tag tag--observed">cta-recipes #3</span>
+            </div>
+            <div>
+              <button type="button" class="cta cta-pill-arrow">
+                <span>Agendar meu horário</span>
+                <span class="cta-arrow-badge" aria-hidden="true">
+                  <span class="cta-arrow-a">→</span>
+                  <span class="cta-arrow-b">→</span>
+                </span>
+              </button>
+            </div>
+            <p class="swatch-desc">Latão #C8A97E + tinta #0A0A0A (8.90:1). Seta dupla em 280ms <code>cubic-bezier(0.16,1,0.3,1)</code>.</p>
+          </div>
+
+          <div class="cta-tile">
+            <div class="cta-tile-head">
+              <strong>2. Primário Dark — <code>.cta-shimmer</code></strong>
+              <span class="tag tag--observed">cta-recipes #2</span>
+            </div>
+            <div>
+              <button type="button" class="cta cta-shimmer">Confirmar agendamento</button>
+            </div>
+            <p class="swatch-desc">Superfície grafite com borda latão e varredura especular diagonal no hover.</p>
+          </div>
+
+          <div class="cta-tile">
+            <div class="cta-tile-head">
+              <strong>3. Secundário Glass — <code>.cta-glass</code></strong>
+              <span class="tag tag--observed">cta-recipes #8</span>
+            </div>
+            <div>
+              <button type="button" class="cta cta-glass">Ver serviços e pacotes</button>
+            </div>
+            <p class="swatch-desc">Vidro fosco sobre escuro/foto; vira outline sólido leve no Modo 4G.</p>
+          </div>
+
+          <div class="cta-tile">
+            <div class="cta-tile-head">
+              <strong>4. Editorial Wipe — <code>.cta-editorial</code></strong>
+              <span class="tag tag--observed">cta-recipes #9</span>
+            </div>
+            <div>
+              <button type="button" class="cta cta-editorial">Reservar com Thiago →</button>
+            </div>
+            <p class="swatch-desc">Cortina horizontal <code>scaleX(0→1)</code> em 320ms para ações de card e gestão.</p>
+          </div>
+        </div>
+
+        <div class="state-matrix">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <strong class="mono" style="font-size:0.78rem; color:var(--accent);">MATRIZ COMPLETA DE ESTADOS (VERIFICAÇÃO OBRIGATÓRIA)</strong>
+            <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">Tabule pelo teclado para testar :focus-visible ao vivo</span>
+          </div>
+          <div class="state-row">
+            <div class="state-cell">
+              <span class="state-name">:default</span>
+              <button type="button" class="cta cta-pill-arrow cta--sm"><span>Agendar</span><span class="cta-arrow-badge" aria-hidden="true"><span class="cta-arrow-a">→</span><span class="cta-arrow-b">→</span></span></button>
+            </div>
+            <div class="state-cell">
+              <span class="state-name">:hover</span>
+              <button type="button" class="cta cta-pill-arrow cta--sm is-hover"><span>Agendar</span><span class="cta-arrow-badge" aria-hidden="true"><span class="cta-arrow-a">→</span><span class="cta-arrow-b">→</span></span></button>
+            </div>
+            <div class="state-cell">
+              <span class="state-name">:active</span>
+              <button type="button" class="cta cta-pill-arrow cta--sm is-active"><span>Agendar</span><span class="cta-arrow-badge" aria-hidden="true"><span class="cta-arrow-a">→</span><span class="cta-arrow-b">→</span></span></button>
+            </div>
+            <div class="state-cell">
+              <span class="state-name">:focus-visible</span>
+              <button type="button" class="cta cta-pill-arrow cta--sm is-focus"><span>Agendar</span><span class="cta-arrow-badge" aria-hidden="true"><span class="cta-arrow-a">→</span><span class="cta-arrow-b">→</span></span></button>
+            </div>
+            <div class="state-cell">
+              <span class="state-name">:disabled</span>
+              <button type="button" class="cta cta-pill-arrow cta--sm" disabled><span>Indisponível</span><span class="cta-arrow-badge" aria-hidden="true"><span class="cta-arrow-a">→</span><span class="cta-arrow-b">→</span></span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOLD 5 · Service Catalog Cards (Real SPEC.md Data + Interactive Tabs) -->
+    <section class="section section--bg" id="servicos">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Catálogo Real · Hairline 1px Grid</p>
+            <h2 class="display-lg">Serviços &amp; promoções ativas</h2>
+          </div>
+          <p>Grid subdividido por linhas de 1px sem cards flutuantes genéricos. Valores e durações reais de <code>SPEC.md</code> (§1.2).</p>
+        </div>
+
+        <div class="tabs-bar" role="tablist" aria-label="Filtrar serviços por categoria">
+          <button type="button" class="tab-pill" role="tab" aria-selected="true" data-filter="todos">Todos</button>
+          <button type="button" class="tab-pill" role="tab" aria-selected="false" data-filter="cabelo">Cabelo</button>
+          <button type="button" class="tab-pill" role="tab" aria-selected="false" data-filter="barba">Barba</button>
+          <button type="button" class="tab-pill" role="tab" aria-selected="false" data-filter="combos">Combos</button>
+          <button type="button" class="tab-pill" role="tab" aria-selected="false" data-filter="estetica">Estética</button>
+        </div>
+
+        <div class="services-grid" id="servicesGrid">
+          <article class="service-card" data-category="cabelo">
+            <div class="service-top">
+              <div>
+                <h3>Corte</h3>
+                <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">CABELO · 30 MIN</span>
+              </div>
+              <span class="tag">Mais pedido</span>
+            </div>
+            <p class="service-desc">Acabamento preciso na máquina e tesoura com finalização limpa e respeitando o formato do rosto.</p>
+            <div class="service-bottom">
+              <div class="price-block"><span class="price-now">R$ 35,00</span></div>
+              <a class="service-link" href="#conversao">Agendar <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="service-card" data-category="combos">
+            <div class="service-top">
+              <div>
+                <h3>Corte e Barba</h3>
+                <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">COMBOS · 60 MIN</span>
+              </div>
+              <span class="tag tag--warning">Promo ativa · exemplo</span>
+            </div>
+            <p class="service-desc">Combo completo de corte + alinhamento de barba na navalha com toalha preparada.</p>
+            <div class="service-bottom">
+              <div class="price-block">
+                <span class="price-old">R$ 55,00</span>
+                <span class="price-now">R$ 49,00</span>
+              </div>
+              <a class="service-link" href="#conversao">Agendar <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="service-card" data-category="barba">
+            <div class="service-top">
+              <div>
+                <h3>Barboterapia</h3>
+                <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">BARBA · 30 MIN</span>
+              </div>
+            </div>
+            <p class="service-desc">Ritual completo de barba com preparo térmico, hidratação e contorno cirúrgico na navalha.</p>
+            <div class="service-bottom">
+              <div class="price-block"><span class="price-now">R$ 30,00</span></div>
+              <a class="service-link" href="#conversao">Agendar <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="service-card" data-category="combos">
+            <div class="service-top">
+              <div>
+                <h3>Corte, Barboterapia e Sobrancelha</h3>
+                <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">COMBOS · 75 MIN</span>
+              </div>
+              <span class="tag tag--observed">Bloco 75 min</span>
+            </div>
+            <p class="service-desc">Experiência completa da casa com bloqueio contínuo de 75 minutos garantido na agenda.</p>
+            <div class="service-bottom">
+              <div class="price-block"><span class="price-now">R$ 60,00</span></div>
+              <a class="service-link" href="#conversao">Agendar <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="service-card" data-category="estetica">
+            <div class="service-top">
+              <div>
+                <h3>Limpeza Facial</h3>
+                <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">ESTÉTICA · 30 MIN</span>
+              </div>
+            </div>
+            <p class="service-desc">Cuidado facial masculino para remoção de impurezas e controle de oleosidade.</p>
+            <div class="service-bottom">
+              <div class="price-block"><span class="price-now">R$ 25,00</span></div>
+              <a class="service-link" href="#conversao">Agendar <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+
+          <article class="service-card" data-category="cabelo">
+            <div class="service-top">
+              <div>
+                <h3>Corte (1 pente geral)</h3>
+                <span class="mono" style="font-size:0.72rem; color:var(--text-muted);">CABELO · 30 MIN</span>
+              </div>
+            </div>
+            <p class="service-desc">Corte uniforme em altura única com acabamento limpo de pezinho e nuca.</p>
+            <div class="service-bottom">
+              <div class="price-block"><span class="price-now">R$ 20,00</span></div>
+              <a class="service-link" href="#conversao">Agendar <span class="arrow" aria-hidden="true">→</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOLD 6 · Tonal Rupture Light Band (3 Real Packages + Real Schedule Table) -->
+    <section class="section section--light" data-surface="light" id="pacotes">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Ruptura Tonal Clara · Pacotes &amp; Horários</p>
+            <h2 class="display-lg">Mais constância, menos custo por visita.</h2>
+          </div>
+          <p>Compra presencial na barbearia, ativação imediata pelo painel e acompanhamento de créditos (4 → 0) em <code>/minha-conta</code>.</p>
+        </div>
+
+        <div class="packages-grid">
+          <article class="package-card">
+            <span class="mono" style="font-size:0.72rem; letter-spacing:0.12em; color:var(--text-muted);">VALIDADE 30 DIAS · 4 CRÉDITOS</span>
+            <h3 class="display-md">Pacote 4 Cortes</h3>
+            <div class="pkg-price">R$ 100,00</div>
+            <div class="pkg-unit">De R$ 35,00 por R$ 25,00 cada corte</div>
+            <p class="pkg-note">Ideal para manter o corte sempre alinhado durante o mês inteiro com economia real.</p>
+            <div style="margin-top:auto; padding-top:8px;">
+              <a class="cta cta-pill-arrow" href="#conversao" style="width:100%; justify-content:space-between;">
+                <span>Quero este pacote</span>
+                <span class="cta-arrow-badge" aria-hidden="true"><span class="cta-arrow-a">→</span><span class="cta-arrow-b">→</span></span>
+              </a>
+            </div>
+          </article>
+
+          <article class="package-card package-card--featured">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="mono" style="font-size:0.72rem; letter-spacing:0.12em; color:var(--brand-primary);">MAIS ESCOLHIDO · 4 PELO VALOR DE 3</span>
+            </div>
+            <h3 class="display-md">4x Cortes e Barba</h3>
+            <div class="pkg-price">R$ 150,00</div>
+            <div class="pkg-unit">De R$ 55,00 por R$ 37,50 cada visita</div>
+            <p class="pkg-note">Validade de 30 dias com controle de saldo transparente na sua conta e ativação presencial na barbearia.</p>
+            <div style="margin-top:auto; padding-top:8px;">
+              <a class="cta cta-pill-arrow" href="#conversao" style="width:100%; justify-content:space-between;">
+                <span>Garantir 4x Cortes e Barba</span>
+                <span class="cta-arrow-badge" aria-hidden="true"><span class="cta-arrow-a">→</span><span class="cta-arrow-b">→</span></span>
+              </a>
+            </div>
+          </article>
+
+          <article class="package-card">
+            <span class="mono" style="font-size:0.72rem; letter-spacing:0.12em; color:var(--text-muted);">VALIDADE 30 DIAS · 4 PELO VALOR DE 3</span>
+            <h3 class="display-md">Pacote 4 Barbas</h3>
+            <div class="pkg-price">R$ 70,00</div>
+            <div class="pkg-unit">De R$ 25,00 por R$ 17,50 cada barba</div>
+            <p class="pkg-note">Quatro visitas de barba pelo valor de três para manter o desenho impecável toda semana.</p>
+            <div style="margin-top:auto; padding-top:8px;">
+              <a class="cta cta-pill-arrow" href="#conversao" style="width:100%; justify-content:space-between;">
+                <span>Quero este pacote</span>
+                <span class="cta-arrow-badge" aria-hidden="true"><span class="cta-arrow-a">→</span><span class="cta-arrow-b">→</span></span>
+              </a>
+            </div>
+          </article>
+        </div>
+
+        <div class="schedule-panel" aria-label="Horários reais de funcionamento inspirados no post oficial">
+          <div>
+            <p class="eyebrow">Horário de Funcionamento · post-05</p>
+            <h3 class="display-md" style="margin-bottom:10px;">Rua Fernão Dias, 308A — Centro</h3>
+            <p style="margin:0; color:var(--text-muted); font-size:0.94rem;">
+              Perdões/MG (perto do CB Supermercados). Domingo fechado, exceto quando um barbeiro liberar horário extra no painel.
+            </p>
+          </div>
+
+          <div class="schedule-box">
+            <div class="schedule-row">
+              <div class="schedule-cell">Segunda a Sexta</div>
+              <div class="schedule-cell">Das 08:00 às 20:00</div>
+            </div>
+            <div class="schedule-row">
+              <div class="schedule-cell">Sábado</div>
+              <div class="schedule-cell">Das 08:00 às 18:00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOLD 7 · Barber Cards (Thiago & Gustavo — Face-Protected 3:4 Frames) -->
+    <section class="section section--surface" id="barbeiros">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Profissionais · Enquadramento 3:4 Protegido</p>
+            <h2 class="display-lg">Quem assume a cadeira.</h2>
+          </div>
+          <p><code>object-position: 50% 18%</code> mantém 60% superiores limpos (zero texto ou badge sobre rosto/olhos). Retratos reais tratados da Fase 1 (<code>public/images/thiago-editorial.png</code> e <code>gustavo-editorial.png</code>).</p>
+        </div>
+
+        <div class="barbers-grid">
+          <article class="barber-card">
+            <div class="barber-media">
+              <img src="./public/images/thiago-editorial.png" alt="Thiago — Dono e Barbeiro da Minimal Barbearia" />
+            </div>
+            <div class="barber-content">
+              <span class="barber-role">Dono · Barbeiro</span>
+              <h3 class="display-md">Thiago</h3>
+              <p class="barber-bio">
+                Dono e administrador da Minimal Barbearia com atendimento na agenda de segunda a sábado. Bio personalizada pendente de confirmação.
+              </p>
+              <div class="barber-meta">
+                <span>Agenda direta: /agendar?barber=thiago</span>
+                <span>Seg–Sex 08h–20h · Sáb 08h–18h</span>
+              </div>
+              <div style="padding-top:8px;">
+                <a class="cta cta-editorial" href="#conversao">Agendar com Thiago →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="barber-card">
+            <div class="barber-media">
+              <img src="./public/images/gustavo-editorial.png" alt="Gustavo — Barbeiro da Minimal Barbearia" />
+            </div>
+            <div class="barber-content">
+              <span class="barber-role">Barbeiro</span>
+              <h3 class="display-md">Gustavo</h3>
+              <p class="barber-bio">
+                Barbeiro da Minimal Barbearia com atendimento na agenda de segunda a sábado. Bio personalizada pendente de confirmação.
+              </p>
+              <div class="barber-meta">
+                <span>Agenda direta: /agendar?barber=gustavo</span>
+                <span>Seg–Sex 08h–20h · Sáb 08h–18h</span>
+              </div>
+              <div style="padding-top:8px;">
+                <a class="cta cta-editorial" href="#conversao">Agendar com Gustavo →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOLD 8 · Ultra-Light Conversion Mode + 5+3 State Coverage -->
+    <section class="section section--bg" id="conversao">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Modo Ultra-Leve (/agendar · /minha-conta · /painel)</p>
+            <h2 class="display-lg">Seleção instantânea &amp; estados reais</h2>
+          </div>
+          <p>Alvos táteis ≥ 44px, zero backdrop-blur no modo conversão (teste no botão <strong>Modo 4G</strong> no topo) e cobertura completa de estados Loading / Empty / Error / Edge.</p>
+        </div>
+
+        <div class="conversion-grid">
+          <div class="panel-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <div>
+                <span class="mono" style="font-size:0.72rem; color:var(--accent);">PASSO 3 DE 4 · SEXTA, 28 NOV</span>
+                <h3 style="font-family:var(--font-body); font-size:1.05rem; margin-top:4px;">Escolha seu horário com Thiago</h3>
+              </div>
+              <span class="tag tag--observed">Bloco 60 min</span>
+            </div>
+
+            <div class="slots-grid" id="slotsGrid" role="group" aria-label="Horários disponíveis">
+              <button type="button" class="slot-chip" aria-pressed="false">09:00</button>
+              <button type="button" class="slot-chip" aria-pressed="false">09:30</button>
+              <button type="button" class="slot-chip" disabled title="Horário já ocupado">10:00</button>
+              <button type="button" class="slot-chip" aria-pressed="true">10:30</button>
+              <button type="button" class="slot-chip" aria-pressed="false">11:00</button>
+              <button type="button" class="slot-chip" disabled title="Horário bloqueado">11:30</button>
+              <button type="button" class="slot-chip" aria-pressed="false">14:00</button>
+              <button type="button" class="slot-chip" aria-pressed="false">14:30</button>
+            </div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:12px; border-top:1px solid var(--border);">
+              <div class="mono" style="font-size:0.84rem;">
+                <span style="color:var(--text-muted);">Resumo:</span> <strong>Corte e Barba · <span id="selectedSlotLabel">10:30</span> · R$ 55,00</strong>
+              </div>
+              <button type="button" class="cta cta-shimmer" id="confirmDemoBtn">Confirmar agendamento</button>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+              <span class="mono" style="font-size:0.72rem; color:var(--accent);">/minha-conta · MEU PACOTE ATIVO</span>
+              <span class="tag tag--success">Ativo</span>
+            </div>
+            <h3 class="display-md" style="font-size:1.35rem;">4x Cortes e Barba</h3>
+            <div style="display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:0.82rem;">
+              <span><strong>3 de 4</strong> créditos disponíveis</span>
+              <span style="color:var(--text-muted);">Válido até 27/12</span>
+            </div>
+            <div class="credit-bar" role="progressbar" aria-valuenow="3" aria-valuemin="0" aria-valuemax="4" aria-label="3 de 4 créditos restantes">
+              <span></span>
+            </div>
+            <p class="swatch-desc">Pagamento presencial já confirmado. Ao agendar um serviço elegível, basta marcar "Usar 1 crédito do pacote".</p>
+          </div>
+        </div>
+
+        <div class="states-4" aria-label="Cobertura obrigatória de estados de dados">
+          <div class="ui-state-card">
+            <span class="tag tag--neutral">1 · Loading</span>
+            <div class="skeleton-line" style="width:72%;"></div>
+            <div class="skeleton-line" style="width:100%; height:36px;"></div>
+            <span class="swatch-desc">Skeleton sem layout shift enquanto consulta grade real.</span>
+          </div>
+
+          <div class="ui-state-card">
+            <span class="tag tag--neutral">2 · Empty</span>
+            <strong style="font-size:0.9rem;">Sem horários nesta data</strong>
+            <span class="swatch-desc">Tente o próximo dia útil ou escolha "Qualquer disponível".</span>
+          </div>
+
+          <div class="ui-state-card" style="border-color: var(--status-danger-border);">
+            <span class="tag tag--danger">3 · Error (Conflito)</span>
+            <strong style="font-size:0.9rem;">SLOT_UNAVAILABLE</strong>
+            <span class="swatch-desc">Este horário acabou de ser reservado. Grade atualizada automaticamente.</span>
+          </div>
+
+          <div class="ui-state-card" style="border-color: var(--status-warning-border);">
+            <span class="tag tag--warning">4 · Edge (75 min)</span>
+            <strong style="font-size:0.9rem;">Bloco contínuo necessário</strong>
+            <span class="swatch-desc">19:00 oculto no fechamento às 20:00 por exigir 75 min livres.</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOLD 9 · Contrasted Footer -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="brand-lockup" style="margin-bottom:14px;">
+            <span class="brand-mark">
+              <img src="./public/images/logo-minimal.png" alt="Logo Minimal Barbearia" width="38" height="38"
+                   onerror="this.style.display='none';" />
+            </span>
+            <span class="brand-words">
+              <strong>MINIMAL</strong>
+              <span>BARBEARIA</span>
+            </span>
+          </div>
+          <p>Rua Fernão Dias, 308A — Centro, Perdões/MG · CEP 37260-000 (perto do CB Supermercados).</p>
+        </div>
+
+        <div>
+          <h4>Atendimento</h4>
+          <ul>
+            <li>Seg a Sex: 08:00 às 20:00</li>
+            <li>Sábado: 08:00 às 18:00</li>
+            <li>Telefone: (35) 99881-0820</li>
+            <li>Instagram: @minimalbarbearia</li>
+          </ul>
+        </div>
+
+        <div>
+          <h4>Pagamento Presencial</h4>
+          <ul>
+            <li>Dinheiro e Pix</li>
+            <li>Cartão de Débito (Visa, Master)</li>
+            <li>Cartão de Crédito (Visa, Master, Elo)</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>Minimal Barbearia · DESIGN.md v1 · Preview Autocontido</span>
+        <span>Tokens sincronizados 1:1 com src/styles/tokens.css</span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const toast = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toast.textContent = msg;
+        toast.classList.add("is-visible");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2200);
+      }
+
+      // Click-to-copy color swatches
+      document.querySelectorAll(".swatch[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const val = btn.getAttribute("data-copy");
+          if (navigator.clipboard && val) {
+            navigator.clipboard.writeText(val).catch(() => {});
+          }
+          showToast("Token copiado: " + val);
+        });
+      });
+
+      // Toggle Ultra-Light Conversion Mode (/agendar)
+      const toggle = document.getElementById("conversionToggle");
+      toggle.addEventListener("click", () => {
+        const active = document.body.getAttribute("data-mode") === "conversion";
+        if (active) {
+          document.body.removeAttribute("data-mode");
+          toggle.setAttribute("aria-pressed", "false");
+          showToast("Modo Landing Page (glass & sheen ativos)");
+        } else {
+          document.body.setAttribute("data-mode", "conversion");
+          toggle.setAttribute("aria-pressed", "true");
+          showToast("Modo Ultra-Leve 4G ativo (/agendar · /painel)");
+        }
+      });
+
+      // Category filter tabs
+      const tabs = document.querySelectorAll(".tab-pill[data-filter]");
+      const cards = document.querySelectorAll("#servicesGrid .service-card");
+      tabs.forEach((tab) => {
+        tab.addEventListener("click", () => {
+          const filter = tab.getAttribute("data-filter");
+          tabs.forEach((t) => t.setAttribute("aria-selected", String(t === tab)));
+          cards.forEach((card) => {
+            const match = filter === "todos" || card.getAttribute("data-category") === filter;
+            card.style.display = match ? "flex" : "none";
+          });
+        });
+      });
+
+      // Interactive time-slot picker
+      const slotLabel = document.getElementById("selectedSlotLabel");
+      const slots = document.querySelectorAll("#slotsGrid .slot-chip:not(:disabled)");
+      slots.forEach((chip) => {
+        chip.addEventListener("click", () => {
+          slots.forEach((s) => s.setAttribute("aria-pressed", "false"));
+          chip.setAttribute("aria-pressed", "true");
+          slotLabel.textContent = chip.textContent.trim();
+        });
+      });
+
+      document.getElementById("confirmDemoBtn").addEventListener("click", () => {
+        showToast("Horário " + slotLabel.textContent + " selecionado (preview do Design System)");
+      });
+    })();
+  </script>
+</body>
+</html>
