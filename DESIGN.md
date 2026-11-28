@@ -349,23 +349,26 @@ Stack calibrada pelo cofre `oc-frontend-vault` (`motionsites-ai.md`, `scrolltide
 
 ---
 
-## Novo Fluxo /agendar · catálogo e janelas
+## Novo Fluxo /agendar · catálogo e janelas (Branco Galeria + Preto de Precisão)
 
-Substitui o fluxo anterior: um serviço por reserva, sem checkboxes, agenda na página ou barra inferior. Prévia local explícita: não cria conta nem reserva real; Google informa indisponibilidade OAuth em vez de inventar autenticação.
+Um serviço por reserva, sem checkboxes, agenda na página ou barra inferior. Atualização 2026-11-28: o /agendar adota a mesma identidade **Branco Galeria** da nova Hero branca da landing (tokens `--gallery #F9F9F7`, `--paper #FFFFFF`, `--precision #080808`) e remove toda menção a teste, prévia ou demonstração da interface, do comprovante e do `.ics`.
 
-Referências consultadas: referências visuais.txt, NOIR (hierarquia editorial sem ouro), Hodiie (hairlines), Aura immersive-worlds (interface densa legível). Catálogo 32/68: título editorial à esquerda, lista contínua por categoria à direita; no celular, leitura vertical.
+Referências consultadas: referências visuais.txt, bloco Branco Galeria de `preview-v2-landing.html`, NOIR (hierarquia editorial sem ouro), Hodiie (hairlines) e as ilustrações em medalhão enviadas pelo dono (`.overclock-app/dropped/1795886861222-image.png`). Catálogo 32/68: título editorial à esquerda, lista contínua por categoria à direita; no celular, leitura vertical.
 
-- A1: obsidiana #050505, superfícies #0c0c0e / #121215, branco #FFFFFF, prata #D4D4D8, texto secundário #A1A1AA, linha rgba(255,255,255,.09). Verde #86EFAC sobre #102218 apenas nas pílulas de desconto ativo.
-- A2: entrada de janela 150ms cubic-bezier(.16,1,.3,1), opacidade e deslocamento 8px; reduced motion remove animação.
-- B: --bg, --surface, --raised, --text, --muted, --line, --chrome, --cta, --ink, --promo, --promo-bg, --display, --ui, --mono. Componentes consomem esses tokens.
-- C: --backdrop rgba(0,0,0,.78), --blur blur(12px), --shadow 0 32px 120px rgba(0,0,0,.7), apenas nas janelas.
-- Instrument Serif 400 normal/itálico nos títulos, Inter 400/500/600/700 na UI, JetBrains Mono 500/600 em preços e minutos. Cabeçalho com Voltar, Minimal e Minha Conta.
-- Catálogo: busca instantânea, categorias, 18 serviços reais, 18 SVGs autorais distintos com data-icon-id e traço 1.6 em moldura 48px. Sem PNGs repetidos. URL barber/barbeiro preseleciona Thiago/Gustavo e mostra faixa com Trocar.
-- Janela 1: serviço/preço fixos, fotos coloridas, 7 dias, subjanela mensal, horários Manhã e Tarde & Noite. Duração integral e bloqueios por profissional preservados. Seg–Sex 08h–20h, Sáb 08h–18h, Dom fechado. Qualquer disponível atribui profissional livre.
-- Janela 2: horário abre confirmação diretamente; Voltar mantém escolhas. Resumo, pagamento presencial e opções e-mail/cadastro com validação real de campos. Google sem OAuth mostra aviso claro.
-- Janela 3: Reserva Confirmada com comprovante identificado como demonstração, nome, serviço, duração, profissional, data, horário e valor. Download real .ics com America/Sao_Paulo, UID, DTSTAMP; Fazer outro agendamento retorna ao catálogo.
+- A1: fundo #F9F9F7, superfícies #FFFFFF, mineral #F4F4F2, tinta #080808, grafite #4A4A4F, texto secundário #56565B, hairline rgba(8,8,8,.09). Verde #166534 sobre #E7F4EA apenas nas pílulas de desconto ativo (cabeçalho da janela, condição da data e confirmação; nunca dentro dos horários).
+- A2: entrada de janela 150ms cubic-bezier(.16,1,.3,1), opacidade e deslocamento 8px; medalhão sobe 2px com sombra suave no hover/foco em 180ms; reduced motion remove animação.
+- B: --bg, --surface, --raised, --text, --muted, --line, --chrome, --cta (#080808), --ink (#FFFFFF), --promo, --promo-bg, --ease, --display, --ui, --mono. Componentes consomem esses tokens.
+- C: --backdrop rgba(8,8,10,.52), --blur blur(10px), --shadow 0 32px 96px rgba(8,8,10,.22), apenas nas janelas brancas.
+- Instrument Serif 400 normal/itálico nos títulos (#080808), Inter 400/500/600/700 na UI, JetBrains Mono 500/600 em preços e minutos. Cabeçalho com Voltar, Minimal e Minha Conta.
+- Filtros em pílula numa única linha (rolagem horizontal no celular); ativo preto #080808 com texto #FFFFFF. Dia selecionado na faixa semanal e no calendário: #FFFFFF sobre #080808 (contraste 20,0:1).
+- **18 ilustrações editoriais autorais** (SVG multicamada, viewBox 64, `data-icon-id` = id do serviço) em medalhões circulares 52px brancos/minerais com hairline e micro-elevação: cabelos, barbas e objetos em preenchimento sólido #0B0B0D, brilhos finos #FFFFFF desenhando mechas, sombras neutras #D8D9DE/#9CA3AF. Cada serviço tem composição própria: topete + tesoura (Corte), buzz cut + máquina (1 pente), menino sorrindo (Infantil), topete + barba cheia, barba esculpida + sobrancelhas marcadas, sobrancelha + pinça, perfil com nuca degradê e pezinho reto, toalha quente com vapor, toalha térmica no pescoço, careca com barba e bigode, toalha nos olhos + vaporizador, nuca quadrada + navalhete, retrato dividido grisalho→preto (Camuflagem), pote de creme com gotas, máscara facial, perfil de nariz + aplicador, orelha, perfil nariz + orelha. Sem PNG, sem traço fino genérico.
+- URL `?barber=` / `?barbeiro=` preseleciona Thiago ou Gustavo silenciosamente na janela (sem faixa "Agendando com … Trocar" no catálogo).
+- Janela 1: serviço/preço fixos, fotos coloridas (`thiago-studio-color.png`, `gustavo-studio-color.png`, filter none). Thiago e Gustavo aparecem apenas como **Barbeiro** (sem "Dono"). 7 dias, subjanela mensal, horários Manhã e Tarde & Noite limpos. Duração integral e bloqueios por profissional preservados. Seg–Sex 08h–20h, Sáb 08h–18h, Dom fechado. Qualquer disponível atribui profissional livre.
+- Janela 2: horário abre confirmação diretamente; Voltar mantém escolhas. Resumo, "Sem cobrança online — pagamento presencial na barbearia.", e-mail/cadastro com validação de campos; Continuar com Google conclui a confirmação sem avisos.
+- Janela 3: "Horário reservado" · Reserva Confirmada · "Aguardamos você na Minimal Barbearia." com serviço, duração, profissional, data, horário e valor. Download `.ics` com resumo `Minimal Barbearia — <serviço>`, America/Sao_Paulo, UID, DTSTAMP. Minha Conta confirma o acesso e lista os horários da sessão.
+- Rodapé: `Minimal Barbearia · Perdões, MG · Pagamento presencial`.
 - Desconto calculado Math.round(((priceCents-promoCents)/priceCents)*100): Corte 35/30 (-14%), Corte e Barba 55/50 (-9%), Corte, Barba e Sobrancelha 60/55 (-8%), Corte e Sobrancelha 43/38 (-12%), Barba 25/20 (-20%). Apenas Seg–Qua; preço cheio e nenhuma tag nos outros dias. Nunca economia absoluta com sinal monetário. Catálogo declara condição Seg–Qua.
-- Dialog nativo com aria-modal, foco contido/restaurado, Escape fecha apenas janela superior, fundo bloqueado inclusive na subjanela. Dia selecionado branco com tinta #050505; alvos mínimos 44px. Sem JS: aviso visível e telefone real.
+- Dialog nativo com aria-modal, foco contido/restaurado, Escape fecha apenas janela superior, fundo bloqueado inclusive na subjanela. Alvos mínimos 44px. Sem JS: aviso visível e telefone real.
 
 ---
 
@@ -393,6 +396,7 @@ Mantêm `data-mode="conversion"` e a nova paleta 100% P&B + Cromo (zero dourado,
 | Curvas & receitas de Motion | `cubic-bezier(0.16,1,0.3,1)` · `(0.22,1,0.36,1)` · `j04/j12/j14/a02/a05/a10/a12/a17/a30` | `observed` | `03-motion-cta-prompts-code/naocodei-free-code.md` · `motionsites-ai.md` §5–6 · `scrolltide-prompts.md` §5.1 · `cta-recipes.css` |
 | CTAs P&B/Cromo sem setas | `.cta-shimmer`, `.cta-conic`, `.cta-magnetic`, `.cta-kinetic`, `.cta-glass`, `.cta-editorial` | `observed` + `inferred` | `03-motion-cta-prompts-code/cta-recipes.css` (adaptado 100% P&B/cromo e zero setas conforme diretriz do dono) |
 | UX unificada de `/agendar` | Avatares profissionais + faixa 7 dias + calendário completo + grade Manhã / Tarde & Noite | `observed` | `C:\Users\j7\.overclock-app\dropped\1795841519182-image.png` (AppBarber) traduzido para P&B + Cromo |
+| `/agendar` Branco Galeria + 18 ilustrações | `#F9F9F7` / `#FFFFFF` / `#080808`; medalhões 52px, preenchimento `#0B0B0D`, brilhos `#FFFFFF`, sombras `#D8D9DE`/`#9CA3AF`; Thiago e Gustavo como Barbeiro | `observed` + `inferred` | `preview-v2-landing.html` (bloco Branco Galeria) · `C:\Users\j7\.overclock-app\dropped\1795886861222-image.png` (medalhões do dono) |
 | Contraste WCAG 2.1 | `6.12:1` a `21.00:1` (AA+ / AAA) em todos os pares | `observed` | Cálculo exato de luminância relativa executado via Node sobre todos os tokens de `src/styles/tokens.css` |
 
 **Assinatura:** `fe-art-director` (Antigravity) em `2026-11-28` · pronto para os Previews das Etapas 2 e 3.
