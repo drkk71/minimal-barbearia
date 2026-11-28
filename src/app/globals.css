@@ -1,0 +1,6 @@
+@import "tailwindcss" source("../");
+@import "./tokens.css";
+
+/* Phase 1 infrastructure only. Visual identity is owned by the design worker. */
+body { margin: 0; font-family: var(--font-body); background: var(--bg); color: var(--text); font-size: var(--text-body); line-height: 1.55; }
+*, *::before, *::after { box-sizing: border-box; }

@@ -1,0 +1,69 @@
+import "dotenv/config";
+import { PrismaClient } from "@prisma/client";
+import { hash } from "bcryptjs";
+const prisma = new PrismaClient();
+const services: [string, number, number, string][] = [
+  ["Corte", 3500, 30, "Cabelo"],
+  ["Corte (1 pente geral)", 2000, 30, "Cabelo"],
+  ["Corte Infantil", 3500, 30, "Cabelo"],
+  ["Pezinho", 1500, 15, "Acabamento"],
+  ["Barba", 2500, 30, "Barba"],
+  ["Barboterapia", 3000, 30, "Barba"],
+  ["Pezinho e Barba", 4000, 45, "Combos"],
+  ["Corte e Barba", 5500, 60, "Combos"],
+  ["Corte e Barboterapia", 6000, 60, "Combos"],
+  ["Corte e Sobrancelha", 4300, 30, "Combos"],
+  ["Corte, Barba e Sobrancelha", 6000, 60, "Combos"],
+  ["Corte, Barboterapia e Sobrancelha", 6000, 75, "Combos"],
+  ["Camuflagem", 2500, 15, "Estética"],
+  ["Hidratação", 1500, 15, "Estética"],
+  ["Limpeza facial", 2500, 30, "Estética"],
+  ["Depilação no Nariz", 1500, 15, "Estética"],
+  ["Depilação na Orelha", 1500, 15, "Estética"],
+  ["Depilação Nariz e Orelha", 2500, 15, "Estética"],
+];
+async function main() {
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_DEMO_SEED !== "true")
+    throw new Error("Demo accounts are disabled in production; set ALLOW_DEMO_SEED explicitly if intended.");
+  const passwordHash = await hash("Minimal@2026", 12);
+  await prisma.$transaction(async (tx) => {
+    await tx.shopSettings.upsert({ where: { id: "default" }, update: {}, create: { id: "default" } });
+    const accounts = [
+      { email: "thiago@minimal.test", name: "Thiago Fernandes", role: "ADMIN" as const, slug: "thiago", displayName: "Thiago" },
+      { email: "gustavo@minimal.test", name: "Gustavo", role: "BARBER" as const, slug: "gustavo", displayName: "Gustavo" },
+    ];
+    for (const [sortOrder, account] of accounts.entries()) {
+      const user = await tx.user.upsert({ where: { email: account.email }, update: {},
+        create: { email: account.email, name: account.name, role: account.role, passwordHash } });
+      const barber = await tx.barberProfile.upsert({ where: { slug: account.slug }, update: {},
+        create: { userId: user.id, slug: account.slug, displayName: account.displayName, sortOrder } });
+      for (let dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
+        await tx.workingHours.upsert({ where: { barberId_dayOfWeek: { barberId: barber.id, dayOfWeek } }, update: {},
+          create: { barberId: barber.id, dayOfWeek, startTime: "08:00", endTime: dayOfWeek === 6 ? "18:00" : "20:00",
+            breakStart: dayOfWeek === 0 ? null : "12:00", breakEnd: dayOfWeek === 0 ? null : "13:00", isDayOff: dayOfWeek === 0 } });
+      }
+    }
+    const client = await tx.user.upsert({ where: { email: "cliente@minimal.test" }, update: {},
+      create: { email: "cliente@minimal.test", name: "Cliente de teste", role: "CLIENT", passwordHash } });
+    for (const [sortOrder, [name, priceCents, durationMinutes, category]] of services.entries())
+      await tx.service.upsert({ where: { name }, update: {}, create: { name, priceCents, durationMinutes, category, sortOrder } });
+    const packages: [string, number, string][] = [
+      ["4x Cortes e Barba", 15000, "Corte e Barba"], ["Pacote 4 Cortes", 10000, "Corte"], ["Pacote 4 Barbas", 7000, "Barba"],
+    ];
+    for (const [name, priceCents, serviceName] of packages) {
+      const service = await tx.service.findUniqueOrThrow({ where: { name: serviceName } });
+      await tx.package.upsert({ where: { name }, update: {},
+        create: { name, priceCents, serviceId: service.id, totalCredits: 4, validityDays: 30 } });
+    }
+    const pkg = await tx.package.findUniqueOrThrow({ where: { name: "Pacote 4 Cortes" } });
+    const admin = await tx.user.findUniqueOrThrow({ where: { email: "thiago@minimal.test" } });
+    // Stable ID ensures repeated seeds never replenish spent credits or extend validity.
+    await tx.clientPackage.upsert({ where: { id: "demo-client-package" }, update: {}, create: {
+      id: "demo-client-package", clientId: client.id, packageId: pkg.id, remainingCredits: 4, totalCredits: 4,
+      expiresAt: new Date(Date.now() + 30 * 86400000), activatedByAdminId: admin.id,
+      notes: "Pacote de demonstração local", usageLogs: { create: { delta: 4, reason: "Ativação presencial de demonstração", actorUserId: admin.id } },
+    } });
+  }, { timeout: 30000 });
+  console.log("Seed complete: 18 services, 3 packages, 2 barbers, 1 test client.");
+}
+main().catch((error: unknown) => { console.error(error); process.exitCode = 1; }).finally(() => prisma.$disconnect());
