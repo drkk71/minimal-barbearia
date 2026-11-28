@@ -107,3 +107,52 @@ Algumas chamadas codex-cli terminaram com exit 0 sem salvar imagem (Reading addi
 - Inspecao com view_image: retrato completo e recorte da orelha ampliado 4x; halo rigido removido, preservando a textura interna.
 - Comparacao com os pixels anteriores: 6043 pixels alterados, todos dentro de x=750..837, y=461..649 (coordenadas inclusivas, origem zero). Pixels fora dessa regiao e do rosto/olhos/sorriso/barba identicos. PNG RGB 1122 x 1402 preservado.
 - Inventario acima atualizado com bytes e SHA-256 finais. Gate de pagina desktop/mobile permanece a cargo da integracao; esta correcao altera somente a matriz fotografica.
+
+## Versoes em cor natural — pane-862 (2026-11-28)
+
+Status: entrega completa, 4 de 4 imagens prontas. A imagem depois-corte-color.png foi concluida pelo pane-864 com codex-cli apos erro de cota do google-image.
+
+### Gerador e referencias
+
+- Consultados `overclock_list({kind:"media_providers"})` e `overclock_media_generate({kind:"image",describe:true})`.
+- As tres primeiras imagens foram geradas por `overclock_media_generate`, provedor efetivo `agy-cli`, o padrao configurado no aplicativo. Nao foi trocado o provedor.
+- Thiago: `assets-originais/thiago.jpg` para identidade e cor, `public/images/v2/thiago-studio.png` para enquadramento. Inspecao visual: rosto, sorriso, cabelo cacheado e barba reconheciveis; pele naturalmente colorida, roupa escura e fundo grafite com transicao suave, sem halo branco de recorte.
+- Gustavo: `assets-originais/gustavo.png` para identidade e cor, `public/images/v2/gustavo-studio.png` para enquadramento e o novo retrato colorido de Thiago para continuidade de iluminacao. Inspecao visual: sorriso, cabelo, expressao, brinco e corrente reconheciveis; pele natural e fundo escuro sem halo rigido. Comparacao visual, nao verificacao biometrica.
+- Antes: `public/images/v2/antes-corte.png` para identidade ficticia, pose 3/4 e cabelo crescido/barba por fazer. Inspecao visual: cabelo castanho e pele naturais, sem tratamento P&B/sepia, sem halo rigido. Continua sendo demonstracao ilustrativa gerada por IA.
+- Depois (concluido pelo pane-864): referencias `public/images/v2/antes-corte-color.png` para identidade, cor e iluminacao e `public/images/v2/depois-corte.png` para fade/topo texturizado/barba desenhada. Google-image retornou 429 por cota. O fallback autorizado codex-cli gerou o arquivo com as duas referencias, apos uma primeira chamada sem arquivo. Provedor efetivo confirmado pelo retorno: codex-cli.
+- As referencias sao enviadas pelo agy-cli sem papeis character/style/object separados, conforme nota do retorno. Os prompts explicitaram o papel de cada imagem.
+
+### Inventario final medido
+
+| Caminho | Dimensoes | Bytes | SHA-256 | Pixels com amplitude RGB >12 | Amplitude RGB media |
+|---|---:|---:|---|---:|---:|
+| public/images/v2/thiago-studio-color.png | 1122 x 1402 | 2138626 | 7c8f19333ba5c52a7dddf38e9aa450acf75149e563582d4f62501ef60aecb96c | 19.301% | 17.841 |
+| public/images/v2/gustavo-studio-color.png | 1122 x 1402 | 1886258 | f7678b44101af7b156fc6b7db26c2b6ead28dafd467ec002c23263a751a07fac | 33.156% | 28.444 |
+| public/images/v2/antes-corte-color.png | 1122 x 1402 | 2768733 | 8287419a297508f76c230dfd841ff5492637d478c21bcffc184ae49c544104b4 | 45.441% | 20.538 |
+| public/images/v2/depois-corte-color.png | 1122 x 1402 | 2625119 | 66bdd367b55c60a6463784ed2d28ade5b50b8223cb509ab884521eb6f0a011cf | 38.502% | 22.227 |
+
+### Validacao e fronteira
+
+- Node + sharp decodificou integralmente os tres PNGs finais RGB/sRGB, 3 canais. A verificacao exigiu formato PNG, 1122 x 1402 e mais de 5% dos pixels com `max(R,G,B)-min(R,G,B)>12`, evitando aceitar ruido minimo de cromaticidade como colorizacao. Validacao inicial das tres imagens: exitCode=0. A verificacao final do conjunto completo pelo pane-864 consta abaixo.
+- Thiago teve o canal alfa removido; o antes foi recortado proporcionalmente pelo centro a partir de 1024 x 1024 e redimensionado para 1122 x 1402, aproximadamente 4:5, sem distorcao. Gustavo manteve as dimensoes originais geradas.
+- Todos os tres arquivos finais foram abertos novamente individualmente em `view_image` depois da normalizacao. Nao existe ferramenta visual `read_file` exposta nesta sessao; `view_image` foi o equivalente local disponivel. Rosto/cabelo, cor natural e transicoes do fundo foram conferidos nas versoes finais.
+- Nenhum preview, componente, rota ou DESIGN.md foi editado por este pane. Somente estes tres novos assets e este manifesto foram alterados. As imagens P&B anteriores foram preservadas.
+- Gate de pagina desktop/mobile fica para a integracao; esta entrega e somente de midia. Retratos sao tratamentos editoriais por IA baseados em fotos reais, nao novas sessoes fotograficas. Manter rotulo de demonstracao ilustrativa gerada por IA no antes/depois.
+
+### Conclusao do depois colorido - pane-864 (2026-11-28)
+
+- Arquivo: `public/images/v2/depois-corte-color.png`; provedor efetivo `codex-cli` via `overclock_media_generate`, duas referencias. Google Image recusou por cota (429); a alternativa estava autorizada no briefing.
+- PNG sRGB, 1122 x 1402, 3 canais RGB, sem alpha; 2625119 bytes. SHA-256: `66bdd367b55c60a6463784ed2d28ade5b50b8223cb509ab884521eb6f0a011cf`. Normalizado com sharp, fundo de flatten #0a0a0a, mantendo as dimensoes geradas.
+- Cromaticidade: 38.501593% dos pixels com max(R,G,B)-min(R,G,B)>12; amplitude RGB media 22.226872. Validacao individual: `VALID_COLOR_PNG_COUNT=1`, exitCode=0.
+- Inspecao final em view_image, individual e lado a lado com antes-corte-color.png: tracos do rosto, olhos castanhos, sinal na bochecha e cor natural reconheciveis; fade limpo, topo texturizado e barba alinhada. Fundo escuro suave e sem halo rigido. Comparacao visual, nao verificacao biometrica.
+- A pendencia foi resolvida. Mantem-se o rotulo de demonstracao ilustrativa gerada por IA no antes/depois. Nenhum preview, DESIGN.md ou outro retrato foi editado nesta complementacao.
+- Verificacao final fresca do conjunto: `VALID_COLOR_PNG_COUNT=4; MISSING_COLOR_PNG_COUNT=0; PROTECTED_FILES_UNCHANGED=6`, exitCode=0. Os seis arquivos protegidos conferem com os SHA-256 capturados antes da geracao.
+
+## Thiago com camiseta preta basica - pane-869 (2026-11-28)
+
+- Substituido o blazer por camiseta preta lisa de algodao fosco com gola redonda simples; sem paleto, jaqueta, gola de camisa ou lapelas.
+- Gerado por `overclock_media_generate`, provedor efetivo `codex-cli`, com duas referencias: `public/images/v2/thiago-studio-color.png` anterior e `assets-originais/thiago.jpg`. O retorno confirmou duas imagens de entrada e o provedor solicitado.
+- Normalizado via sharp para PNG sRGB, 1122 x 1402, 3 canais RGB, sem alpha, fundo de flatten #0a0a0a. Bytes: 2138626. SHA-256: `7c8f19333ba5c52a7dddf38e9aa450acf75149e563582d4f62501ef60aecb96c`.
+- Cromaticidade medida: 19.301431% dos pixels com max(R,G,B)-min(R,G,B)>12; amplitude RGB media 17.841289. Requisito >12% atendido. Validacao fresca: `VALID_COLOR_PNG_COUNT=1`, exitCode=0.
+- Inspecao visual do PNG final em view_image: apenas camiseta preta normal; rosto, sorriso, cabelo cacheado curto, bigode/barba e tom de pele reconheciveis em relacao ao original. Fundo preto/grafite suave, sem halo rigido. Enquadramento aproximadamente 4:5 e luz de estudio compativeis com Gustavo. Comparacao visual, nao garantia biometrica de identidade ou de pixels faciais identicos apos geracao.
+- Fronteira: somente este retrato e este manifesto editados; nenhuma alteracao em HTML, CSS ou DESIGN.md. Gate de pagina desktop/mobile permanece com a integracao, pois esta entrega troca apenas a matriz fotografica.

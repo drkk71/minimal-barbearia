@@ -6,3 +6,17 @@ node_modules/
 *.tsbuildinfo
 playwright-report/
 test-results/
+
+# Local references, agent state and private data
+frontend-mastery/
+.agents/
+.codex/
+.gemini/
+.overclock-app/
+preview-shots/
+assets-originais/
+.vercel/
+.env*
+*.db
+*.db-journal
+referências visuais.txt
