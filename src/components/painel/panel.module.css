@@ -1,0 +1,66 @@
+.root { background:var(--bg); color:var(--text); color-scheme:dark; min-height:100dvh; font-size:16px; line-height:1.5; }
+.shell { max-width:1240px; padding:24px 16px 48px; margin:auto; }
+.root * { box-sizing:border-box; min-width:0; }
+.header { display:flex; align-items:center; justify-content:space-between; gap:16px; padding-bottom:24px; border-bottom:1px solid var(--border); }
+.brand { font-family:var(--font-display); font-size:24px; font-weight:800; letter-spacing:-.04em; text-decoration:none; }
+.brand span { display:block; font-family:var(--font-mono); font-size:10px; letter-spacing:.12em; color:var(--accent); }
+.root h1 { font:700 clamp(28px,4vw,44px)/1.15 var(--font-display); letter-spacing:-.035em; margin:24px 0 12px; }
+.root h2 { font:700 clamp(22px,3vw,28px)/1.2 var(--font-display); letter-spacing:-.025em; margin:0 0 16px; }
+.root h3 { font-size:18px; font-weight:600; margin:0 0 8px; }
+.root p { margin:8px 0 16px; }
+.root a { color:var(--text); display:inline-flex; align-items:center; min-height:44px; padding:8px; }
+.root button { font-family:inherit; font-weight:600; line-height:1.4; cursor:pointer; }
+.root :is(button,input,select,textarea) { min-height:44px; border:1px solid var(--border-strong); border-radius:var(--radius-ctl); background:var(--surface); color:var(--text); padding:10px 12px; font-size:16px; }
+.root :is(input,select,textarea) { width:100%; font-family:inherit; background:var(--bg); }
+.root input[type=checkbox] { width:24px; height:24px; min-height:24px; accent-color:var(--accent); margin:0; }
+.root label { display:grid; gap:8px; font-size:14px; color:var(--text-soft); }
+.root .check { display:flex; align-items:center; gap:12px; min-height:44px; cursor:pointer; }
+.root :is(button,a,input,select,textarea,summary):focus-visible { outline:2px solid var(--accent); outline-offset:3px; box-shadow:var(--focus-ring); }
+.root button:disabled { color:var(--text-muted); background:var(--surface-elevated); cursor:not-allowed; }
+.root button:active:not(:disabled) { transform:scale(.98); }
+.root button { transition:transform 120ms var(--ease-ui); }
+.root .primary,.tabs button[aria-pressed=true] { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.root .danger { color:var(--status-danger); }
+@media (hover:hover) { .root button:not(:disabled):not([aria-pressed=true]):hover { background:var(--surface-hover); border-color:var(--accent); } .root .primary:not(:disabled):hover { background:var(--accent-hover); color:var(--accent-ink); } .root a:hover { color:var(--accent); } }
+.muted { color:var(--text-muted); }
+.eyebrow { color:var(--accent); font:12px var(--font-mono); letter-spacing:.12em; text-transform:uppercase; margin-top:32px; }
+.tabs,.actions,.toolbar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; }
+.tabs { padding:24px 0; border-bottom:1px solid var(--border); margin-bottom:24px; }
+.tabs button { font-size:14px; }
+.toolbar { gap:16px; margin-bottom:24px; align-items:end; }
+.toolbar label { flex:1 1 180px; max-width:280px; }
+.toolbar button { margin-left:auto; }
+.section { padding:24px 0; border-bottom:1px solid var(--border); }
+.row { display:flex; flex-wrap:wrap; justify-content:space-between; gap:16px; padding:20px 0; border-bottom:1px solid var(--border); overflow-wrap:anywhere; }
+.row>div:first-child { flex:1 1 240px; }
+.next { padding:24px; background:var(--surface-elevated); border-left:3px solid var(--accent); border-radius:var(--radius-ctl); margin-bottom:24px; }
+.time,.number { font-family:var(--font-mono); font-variant-numeric:tabular-nums; color:var(--accent); }
+.time { font-size:24px; }
+.status { color:var(--status-warning); font-size:14px; }
+.status[data-status=COMPLETED] { color:var(--status-success); }
+.status[data-status=CANCELLED],.status[data-status=NO_SHOW] { color:var(--status-danger); }
+.grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.form { display:grid; gap:16px; }
+.form fieldset { padding:0; border:0; display:grid; gap:12px; }
+.form legend { padding-bottom:12px; font-weight:600; }
+.error { color:var(--status-danger); padding:12px; border:1px solid var(--status-danger-border); border-radius:var(--radius-ctl); }
+.notice { padding:16px; border:1px solid var(--border-accent-strong); background:var(--surface); margin:16px 0; }
+.dialog { margin:auto; width:min(680px,calc(100% - 32px)); max-height:88dvh; overflow:auto; padding:24px; color:var(--text); background:var(--surface); border:1px solid var(--border-strong); border-radius:var(--radius-ctl); }
+.dialog::backdrop { background:var(--bg-deep); opacity:.85; }
+.metrics { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); margin:24px 0; border-block:1px solid var(--border); }
+.metrics div { padding:16px; border-right:1px solid var(--border); }
+.metrics dt { color:var(--text-muted); font-size:13px; }
+.metrics dd { margin:8px 0 0; font:600 24px var(--font-mono); }
+.week { display:grid; grid-template-columns:100px repeat(4,minmax(0,1fr)); gap:12px; padding:16px 0; border-bottom:1px solid var(--border); }
+.week>strong { grid-column:1/-1; }
+.root details { border-bottom:1px solid var(--border); padding:16px 0; }
+.root summary { min-height:44px; cursor:pointer; display:flex; align-items:center; }
+.root footer { margin-top:64px; padding:24px 16px; background:var(--bg-deep); color:var(--text-muted); font-size:13px; }
+.root footer span { display:block; margin-top:8px; }
+.skip { position:absolute; top:-100px; background:var(--surface); }
+.skip:focus { top:8px; z-index:50; }
+.spinner { display:inline-block; width:16px; height:16px; border:2px solid currentColor; border-right-color:transparent; border-radius:50%; animation:spin 800ms linear infinite; margin-right:8px; }
+@keyframes spin { to { transform:rotate(360deg); } }
+@media(max-width:767px) { .grid { grid-template-columns:1fr; } .metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .metrics div:last-child { grid-column:1/-1; } .week { grid-template-columns:repeat(2,minmax(0,1fr)); } .week .check { grid-column:1/-1; } .toolbar button { margin-left:0; } .next { padding:20px 16px; } }
+@media(min-width:768px) { .shell { padding:32px; } }
+@media(prefers-reduced-motion:reduce) { .root * { animation:none; transition:none; } }
