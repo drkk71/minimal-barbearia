@@ -2009,11 +2009,12 @@
 }
 
 /* ============================================================================
- * FOLD 8 · CTA Final (Obsidian #0A0A0A + Radial Brass Glow + @property Conic)
+ * FOLD 8 · CTA Final (Light Stone #F4F3EF Rupture + @property Conic Brass Card)
  * ============================================================================ */
 .finalSection {
   position: relative;
   background: var(--bg);
+  color: var(--text);
   overflow: hidden;
 }
 
@@ -2022,7 +2023,7 @@
   inset: 0;
   background: radial-gradient(
     640px circle at 50% 0%,
-    color-mix(in srgb, var(--accent) 12%, transparent),
+    color-mix(in srgb, var(--accent) 16%, transparent),
     transparent 70%
   );
   pointer-events: none;
@@ -2041,11 +2042,11 @@
     linear-gradient(var(--surface), var(--surface)) padding-box,
     conic-gradient(
       from var(--cta-angle),
-      var(--border) 0deg,
-      var(--border) 250deg,
-      var(--accent-light) 305deg,
+      var(--border-strong) 0deg,
+      var(--border-strong) 250deg,
+      var(--accent-hover) 305deg,
       var(--accent) 335deg,
-      var(--border) 360deg
+      var(--border-strong) 360deg
     ) border-box;
   animation: ctaConicSpin 6s linear infinite;
   box-shadow: var(--shadow-card);
@@ -2097,6 +2098,10 @@
 .guaranteeIcon {
   color: var(--accent);
   display: inline-flex;
+}
+
+.sectionLight .guaranteeIcon {
+  color: var(--accent-hover);
 }
 
 /* ============================================================================
@@ -2375,7 +2380,8 @@
   }
 
   .barberMedia {
-    max-height: 360px;
+    width: 100%;
+    max-height: none;
     aspect-ratio: 4 / 5;
   }
 

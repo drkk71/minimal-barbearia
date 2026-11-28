@@ -112,6 +112,32 @@ test.describe("Fase 5 — Landing Page Premium (/)", () => {
       "/agendar?barber=gustavo",
     );
 
+    // F5-01: On mobile (390x844), barber portrait container and <img> fill 100% of card inner width (diff <= 1px)
+    if (isMobile) {
+      await barbersSection.scrollIntoViewIfNeeded();
+      const barberWidths = await page.evaluate(() => {
+        const cards = Array.from(document.querySelectorAll("#barbeiros article"));
+        return cards.map((card) => {
+          const cardInnerWidth = card.clientWidth;
+          const media = card.firstElementChild as HTMLElement | null;
+          const img = media?.querySelector("img") ?? null;
+          return {
+            cardInnerWidth,
+            mediaWidth: media ? media.getBoundingClientRect().width : 0,
+            imgWidth: img ? img.getBoundingClientRect().width : null,
+          };
+        });
+      });
+      expect(barberWidths.length).toBeGreaterThanOrEqual(2);
+      for (const item of barberWidths) {
+        expect(item.cardInnerWidth).toBeGreaterThan(300);
+        expect(Math.abs(item.mediaWidth - item.cardInnerWidth)).toBeLessThanOrEqual(1);
+        if (item.imgWidth !== null) {
+          expect(Math.abs(item.imgWidth - item.cardInnerWidth)).toBeLessThanOrEqual(1);
+        }
+      }
+    }
+
     // Interactive Before & After slider + mandatory honesty labels
     const compareSection = page.locator("#antes-depois");
     await compareSection.scrollIntoViewIfNeeded();
@@ -138,6 +164,25 @@ test.describe("Fase 5 — Landing Page Premium (/)", () => {
     const secondSummary = faqSection.locator("summary", { hasText: "Posso escolher qualquer barbeiro?" });
     await secondSummary.click();
     await expect(faqSection.getByText(/Qualquer disponível/)).toBeVisible();
+
+    // F5-02: Clear tonal separation between FAQ (#0A0A0A), Final CTA (#F4F3EF), and Footer (#050505)
+    const finalCtaSection = page.locator("#agendar-agora");
+    await expect(finalCtaSection).toHaveAttribute("data-surface", "light");
+    const bottomSurfaces = await page.evaluate(() => {
+      const faq = document.querySelector("#duvidas");
+      const finalCta = document.querySelector("#agendar-agora");
+      const footer = document.querySelector('footer[aria-label="Rodapé"]');
+      return {
+        faqBg: faq ? window.getComputedStyle(faq).backgroundColor : "",
+        finalBg: finalCta ? window.getComputedStyle(finalCta).backgroundColor : "",
+        footerBg: footer ? window.getComputedStyle(footer).backgroundColor : "",
+      };
+    });
+    expect(bottomSurfaces.faqBg).toBe("rgb(10, 10, 10)");
+    expect(bottomSurfaces.finalBg).toBe("rgb(244, 243, 239)");
+    expect(bottomSurfaces.footerBg).toBe("rgb(5, 5, 5)");
+    expect(bottomSurfaces.finalBg).not.toBe(bottomSurfaces.faqBg);
+    expect(bottomSurfaces.finalBg).not.toBe(bottomSurfaces.footerBg);
 
     // Scroll through entire page to ensure lazy images load and zero elements stuck at opacity: 0
     await page.getByRole("contentinfo").scrollIntoViewIfNeeded();

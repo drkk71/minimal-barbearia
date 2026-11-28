@@ -1,7 +1,8 @@
 /* Fold 8 Reference Note:
  * Inspiration: DESIGN.md Fold 8 ambient radial brass spotlight + cta-recipes #1 @property conic orbit frame.
- * Move: Obsidian #0A0A0A rupture from Graphite FAQ; rotating @property --cta-angle brass perimeter card
- *       with direct conversion CTA, 3 factual micro-guarantees, and Minha conta returning link.
+ * Move: Light Stone #F4F3EF ([data-surface="light"]) tonal rupture between Obsidian #0A0A0A FAQ and
+ *       Pitch #050505 Footer; rotating @property --cta-angle brass perimeter card with high-contrast AAA ink,
+ *       direct conversion CTA, 3 factual micro-guarantees, and Minha conta returning link.
  */
 
 import { IconArrowRight, IconCheck } from "./Icons";
@@ -17,7 +18,8 @@ export function FinalCtaSection() {
   return (
     <section
       id="agendar-agora"
-      className={`${s.section} ${s.finalSection}`}
+      data-surface="light"
+      className={`${s.section} ${s.sectionLight} ${s.finalSection}`}
       aria-labelledby="cta-final-heading"
     >
       <div className={s.grainOverlay} aria-hidden="true" />

@@ -1,6 +1,6 @@
 /* Fold 7B Reference Note:
  * Inspiration: Hodiie Fold 8 sticky 4/8 FAQ ledger + Blueprint F (1px hairlines, rotating + icon).
- * Move: Graphite #121212 rupture back from Light Stone Fold 7; sticky left column + 10 real objection
+ * Move: Obsidian #0A0A0A rupture back from Light Stone Fold 7; sticky left column + 10 real objection
  *       native <details> accordions (works 100% with JS disabled and keyboard-only navigation).
  */
 
@@ -54,7 +54,7 @@ export function FaqSection() {
   return (
     <section
       id="duvidas"
-      className={`${s.section} ${s.sectionGraphite}`}
+      className={`${s.section} ${s.sectionObsidian}`}
       aria-labelledby="duvidas-heading"
     >
       <div className={s.container}>
