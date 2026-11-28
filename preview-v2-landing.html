@@ -908,6 +908,7 @@
 
     .barber-photo-wrap {
       position: relative;
+      border-radius: 20px;
       aspect-ratio: 4 / 5;
       max-height: none;
       width: 100%;
@@ -981,20 +982,87 @@
        Mineral gallery, monumental indices and a pointer/keyboard curtain; photos remain uncropped. */
     /* Lookbook: 35% archival portrait / 58% finished cut; no cropping. */
     .fold-antes-depois { position: relative; background: var(--bg); color: var(--text); padding-block: var(--sec); }
-    .ba-heading { display: grid; grid-template-columns: 1fr 1fr; align-items: end; gap: 40px; margin-bottom: 64px; }
-    .ba-heading .lead { max-width: 34ch; justify-self: end; }
-    .ba-lookbook { display: grid; grid-template-columns: 35fr 58fr; gap: 7%; align-items: start; }
-    .ba-frame { margin: 0; min-width: 0; }
-    .ba-before { padding-top: 100px; }
-    .ba-photo { transform: translate3d(0,var(--parallax,0px),0); }
-    .ba-media { aspect-ratio: 4/5; border: 1px solid var(--border); background: var(--surface); }
-    .ba-media img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .ba-caption { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 0; border-bottom: 1px solid var(--border); }
-    .ba-label { font: 500 11px/1.5 var(--font-mono); letter-spacing: .12em; }
-    .ba-caption small { font-size: 12px; color: var(--text-muted); }
-    .ba-techniques { list-style: none; padding: 0; margin: 24px 0; display: flex; flex-wrap: wrap; gap: 10px 22px; font-size: 13px; color: var(--text-muted); }
-    .ba-techniques li { padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-    .ba-after .cta { border-radius: 0; }
+    /* Symmetric dark gallery stage: two identical 4:5 plates, captions below the faces. */
+    .ba-stage {
+      --text: #FFFFFF; --text-soft: #D4D4D8; --text-muted: #A1A1AA; --accent: #FFFFFF;
+      --cta-bg: #FFFFFF; --cta-fg: #080808; --cta-bg-hover: #E4E4E7;
+      position: relative;
+      isolation: isolate;
+      overflow: hidden;
+      max-width: 880px;
+      margin-inline: auto;
+      padding: clamp(32px, 3.6vw, 52px) clamp(24px, 3.6vw, 52px);
+      border-radius: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background:
+        radial-gradient(90% 46% at 50% 0%, rgba(228, 228, 231, 0.11), transparent 70%),
+        #0A0A0C;
+      box-shadow: 0 2px 6px rgba(8, 8, 8, 0.06), 0 48px 96px -48px rgba(8, 8, 8, 0.55);
+      color: var(--text);
+    }
+    .ba-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0 12% auto;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.34), transparent);
+      pointer-events: none;
+    }
+    .ba-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: 16px 40px; margin-bottom: clamp(28px, 3.4vw, 44px); }
+    .ba-head .section-h2 { color: #FFFFFF; }
+    .ba-head .lead { margin: 0; max-width: 32ch; font-size: 15px; line-height: 1.55; color: #A1A1AA; }
+    .ba-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(12px, 2vw, 24px); }
+    .ba-plate { margin: 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+    .ba-plate img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 4 / 5;
+      height: auto;
+      object-fit: cover;
+      object-position: center;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: #050505;
+      box-shadow: 0 24px 48px -28px rgba(0, 0, 0, 0.9);
+    }
+    .ba-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 30px;
+      padding: 0 14px;
+      border-radius: 999px;
+      font: 600 10.5px/1 var(--font-mono);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #A1A1AA;
+      background: #1A1A1D;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+    }
+    .ba-pill.is-after { color: #080808; background: #FFFFFF; border-color: #FFFFFF; }
+    .ba-foot {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px 24px;
+      margin-top: clamp(28px, 3.4vw, 44px);
+      padding-top: clamp(20px, 2.4vw, 28px);
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .ba-finish { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .ba-finish li {
+      display: inline-flex;
+      align-items: center;
+      min-height: 34px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.03);
+      font-size: 12.5px;
+      color: #E4E4E7;
+    }
+    .ba-stage .cta-chrome-primary { box-shadow: none; }
+    .ba-stage .cta-chrome-primary:hover { box-shadow: 0 16px 34px -14px rgba(255, 255, 255, 0.28); }
 
     /* ==========================================================================
      * FOLD 4 · ESPAÇO, EXPERIÊNCIA & AVALIAÇÕES 5.0 (Graphite #0C0C0E)
@@ -1978,13 +2046,6 @@
         width: 100%;
       }
 
-      .ba-heading { display: block; }
-
-
-      .ba-techniques { justify-content: flex-start; gap: 8px; flex-direction: column; }
-
-      .ba-label { font-size: 9px; letter-spacing: 0; }
-
       /* Fold 4 Mobile */
       .amenities-grid {
         grid-template-columns: 1fr;
@@ -2097,7 +2158,9 @@
     .header-capsule { color: var(--nav-ink); background: var(--nav-bg); border-color: var(--nav-border); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 8px 28px rgba(0,0,0,.06); transition: background-color 280ms var(--ease-expo), border-color 280ms var(--ease-expo), color 280ms var(--ease-expo); }
     .site-header .brand-wordmark, .site-header .brand-sub, .site-header .nav-links a, .site-header .nav-account, .site-header .mobile-menu-btn { color: var(--nav-ink); transition: color 280ms var(--ease-expo); }
     .site-header .brand-sub, .site-header .mobile-menu-btn { border-color: var(--nav-border); }
-    .site-header .brand-logo { display: none; }
+    .site-header .brand-logo { display: block; width: 34px; height: 34px; border: 1px solid rgba(8,8,8,.14); box-shadow: 0 1px 2px rgba(8,8,8,.06); transition: border-color 280ms var(--ease-expo); }
+    .site-header.is-dark .brand-logo { border-color: rgba(255,255,255,.28); box-shadow: none; }
+    .site-footer .brand-logo { border-color: rgba(255,255,255,.24); }
     .site-header .nav-links a::after { background: currentColor; }
     .site-header .header-cta { background: var(--nav-cta-bg); color: var(--nav-cta-ink); border-color: var(--nav-cta-bg); box-shadow: none; }
     .site-header .header-cta:hover { opacity: .85; }
@@ -2116,25 +2179,26 @@
     .fold-pacotes { --bg: var(--club); }
     .fold-localizacao { --bg: var(--paper); background: var(--bg); color: var(--text); border-top: 1px solid var(--hairline); border-bottom: 0; }
     .fold-faq, .fold-final-cta, .site-footer { background: var(--closing-bg); }
-    .pkg-card { position: relative; padding: 32px 28px; gap: 32px; border-radius: 0; background: transparent; border: 1px solid var(--hairline); box-shadow: none; }
-    .pkg-card:hover { transform: translateY(-3px); border-color: var(--precision); }
-    .pkg-card.is-featured { background: var(--flagship); border: 1px solid var(--graphite); box-shadow: none; }
+    .pkg-card { position: relative; overflow: hidden; padding: 32px 28px; gap: 32px; border-radius: 24px; background: var(--paper); border: 1px solid var(--hairline); box-shadow: 0 1px 2px rgba(8,8,8,.04), 0 24px 48px -32px rgba(8,8,8,.22); }
+    .pkg-card:hover { transform: translateY(-3px); border-color: rgba(8,8,8,.32); box-shadow: 0 1px 2px rgba(8,8,8,.04), 0 32px 56px -30px rgba(8,8,8,.30); }
+    .pkg-card.is-featured { background: radial-gradient(120% 50% at 50% 0%, rgba(228,228,231,.10), transparent 65%), #0A0A0C; border: 1px solid rgba(255,255,255,.10); box-shadow: 0 2px 6px rgba(8,8,8,.08), 0 36px 72px -30px rgba(8,8,8,.55); }
     .pkg-card.is-featured::after { content: ''; position: absolute; inset: -60% -100%; pointer-events: none; background: linear-gradient(115deg,transparent 40%,rgba(255,255,255,.09) 50%,transparent 60%); transform: translateX(-40%); transition: transform 700ms var(--ease-expo); }
     .pkg-card.is-featured:hover::after { transform: translateX(40%); }
     .pkg-card > * { position: relative; z-index: 1; }
     .pkg-top-row { min-height: 30px; flex-wrap: wrap; }
     .pkg-validity { font-size: 9px; letter-spacing: .08em; }
-    .pkg-badge { border-radius: 0; font-size: 9px; padding: 6px 8px; }
+    .pkg-badge { border-radius: 999px; font-size: 9px; padding: 7px 12px; }
     .pkg-name { font: 400 clamp(24px,2.2vw,32px)/1.1 var(--font-display); min-height: 2.2em; }
     .pkg-original { display: flex; align-items: baseline; gap: 12px; margin: 28px 0 12px; font-size: 12px; color: var(--graphite); }
     .pkg-original del { font-size: 22px; font-weight: 500; text-decoration-thickness: 1px; text-decoration-color: currentColor; }
     .pkg-card.is-featured .pkg-original { color: var(--brand-ink-soft); }
     .pkg-price-row { margin-top: 0; gap: 10px; flex-wrap: wrap; }
     .pkg-price { font-size: clamp(48px,4.4vw,66px); font-weight: 500; }
-    .pkg-saving { margin: 24px 0 0; font: 600 12px/1.5 var(--font-body); letter-spacing: -.02em; }
+    .pkg-saving { display: inline-flex; align-items: center; min-height: 30px; margin: 24px 0 0; padding: 0 12px; border-radius: 999px; background: rgba(8,8,8,.06); border: 1px solid rgba(8,8,8,.08); font: 600 12px/1.5 var(--font-body); letter-spacing: -.02em; }
+    .pkg-card.is-featured .pkg-saving { background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.16); color: var(--paper); }
     .pkg-unit { margin-top: 8px; min-height: 3em; font-size: 13px; }
-    .pkg-card .cta { min-height: 50px; border-radius: 0; }
-    .promo-strip { border-radius: 0; box-shadow: none; }
+    .pkg-card .cta { min-height: 50px; border-radius: 999px; }
+    .promo-strip { border-radius: 24px; box-shadow: none; }
     .loc-k, .loc-sub { color: var(--text-muted); }
     .loc-v { color: var(--text); }
     .loc-details { border-color: var(--hairline); }
@@ -2142,39 +2206,50 @@
     .loc-actions .cta-glass:hover { background: var(--stone); }
     .loc-actions .cta-chrome-primary { box-shadow: none; }
     .pay-chip { background: var(--stone); color: var(--text); border-color: var(--hairline); }
-    .horarios-board { border-radius: 0; border: 1px solid var(--hairline); box-shadow: none; }
+    .horarios-board { border-radius: 20px; overflow: hidden; border: 1px solid var(--hairline); box-shadow: none; }
     .map-card { --text: var(--paper); }
     @media (max-width: 767px) {
-      .fold-hero { min-height: 100svh; padding-top: calc(80px + 32svh); padding-bottom: 24px; align-items: flex-end; }
-      .hero-3d-stage { left: 0; right: 0; width: 100%; margin-inline: auto; top: 68px; height: 32svh; }
-      .hero-hollow-bg { top: 21%; }
+      /* Hero mobile: one vertical flow inside 100svh. The 3D stage is in flow and
+         absorbs all free height, so the pole grows instead of leaving a white gap. */
+      .fold-hero { min-height: 100svh; padding: 72px 0 max(20px, env(safe-area-inset-bottom)); display: flex; flex-direction: column; align-items: stretch; }
+      .hero-grid { flex: 1 1 auto; display: flex; flex-direction: column; justify-content: center; min-height: 0; }
+      .hero-hollow-bg { display: none; }
+      .hero-3d-stage { position: relative; order: -1; inset: auto; top: auto; flex: 1 1 auto; width: 100%; height: auto; min-height: 180px; max-height: 52svh; margin: 0 0 18px; }
+      .hero-3d-stage::before { content: 'MINIMAL'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 0; font: 600 26vw/1 var(--font-body); letter-spacing: -.06em; color: var(--watermark); white-space: nowrap; pointer-events: none; user-select: none; }
+      .hero-3d-stage::after { bottom: 1%; }
+      .hero-3d-fallback svg { height: 100%; }
+      .hero-copy { flex: 0 0 auto; }
       .hero-h1 { font-size: clamp(42px,11.3vw,48px); }
       .hero-lead { font-size: 16px; line-height: 1.5; margin-top: 12px; max-width: 36ch; }
       .hero-ctas { margin-top: 16px; gap: 0; }
+      .hero-ctas .cta-glass { border-radius: 999px; }
       .hero-proof { gap: 6px; padding-top: 12px; margin-top: 4px; }
       .proof-item { font-size: 9px; }
-      .ba-heading { grid-template-columns: 1fr; gap: 22px; margin-bottom: 36px; }
-      .ba-heading .lead { justify-self: start; font-size: 16px; }
-      .ba-lookbook { grid-template-columns: 1fr; gap: 32px; }
-      .ba-before { width: 58%; padding-top: 0; }
-      .ba-after { width: 88%; justify-self: end; }
-      .ba-caption { padding: 12px 0; }
-      .ba-caption small { display: none; }
-      .ba-label { font-size: 10px; }
-      .ba-techniques { display: grid; gap: 8px; margin: 20px 0; }
-      .ba-after .cta { width: 100%; padding-inline: 12px; font-size: 13px; }
-      .pkg-card { padding: 28px 24px; }
+      .barber-photo-wrap { border-radius: 18px; }
+      /* Antes e Depois mobile: side by side, identical plates. */
+      .ba-stage { padding: 24px 14px 18px; border-radius: 22px; }
+      .ba-head { grid-template-columns: 1fr; gap: 12px; padding-inline: 6px; margin-bottom: 22px; }
+      .ba-head .section-h2 { font-size: 36px; }
+      .ba-head .lead { font-size: 14px; }
+      .ba-pair { gap: 10px; }
+      .ba-plate { gap: 12px; }
+      .ba-plate img { border-radius: 14px; }
+      .ba-pill { min-height: 26px; padding: 0 10px; font-size: 9.5px; letter-spacing: .1em; }
+      .ba-foot { margin-top: 22px; padding: 18px 6px 0; gap: 16px; }
+      .ba-finish { gap: 6px; }
+      .ba-finish li { min-height: 30px; padding: 0 12px; font-size: 12px; }
+      .ba-stage .cta { width: 100%; }
+      .pkg-card { padding: 28px 24px; border-radius: 20px; }
       .pkg-name { min-height: 0; font-size: 32px; }
       .pkg-price { font-size: 60px; }
       .pkg-unit { min-height: 0; }
+      .promo-strip, .horarios-board { border-radius: 20px; }
     }
     @media (max-width: 767px) and (max-height: 700px) {
-      .fold-hero { padding-top: 254px; padding-bottom: 18px; }
-      .hero-3d-stage { top: 64px; height: 190px; }
+      .fold-hero { padding-top: 66px; padding-bottom: 16px; }
+      .hero-3d-stage { min-height: 170px; margin-bottom: 14px; }
       .hero-h1 { font-size: 42px; }
-      .hero-hollow-bg { top: 22%; }
     }
-    @media (prefers-reduced-motion: reduce) { .ba-photo { transform: none; } }
 
   </style>
 </head>
@@ -2441,20 +2516,23 @@
          ====================================================================== -->
     <section class="fold-antes-depois" id="antes-depois" data-surface="light" aria-labelledby="antes-depois-title">
       <div class="container">
-        <div class="ba-heading" data-reveal>
-          <div><span class="eyebrow">02 · TRANSFORMAÇÃO</span><h2 class="section-h2" id="antes-depois-title">Precisão que se vê.</h2></div>
-          <p class="lead">Do primeiro traço ao último detalhe.<br>Um acabamento que muda a presença.</p>
-        </div>
-        <div class="ba-lookbook">
-          <figure class="ba-frame ba-before" data-reveal>
-            <div class="ba-photo"><div class="ba-media"><img src="./public/images/v2/antes-corte-color.png" alt="Antes do corte: cabelo e barba em seu estado inicial" width="1122" height="1402" loading="lazy"></div>
-            <figcaption class="ba-caption"><span class="ba-label">01 · ANTES</span><small>O ponto de partida.</small></figcaption></div>
-          </figure>
-          <div class="ba-after" data-reveal style="--stagger: 1">
-            <figure class="ba-frame ba-photo"><div class="ba-media"><img src="./public/images/v2/depois-corte-color.png" alt="Depois do corte: fade lateral, topo texturizado e barba alinhada, rosto inteiro" width="1122" height="1402" loading="lazy"></div>
-              <figcaption class="ba-caption"><span class="ba-label">02 · DEPOIS</span><small>O detalhe faz a diferença.</small></figcaption>
+        <div class="ba-stage" data-reveal>
+          <div class="ba-head">
+            <div><span class="eyebrow">02 · TRANSFORMAÇÃO</span><h2 class="section-h2" id="antes-depois-title">Precisão que se vê.</h2></div>
+            <p class="lead">Do primeiro traço ao último detalhe. Um acabamento que muda a presença.</p>
+          </div>
+          <div class="ba-pair">
+            <figure class="ba-plate">
+              <img src="./public/images/v2/antes-corte-color.png" alt="Antes do corte: cabelo e barba em seu estado inicial" width="1122" height="1402" loading="lazy">
+              <figcaption><span class="ba-pill">01 · Antes</span></figcaption>
             </figure>
-            <ul class="ba-techniques" aria-label="Ficha de acabamento"><li>Fade lateral limpo</li><li>Topo texturizado</li><li>Barba à navalha</li></ul>
+            <figure class="ba-plate">
+              <img src="./public/images/v2/depois-corte-color.png" alt="Depois do corte: fade lateral, topo texturizado e barba alinhada, rosto inteiro" width="1122" height="1402" loading="lazy">
+              <figcaption><span class="ba-pill is-after">02 · Depois</span></figcaption>
+            </figure>
+          </div>
+          <div class="ba-foot">
+            <ul class="ba-finish" aria-label="Ficha de acabamento"><li>Fade lateral limpo</li><li>Topo texturizado</li><li>Barba à navalha</li></ul>
             <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Quero agendar meu corte</a>
           </div>
         </div>
@@ -3103,13 +3181,6 @@
         header.classList.toggle('is-dark', drawer.classList.contains('is-open') || (region && region.dataset.surface !== 'light'));
         const extent = document.documentElement.scrollHeight - innerHeight;
         progress.style.transform = `scaleX(${extent > 0 ? Math.min(1, scrollY / extent) : 0})`;
-        if (!reducedMotion && finePointer) {
-          document.querySelectorAll('.ba-photo').forEach((el, i) => {
-            const r = document.getElementById('antes-depois').getBoundingClientRect();
-            const shift = Math.max(-12, Math.min(12, (innerHeight / 2 - r.top - r.height / 2) * (i ? -.018 : .024)));
-            el.style.setProperty('--parallax', `${shift.toFixed(2)}px`);
-          });
-        }
       }
       const queueScroll = () => { if (!scrollPending) { scrollPending = true; requestAnimationFrame(syncScroll); } };
       window.addEventListener('scroll', queueScroll, {passive: true});
@@ -3192,7 +3263,7 @@
 
           const scene = new THREE.Scene();
           const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
-          camera.position.set(0, 0, isMobile ? 8.8 : 8.1);
+          camera.position.set(0, 0, isMobile ? 8.4 : 8.1);
 
           // Studio Environment Reflection (RoomEnvironment with safe fallback)
           try {
@@ -3405,7 +3476,7 @@
           // Resize handling
           function resize() {
             isMobile = window.innerWidth < 768;
-            camera.position.z = isMobile ? 8.8 : 8.1;
+            camera.position.z = isMobile ? 8.4 : 8.1;
             poleRoot.rotation.z = -0.20;
             renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
             const rect = stage.getBoundingClientRect();
