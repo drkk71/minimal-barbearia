@@ -9,7 +9,7 @@ test("health, manifest and placeholder respond without horizontal overflow", asy
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: "Minimal Barbearia" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Corte preciso. Visual sem excesso." })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   expect(errors).toEqual([]);
 });
