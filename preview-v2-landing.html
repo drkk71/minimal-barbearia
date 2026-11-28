@@ -1,0 +1,3480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#050505" />
+  <title>Minimal Barbearia — Perdões/MG · Preview v2 (P&amp;B + Cromo + 3D)</title>
+
+  <!-- Fonts: Instrument Serif (Display), Inter (UI/Body), JetBrains Mono (Labels/Tabular) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Instrument+Serif:ital@0;1&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Import Map: Three.js r160 (jsDelivr, padrão motionsites-ai.md / NOIR) -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <style>
+    /* ==========================================================================
+     * MINIMAL BARBEARIA — Preview v2 Landing Page (100% P&B + Cromo + 3D)
+     * Source of truth: DESIGN.md (v2) + src/styles/tokens.css
+     * STRICT PALETTE LOCK: #000000, #050505, #0C0C0E, #141417, #FFFFFF,
+     * #F5F5F4, #E4E4E7, #D4D4D8, #A1A1AA, #27272A. ZERO gold/beige/yellow.
+     * ZERO ARROWS in buttons, CTAs, or links.
+     * ========================================================================== */
+
+    @property --cta-angle {
+      syntax: "<angle>";
+      initial-value: 0deg;
+      inherits: false;
+    }
+
+    :root {
+      /* Layer A1 · Identity & Monochrome Chrome Scale */
+      --brand-black:         #000000;
+      --brand-void:          #050505;
+      --brand-bg:            #050505;
+      --brand-surface:       #0C0C0E;
+      --brand-surface-2:     #141417;
+      --brand-surface-3:     #1E1E22;
+      --brand-light-bg:      #F5F5F4;
+      --brand-light-surface: #FFFFFF;
+
+      --brand-ink:            #FFFFFF;
+      --brand-ink-soft:       #E4E4E7;
+      --brand-muted:          #A1A1AA;
+      --brand-subtle:         #A1A1AA;
+      --brand-ink-on-light:   #050505;
+      --brand-muted-on-light: #27272A;
+
+      --brand-primary:       #FFFFFF;
+      --brand-primary-2:     #E4E4E7;
+      --brand-chrome:        #D4D4D8;
+      --brand-chrome-dark:   #27272A;
+
+      --brand-line:               rgba(255, 255, 255, 0.12);
+      --brand-line-solid:         #27272A;
+      --brand-line-strong:        rgba(255, 255, 255, 0.24);
+      --brand-line-chrome:        rgba(228, 228, 231, 0.30);
+      --brand-line-chrome-strong: rgba(255, 255, 255, 0.56);
+      --brand-line-light:         rgba(5, 5, 5, 0.14);
+
+      --font-display: "Instrument Serif", Georgia, serif;
+      --font-body:    "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --font-mono:    "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --max:  1320px;
+      --lado: clamp(16px, 2.8vw, 48px);
+      --sec:  clamp(56px, 5.4vw, 82px);
+
+      /* Layer A2 · Motion Primitives */
+      --ease-expo:   cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-quiet:  cubic-bezier(0.22, 1, 0.36, 1);
+      --ease-ui:     cubic-bezier(0.2, 0.8, 0.2, 1);
+      --ease-cubic:  cubic-bezier(0.65, 0, 0.35, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --dur-fast:      180ms;
+      --dur-med:       280ms;
+      --dur-editorial: 720ms;
+
+      /* Layer B · Semantic Slots */
+      --bg:               var(--brand-bg);
+      --bg-deep:          var(--brand-black);
+      --surface:          var(--brand-surface);
+      --surface-elevated: var(--brand-surface-2);
+      --text:             var(--brand-ink);
+      --text-soft:        var(--brand-ink-soft);
+      --text-muted:       var(--brand-muted);
+      --accent:           var(--brand-primary);
+      --accent-hover:     var(--brand-primary-2);
+      --accent-ink:       var(--brand-ink-on-light);
+      --border:           var(--brand-line);
+      --border-solid:     var(--brand-line-solid);
+      --border-strong:    var(--brand-line-strong);
+      --cta-bg:           var(--accent);
+      --cta-bg-hover:     var(--accent-hover);
+      --cta-fg:           var(--accent-ink);
+      --focus-ring:       0 0 0 3px rgba(255, 255, 255, 0.36);
+
+      --radius-card: 14px;
+      --radius-ctl:  10px;
+      --radius-pill: 9999px;
+      --touch-min:   44px;
+
+      /* Layer C · Brand Extensions (LP only) */
+      --glass-bg-nav:  rgba(5, 5, 5, 0.94);
+      --glass-border:  rgba(255, 255, 255, 0.16);
+      --glass-blur:    blur(18px);
+      --shadow-card:   0 24px 56px -24px rgba(0, 0, 0, 0.90);
+      --shadow-chrome: 0 14px 36px -14px rgba(255, 255, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.30);
+      --chrome-ring:   conic-gradient(from var(--cta-angle), rgba(255,255,255,0.10) 0deg, rgba(255,255,255,0.10) 245deg, #D4D4D8 300deg, #FFFFFF 335deg, rgba(255,255,255,0.10) 360deg);
+      --portrait-info-bg: #0e0e0e;
+    }
+
+    /* Tonal Rupture Surface Remap (#F5F5F4 light mineral) */
+    [data-surface="light"] {
+      --bg:               var(--brand-light-bg);
+      --surface:          var(--brand-light-surface);
+      --surface-elevated: var(--brand-light-surface);
+      --text:             var(--brand-ink-on-light);
+      --text-soft:        #27272A;
+      --text-muted:       #27272A;
+      --accent:           #050505;
+      --accent-hover:     #27272A;
+      --accent-ink:       #FFFFFF;
+      --border:           var(--brand-line-light);
+      --border-solid:     #D4D4D8;
+      --border-strong:    rgba(5, 5, 5, 0.28);
+      --cta-bg:           #050505;
+      --cta-bg-hover:     #27272A;
+      --cta-fg:           #FFFFFF;
+      --focus-ring:       0 0 0 3px rgba(5, 5, 5, 0.28);
+      --shadow-card:      0 18px 42px -24px rgba(5, 5, 5, 0.16);
+    }
+
+    /* Reset & Base */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--brand-black);
+      color: var(--brand-ink);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      font-size: 16px;
+      line-height: 1.55;
+      background-color: var(--brand-bg);
+      color: var(--text);
+      overflow-x: clip;
+    }
+
+    img, svg, canvas {
+      display: block;
+      max-width: 100%;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      box-shadow: var(--focus-ring);
+    }
+
+    /* Subtle Film Grain Overlay (static SVG noise, Scrolltide §5.5, 0.035 opacity) */
+    .grain-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      pointer-events: none;
+      opacity: 0.032;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .container {
+      width: 100%;
+      max-width: var(--max);
+      margin-inline: auto;
+      padding-inline: var(--lado);
+    }
+
+    /* Typography Helpers */
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.4;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 18px;
+      height: 1px;
+      background: currentColor;
+      opacity: 0.65;
+    }
+
+    .section-h2 {
+      margin: 14px 0 0;
+      font-family: var(--font-display);
+      font-synthesis: none;
+      font-size: clamp(2rem, 4.3vw, 3.6rem);
+      font-weight: 400;
+      line-height: 0.98;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      text-wrap: balance;
+    }
+
+    .lead {
+      margin: 0;
+      font-size: clamp(0.975rem, 1.15vw, 1.08rem);
+      line-height: 1.58;
+      color: var(--text-muted);
+      max-width: 48ch;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ==========================================================================
+     * REVEAL MOTION (P0 SAFETY: visible by default; js-reveal-ready opts in)
+     * ========================================================================== */
+    [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+
+    html.js-reveal-ready [data-reveal] {
+      opacity: 0;
+      transform: translate3d(0, 20px, 0);
+      transition:
+        opacity var(--dur-editorial) var(--ease-expo),
+        transform var(--dur-editorial) var(--ease-expo);
+      transition-delay: calc(var(--stagger, 0) * 70ms);
+    }
+
+    html.js-reveal-ready [data-reveal].is-visible {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* Hero Masked Line Reveal (Scrolltide §5.1 / NOIR) */
+    .line-mask {
+      display: block;
+      overflow: hidden;
+      padding-bottom: 0.04em;
+    }
+
+    .line-mask > span {
+      display: block;
+      transform: translate3d(0, 0, 0);
+    }
+
+    html.js-reveal-ready .line-mask > span {
+      transform: translate3d(0, 108%, 0);
+      transition: transform 780ms var(--ease-expo);
+      transition-delay: calc(var(--line-i, 0) * 95ms + 60ms);
+    }
+
+    html.js-reveal-ready .hero-entered .line-mask > span {
+      transform: translate3d(0, 0, 0);
+    }
+
+    /* ==========================================================================
+     * CTA SYSTEM (100% P&B + Cromo · ZERO ARROWS)
+     * Recipes adapted from cta-recipes.css (#1 Conic, #2 Shimmer, #4 Kinetic,
+     * #5 Magnetic, #8 Glass, #9 Editorial)
+     * ========================================================================== */
+    .cta {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 26px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-body);
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      user-select: none;
+      border: 1px solid transparent;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        transform var(--dur-fast) var(--ease-expo),
+        background-color var(--dur-med) var(--ease-ui),
+        color var(--dur-med) var(--ease-ui),
+        border-color var(--dur-med) var(--ease-ui),
+        box-shadow var(--dur-med) var(--ease-ui);
+    }
+
+    .cta:active {
+      transform: scale(0.98);
+    }
+
+    .cta:disabled,
+    .cta[aria-disabled="true"] {
+      opacity: 0.45;
+      cursor: not-allowed;
+      pointer-events: none;
+    }
+
+    /* Primary Chrome Shimmer + Magnetic (#2 + #5) */
+    @keyframes chrome-shimmer {
+      0%   { transform: translateX(-140%) skewX(-22deg); }
+      100% { transform: translateX(280%) skewX(-22deg); }
+    }
+
+    .cta-chrome-primary {
+      overflow: hidden;
+      min-height: 50px;
+      padding: 0 30px;
+      background: var(--cta-bg);
+      color: var(--cta-fg);
+      border-color: var(--cta-bg);
+      box-shadow: var(--shadow-chrome);
+      transform: translate3d(var(--mx, 0px), var(--my, 0px), 0);
+    }
+
+    .cta-chrome-primary::after {
+      content: "";
+      position: absolute;
+      inset: -20% auto -20% 0;
+      width: 36%;
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+      transform: translateX(-140%) skewX(-22deg);
+      pointer-events: none;
+    }
+
+    [data-surface="light"] .cta-chrome-primary::after {
+      background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.24) 50%, transparent 100%);
+    }
+
+    .cta-chrome-primary:hover {
+      background: var(--cta-bg-hover);
+      border-color: var(--cta-bg-hover);
+      transform: translate3d(var(--mx, 0px), calc(var(--my, 0px) - 2px), 0);
+      box-shadow: 0 18px 40px -12px rgba(255, 255, 255, 0.28);
+    }
+
+    [data-surface="light"] .cta-chrome-primary:hover {
+      box-shadow: 0 16px 34px -12px rgba(5, 5, 5, 0.38);
+    }
+
+    .cta-chrome-primary:hover::after {
+      animation: chrome-shimmer 720ms var(--ease-expo) forwards;
+    }
+
+    /* Secondary Liquid Glass (#8) */
+    .cta-glass {
+      min-height: 50px;
+      padding: 0 26px;
+      background: rgba(255, 255, 255, 0.06);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    .cta-glass:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.46);
+      transform: translateY(-2px);
+    }
+
+    /* Kinetic Vertical Text Roll (#4 — Barber cards) */
+    .cta-kinetic {
+      min-height: 46px;
+      padding: 0 24px;
+      background: rgba(5, 5, 5, 0.72);
+      color: #FFFFFF;
+      border: 1px solid rgba(255, 255, 255, 0.34);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .cta-kinetic-viewport {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      height: 1.2em;
+      overflow: hidden;
+    }
+
+    .cta-kinetic-line {
+      display: block;
+      line-height: 1.2em;
+      transition: transform 340ms var(--ease-cubic);
+    }
+
+    .cta-kinetic:hover {
+      background: #FFFFFF;
+      color: #050505;
+      border-color: #FFFFFF;
+    }
+
+    .cta-kinetic:hover .cta-kinetic-line {
+      transform: translateY(-100%);
+    }
+
+    /* Editorial Curtain Wipe (#9 — Light package cards) */
+    .cta-editorial {
+      overflow: hidden;
+      z-index: 0;
+      width: 100%;
+      min-height: 48px;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: #050505;
+      border: 1.5px solid #050505;
+    }
+
+    .cta-editorial::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: #050505;
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 340ms var(--ease-cubic);
+      z-index: -1;
+    }
+
+    .cta-editorial:hover {
+      color: #FFFFFF;
+    }
+
+    .cta-editorial:hover::before {
+      transform: scaleX(1);
+    }
+
+    /* Conic Chrome Orbit Border (#1 — Final CTA) */
+    @keyframes cta-conic-spin {
+      to { --cta-angle: 360deg; }
+    }
+
+    .cta-conic-chrome {
+      min-height: 52px;
+      padding: 0 32px;
+      border: 1.5px solid transparent;
+      background:
+        linear-gradient(#0C0C0E, #0C0C0E) padding-box,
+        var(--chrome-ring) border-box;
+      color: #FFFFFF;
+      animation: cta-conic-spin 3.6s linear infinite;
+      box-shadow: 0 12px 32px -12px rgba(255, 255, 255, 0.24);
+    }
+
+    .cta-conic-chrome:hover {
+      transform: translateY(-2px);
+      animation-duration: 1.8s;
+      background:
+        linear-gradient(#141417, #141417) padding-box,
+        var(--chrome-ring) border-box;
+      box-shadow: 0 16px 40px -10px rgba(255, 255, 255, 0.34);
+    }
+
+    /* ==========================================================================
+     * FOLD 0 · FLOATING LIQUID-GLASS HEADER
+     * Ref: motionsites-ai.md (.liquid-glass-nav) + Hodiie Polo A
+     * ========================================================================== */
+    .site-header {
+      position: fixed;
+      top: 14px;
+      left: 0;
+      right: 0;
+      z-index: 60;
+      padding-inline: var(--lado);
+      pointer-events: none;
+    }
+
+    .header-capsule {
+      pointer-events: auto;
+      max-width: var(--max);
+      margin-inline: auto;
+      height: 62px;
+      padding: 0 10px 0 16px;
+      border-radius: var(--radius-pill);
+      background: var(--glass-bg-nav);
+      border: 1px solid var(--glass-border);
+      backdrop-filter: var(--glass-blur);
+      -webkit-backdrop-filter: var(--glass-blur);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.22),
+        0 14px 36px -14px rgba(0, 0, 0, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+    }
+
+    .brand-logo {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      flex-shrink: 0;
+    }
+
+    .brand-wordmark {
+      font-family: var(--font-body);
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #FFFFFF;
+      line-height: 1;
+    }
+
+    .brand-sub {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      color: #D4D4D8;
+      border-left: 1px solid rgba(255, 255, 255, 0.18);
+      padding-left: 10px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+    }
+
+    .nav-links a {
+      position: relative;
+      font-size: 13.5px;
+      font-weight: 500;
+      color: #E4E4E7;
+      padding: 8px 2px;
+      transition: color var(--dur-fast) var(--ease-ui);
+    }
+
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 2px;
+      height: 1px;
+      background: #FFFFFF;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 240ms var(--ease-expo);
+    }
+
+    .nav-links a:hover {
+      color: #FFFFFF;
+    }
+
+    .nav-links a:hover::after {
+      transform: scaleX(1);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-account {
+      font-size: 13px;
+      font-weight: 500;
+      color: #E4E4E7;
+      padding: 10px 12px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: color var(--dur-fast) var(--ease-ui);
+    }
+
+    .nav-account:hover {
+      color: #FFFFFF;
+    }
+
+    .header-cta {
+      min-height: 44px;
+      padding: 0 20px;
+      font-size: 13.5px;
+    }
+
+    .header-cta .cta-label-mobile {
+      display: none;
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    /* Mobile Drawer */
+    .mobile-drawer {
+      position: fixed;
+      inset: 0;
+      z-index: 55;
+      background: rgba(0, 0, 0, 0.88);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 96px 24px 40px;
+      gap: 12px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 280ms var(--ease-expo);
+    }
+
+    .mobile-drawer.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mobile-drawer a:not(.drawer-cta) {
+      font-family: var(--font-display);
+      font-synthesis: none;
+      font-size: 28px;
+      font-weight: 400;
+      color: #FFFFFF;
+      padding: 12px 0;
+      border-bottom: 1px solid #27272A;
+    }
+
+    .mobile-drawer .drawer-cta {
+      margin-top: 20px; width: 100%; color: #050505; background: #FFFFFF; border-bottom: none;
+      padding: 15px 22px; font-family: var(--font-body); font-size: 0.95rem; font-weight: 600;
+      justify-content: center; text-align: center;
+    }
+
+    /* ==========================================================================
+     * FOLD 1 · HERO 3D CINEMATOGRÁFICO (Pure Black #000000 / #050505)
+     * Ref: post-01-onde-fica.jpg + NOIR Three.js r160 + Scrolltide §5.1 & §5.3
+     * ========================================================================== */
+    .fold-hero {
+      position: relative;
+      isolation: isolate;
+      min-height: 100svh;
+      background: var(--bg);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      padding-block: 112px 56px;
+    }
+    .hero-radial-stage-light {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(ellipse 42% 65% at 78% 45%, rgba(255,255,255,.07), transparent 75%);
+    }
+    .hero-hollow-bg {
+      position: absolute;
+      top: 32%;
+      left: 50%;
+      transform: translateX(-50%);
+      font: 600 clamp(100px, 21vw, 320px)/1 var(--font-body);
+      letter-spacing: -.06em;
+      color: var(--text);
+      opacity: .05;
+      white-space: nowrap;
+      pointer-events: none;
+      user-select: none;
+    }
+    .hero-grid { position: static; width: 100%; }
+    .hero-copy {
+      position: relative;
+      z-index: 4;
+      width: 56%;
+      max-width: 680px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .fold-hero::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: 3;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(5,5,5,.96) 0%, rgba(5,5,5,.88) 36%, transparent 70%);
+    }
+    .hero-h1 {
+      margin: 22px 0 0;
+      font-family: var(--font-display);
+      font-size: clamp(64px, 6.7vw, 104px);
+      font-weight: 400;
+      font-synthesis: none;
+      line-height: .98;
+      letter-spacing: -.02em;
+      color: var(--text);
+    }
+    .hero-h1 em { font-weight: 400; }
+    .hero-lead {
+      margin: 24px 0 0;
+      max-width: 36ch;
+      font-size: clamp(16px, 1.25vw, 18px);
+      line-height: 1.55;
+      color: var(--text-soft);
+    }
+    .hero-ctas { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+    .hero-ctas .cta-chrome-primary { min-height: 54px; }
+    .hero-ctas .cta-glass {
+      min-height: 44px;
+      padding-inline: 16px;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+    .hero-proof {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      margin-top: 26px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      color: var(--text-soft);
+    }
+    .proof-item { display: inline-flex; align-items: center; gap: 5px; font: 500 10px/1.4 var(--font-mono); }
+    .proof-item strong { color: var(--text); }
+    .proof-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--text-muted); }
+    .hero-3d-stage {
+      position: absolute;
+      z-index: 2;
+      top: 10%;
+      right: 0;
+      width: 55%;
+      height: 83%;
+      background: transparent;
+      border: 0;
+      border-radius: 0;
+    }
+    #barber-pole-canvas {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    #barber-pole-canvas:active { cursor: grabbing; }
+    .hero-3d-fallback {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      pointer-events: none;
+      transition: opacity 400ms var(--ease-expo);
+    }
+    .hero-3d-stage.webgl-live .hero-3d-fallback { opacity: 0; visibility: hidden; }
+    .hero-3d-fallback svg { height: 86%; width: auto; max-width: 100%; }
+
+    /* Kinetic Monochrome Ticker Ribbon (between Fold 1 and Fold 2) */
+    @keyframes marquee-x {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    .marquee-strip {
+      background: #050505;
+      border-top: 1px solid #27272A;
+      border-bottom: 1px solid #27272A;
+      overflow: hidden;
+      padding: 15px 0;
+    }
+
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee-x 34s linear infinite;
+    }
+
+    .marquee-strip:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    .marquee-group {
+      display: flex;
+      align-items: center;
+      gap: 32px;
+      padding-right: 32px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #D4D4D8;
+      white-space: nowrap;
+    }
+
+    .marquee-sep {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      opacity: 0.45;
+    }
+
+    /* ==========================================================================
+     * FOLD 2 · PROFISSIONAIS EM DESTAQUE (Thiago & Gustavo — Graphite #0C0C0E)
+     * Ref: Aether + Grotesk Zero asymmetric monumental diptych
+     * ========================================================================== */
+    .fold-profissionais {
+      position: relative;
+      background: var(--surface);
+      padding-block: var(--sec);
+      border-bottom: 1px solid #27272A;
+      overflow: hidden;
+    }
+
+    .section-head-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+      align-items: end;
+      gap: 20px 44px;
+      margin-bottom: clamp(28px, 3vw, 40px);
+    }
+
+    .barbers-diptych {
+      display: grid;
+      grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+      gap: clamp(20px, 3vw, 40px);
+      align-items: start;
+    }
+
+    .barber-editorial-card {
+      position: relative;
+      border-radius: var(--radius-card);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #050505;
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition:
+        border-color var(--dur-med) var(--ease-ui),
+        transform var(--dur-med) var(--ease-expo);
+    }
+
+    /* Editorial vertical stagger on desktop for genuine museum asymmetry */
+    .barber-editorial-card.is-offset {
+      margin-top: 32px;
+    }
+
+    .barber-editorial-card:hover {
+      border-color: rgba(255, 255, 255, 0.42);
+      transform: translateY(-4px);
+    }
+
+    .barber-photo-wrap {
+      position: relative;
+      aspect-ratio: 4 / 5;
+      max-height: none;
+      width: 100%;
+      background: #000000;
+      overflow: hidden;
+    }
+
+    .barber-photo-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      transition: transform 760ms var(--ease-expo);
+    }
+
+    .barber-photo-wrap img { filter: none; }
+
+    .barber-index-ghost {
+      position: absolute;
+      top: 16px;
+      left: 18px;
+      z-index: 3;
+      font-family: var(--font-display);
+      font-synthesis: none;
+      font-size: clamp(1.5rem, 2.4vw, 2rem);
+      font-weight: 400;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.34);
+      pointer-events: none;
+    }
+
+    .barber-info {
+      position: static;
+      background: var(--portrait-info-bg);
+      padding: clamp(20px, 2.6vw, 32px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .barber-role {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #D4D4D8;
+      margin-bottom: 6px;
+    }
+
+    .barber-name {
+      margin: 0;
+      font-family: var(--font-display);
+      font-synthesis: none;
+      font-size: clamp(1.9rem, 3.1vw, 2.75rem);
+      font-weight: 400;
+      line-height: 1.02;
+      letter-spacing: -0.025em;
+      color: #FFFFFF;
+    }
+
+    /* ==========================================================================
+     * FOLD 3 · TRANSFORMAÇÃO — ANTES & DEPOIS (2 FOTOS LADO A LADO, SEM SLIDER)
+     * TONAL RUPTURE LIGHT (#F5F5F4)
+     * ========================================================================== */
+    /* Reference: Grotesk Zero registration grids + Aura Aether Architects photographic stage.
+       Mineral gallery, monumental indices and a pointer/keyboard curtain; photos remain uncropped. */
+    .fold-antes-depois {
+      --bg: #F3F3F0;
+      --text: #080808;
+      --accent: #080808;
+      --cta-bg: #080808;
+      --ba-grid: rgba(8,8,8,0.06);
+      --ba-photo-bg: #080808;
+      --ba-chrome: linear-gradient(130deg, #FFFFFF, #A1A1AA, #E4E4E7);
+      background: var(--bg); color: var(--text); padding-block: var(--sec); border-block: 1px solid var(--border-strong); position: relative; isolation: isolate; }
+    .fold-antes-depois::before { content: ''; position: absolute; inset: 0; z-index: -1; background-image: linear-gradient(var(--ba-grid) 1px, transparent 1px), linear-gradient(90deg, var(--ba-grid) 1px, transparent 1px); background-size: 88px 88px; pointer-events: none; }
+    .ba-heading { display: flex; justify-content: space-between; align-items: end; gap: 28px; margin-bottom: 32px; }
+    .ba-heading .section-h2 { max-width: 650px; }
+    .ba-edition { font: 500 11px/1.7 var(--font-mono); color: var(--text-muted); letter-spacing: .1em; text-align: right; }
+    .ba-mode { display: flex; width: max-content; max-width: 100%; padding: 4px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--surface); margin: 0 auto 28px; }
+    .ba-mode button { min-height: 44px; padding: 10px 22px; border: 0; border-radius: 999px; background: transparent; color: var(--text-muted); font: 500 13px var(--font-body); cursor: pointer; transition: background 300ms var(--ease-expo), color 300ms var(--ease-expo), transform 300ms var(--ease-expo); }
+    .ba-mode button[aria-selected="true"] { background: var(--accent); color: var(--accent-ink); }
+    .ba-mode button:hover { color: var(--text); background: var(--surface-elevated); }
+    .ba-mode button[aria-selected="true"]:hover { color: var(--accent-ink); background: var(--accent-hover); }
+    .ba-mode button:active { transform: scale(.97); }
+    .ba-mode button:disabled { opacity: .45; cursor: default; }
+    .ba-mode button:focus-visible, .ba-range:focus-visible { outline: 2px solid var(--accent); outline-offset: 5px; }
+    .ba-stage { max-width: 1000px; margin-inline: auto; position: relative; }
+    .ba-stage::before, .ba-stage::after { content: '+'; position: absolute; top: -19px; color: var(--text); font: 16px var(--font-mono); }
+    .ba-stage::before { left: -7px; } .ba-stage::after { right: -7px; }
+    .ba-panel:not([hidden]) { animation: ba-enter 380ms var(--ease-expo) both; }
+    .ba-panel[hidden], .ba-mode[hidden] { display: none; }
+    @keyframes ba-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .ba-pair-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: clamp(12px,3vw,40px); }
+    .ba-frame { margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; position: relative; min-width: 0; }
+    .ba-index { display: block; font: 500 clamp(64px,9vw,128px)/.95 var(--font-body); letter-spacing: -.08em; color: var(--text); opacity: .13; margin-bottom: -12px; }
+    .ba-media { aspect-ratio: 4/5; overflow: hidden; border-radius: 0; background: var(--surface); }
+    .ba-media img, .ba-comparator img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: center; }
+    .ba-caption { padding: 16px 0; border-bottom: 1px solid var(--border-strong); }
+    .ba-label { font: 500 clamp(9px,1vw,11px)/1.7 var(--font-mono); letter-spacing: .08em; color: var(--text-soft); }
+    .ba-techniques { display: flex; flex-wrap: wrap; gap: 12px 28px; justify-content: center; margin: 26px 0 0; padding: 0; list-style: none; color: var(--text-soft); font: 500 11px/1.7 var(--font-mono); }
+    .ba-techniques li::before { content: '+'; margin-right: 8px; color: var(--text-muted); }
+    .ba-comparator { position: relative; width: min(100%,480px); margin-inline: auto; aspect-ratio: 4/5; background: var(--surface); --split: 50%; touch-action: pan-y; }
+    .ba-comparator > img, .ba-curtain { position: absolute; inset: 0; }
+    .ba-curtain { clip-path: inset(0 calc(100% - var(--split)) 0 0); pointer-events: none; }
+    .ba-divider { position: absolute; top: 0; bottom: 0; left: var(--split); width: 1px; background: var(--brand-light-surface); pointer-events: none; }
+    .ba-pin { position: absolute; top: 50%; left: 0; transform: translate(-50%,-50%); width: 48px; height: 48px; border-radius: 50%; background: var(--ba-chrome); color: var(--ba-photo-bg); border: 3px solid var(--surface); display: grid; place-items: center; font: 600 17px var(--font-mono); box-shadow: 0 0 0 1px var(--border-strong); }
+    .ba-range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; touch-action: pan-y; }
+    .ba-comparator:focus-within { outline: 2px solid var(--accent); outline-offset: 6px; }
+    .ba-compare-labels { display: flex; justify-content: space-between; max-width: 480px; margin: 16px auto 0; color: var(--text-soft); font: 10px var(--font-mono); }
+    .ba-instruction { text-align: center; margin-top: 18px; font-size: 13px; color: var(--text-muted); }
+    .ba-keyboard { display: none; white-space: nowrap; }
+    @media (min-width: 768px) { .ba-keyboard { display: inline; } }
+    .fold-antes-depois .ba-media, .fold-antes-depois .ba-comparator { background: var(--ba-photo-bg); outline: 1px solid var(--border-strong); }
+    .fold-antes-depois .cta-chrome-primary { box-shadow: none; }
+    .fold-antes-depois .cta-chrome-primary::after { display: none; }
+    .ba-footer-bar { margin-top: 32px; padding-top: 24px; border-top: 1px solid var(--border-strong); display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .ba-footer-note { max-width: 60ch; font-size: 13px; line-height: 1.7; color: var(--text-muted); }
+    .ba-footer-note strong { color: var(--text-soft); font-weight: 500; }
+
+    /* ==========================================================================
+     * FOLD 4 · ESPAÇO, EXPERIÊNCIA & AVALIAÇÕES 5.0 (Graphite #0C0C0E)
+     * Ref: post-03-estrutura.jpg + Aether 7/5 Architectural Bento
+     * ========================================================================== */
+    .fold-espaco {
+      background: var(--surface);
+      padding-block: var(--sec);
+      border-bottom: 1px solid #27272A;
+    }
+
+    .espaco-bento {
+      display: grid;
+      grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+      gap: clamp(20px, 2.6vw, 32px);
+      align-items: stretch;
+    }
+
+    .espaco-left {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .espaco-photo-card {
+      position: relative;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      border: 1px solid #27272A;
+      background: #050505;
+      aspect-ratio: 16 / 8.5;
+      max-height: 318px;
+    }
+
+    /* Strict monochrome conversion on studio photo: ZERO warm/gold tint */
+    .espaco-photo-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(100%) contrast(1.16) brightness(0.92);
+    }
+
+    .espaco-photo-badge {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 5, 5, 0.80);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      backdrop-filter: blur(12px);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #FFFFFF;
+    }
+
+    .amenities-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      border: 1px solid #27272A;
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      background: #050505;
+    }
+
+    .amenity-cell {
+      padding: 16px 18px;
+      border-right: 1px solid #27272A;
+      border-bottom: 1px solid #27272A;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .amenity-cell:nth-child(2n) {
+      border-right: 0;
+    }
+
+    .amenity-cell:nth-last-child(-n+2) {
+      border-bottom: 0;
+    }
+
+    .amenity-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .amenity-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: #141417;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+    }
+
+    .owner-check-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      padding: 4px 8px;
+      border-radius: var(--radius-pill);
+      border: 1px dashed rgba(212, 212, 216, 0.48);
+      color: #E4E4E7;
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .amenity-title {
+      margin: 4px 0 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .amenity-desc {
+      margin: 0;
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: #A1A1AA;
+    }
+
+    /* Right Column: Nota 5.0 Monolith + 2 Verbatim Testimonials */
+    .reviews-column {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rating-monolith {
+      position: relative;
+      padding: 22px 24px;
+      border-radius: var(--radius-card);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: linear-gradient(155deg, #141417 0%, #050505 100%);
+      overflow: hidden;
+    }
+
+    .rating-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .rating-score {
+      font-family: var(--font-body);
+      font-size: clamp(3.2rem, 4.8vw, 4.4rem);
+      font-weight: 700;
+      line-height: 0.92;
+      letter-spacing: -0.05em;
+      color: #FFFFFF;
+    }
+
+    .stars-row {
+      display: inline-flex;
+      gap: 5px;
+      color: #FFFFFF;
+    }
+
+    .rating-meta {
+      margin: 12px 0 0;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #D4D4D8;
+    }
+
+    .quote-card {
+      flex: 1;
+      padding: 20px 24px;
+      border-radius: var(--radius-card);
+      border: 1px solid #27272A;
+      background: #050505;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .quote-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255,255,255,0.34), transparent 70%);
+    }
+
+    .quote-text {
+      margin: 0;
+      font-family: var(--font-display);
+      font-synthesis: none;
+      font-size: clamp(1.2rem, 1.8vw, 1.48rem);
+      font-weight: 400;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .quote-author {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid #27272A;
+    }
+
+    .quote-author strong {
+      font-size: 14px;
+      font-weight: 600;
+      color: #E4E4E7;
+    }
+
+    .quote-author span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #A1A1AA;
+    }
+
+    /* ==========================================================================
+     * FOLD 5 · PACOTES MENSAIS (30 DIAS) + PROMO SEG–QUA (até 20% OFF)
+     * TONAL RUPTURE LIGHT (#F5F5F4)
+     * ========================================================================== */
+    .fold-pacotes {
+      background: var(--bg);
+      color: var(--text);
+      padding-block: var(--sec);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+
+    .pkg-card {
+      background: #FFFFFF;
+      color: #050505;
+      border: 1px solid rgba(5, 5, 5, 0.14);
+      border-radius: var(--radius-card);
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: var(--shadow-card);
+      transition: transform var(--dur-med) var(--ease-expo), border-color var(--dur-med) ease;
+    }
+
+    .pkg-card:hover {
+      transform: translateY(-4px);
+      border-color: #050505;
+    }
+
+    /* Featured Center Tier: Inverted Pure Obsidian #050505 */
+    .pkg-card.is-featured {
+      background: #050505;
+      color: #FFFFFF;
+      border: 1.5px solid #27272A;
+      box-shadow: 0 28px 58px -22px rgba(5, 5, 5, 0.42);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .pkg-card.is-featured::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.65), transparent);
+    }
+
+    .pkg-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .pkg-validity {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #27272A;
+    }
+
+    .pkg-card.is-featured .pkg-validity {
+      color: #D4D4D8;
+    }
+
+    .pkg-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      color: #050505;
+    }
+
+    .pkg-name {
+      margin: 14px 0 0;
+      font-family: var(--font-body);
+      font-synthesis: none;
+      font-size: 1.55rem;
+      font-weight: 600;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .pkg-price-row {
+      margin-top: 14px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .pkg-price {
+      font-family: var(--font-body);
+      font-size: clamp(2.15rem, 3vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: -0.045em;
+    }
+
+    .pkg-period {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #27272A;
+    }
+
+    .pkg-card.is-featured .pkg-period {
+      color: #A1A1AA;
+    }
+
+    .pkg-unit {
+      margin: 12px 0 0;
+      font-size: 14px;
+      line-height: 1.5;
+      color: #27272A;
+    }
+
+    .pkg-card.is-featured .pkg-unit {
+      color: #D4D4D8;
+    }
+
+    .pkg-list {
+      list-style: none;
+      margin: 18px 0 0;
+      padding: 18px 0 0;
+      border-top: 1px solid rgba(5, 5, 5, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+
+    .pkg-card.is-featured .pkg-list {
+      border-top-color: #27272A;
+      color: #E4E4E7;
+    }
+
+    .pkg-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pkg-check {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+    }
+
+    .pkg-card.is-featured .cta-chrome-primary {
+      width: 100%;
+      background: #FFFFFF;
+      color: #050505;
+      border-color: #FFFFFF;
+    }
+
+    .pkg-card.is-featured .cta-chrome-primary:hover {
+      background: #E4E4E7;
+      border-color: #E4E4E7;
+    }
+
+    /* Compact Editorial Strip: Promoção Seg–Qua (até 20% OFF) */
+    .promo-strip {
+      margin-top: 18px;
+      border-radius: var(--radius-card);
+      background: #050505;
+      color: #FFFFFF;
+      border: 1px solid #27272A;
+      padding: clamp(18px, 2.2vw, 24px) clamp(20px, 2.6vw, 28px);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      flex-wrap: wrap;
+      box-shadow: 0 22px 46px -24px rgba(5, 5, 5, 0.42);
+    }
+
+    .promo-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 660px;
+    }
+
+    .promo-tag {
+      display: inline-flex;
+      align-self: flex-start;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      background: #FFFFFF;
+      color: #050505;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .promo-title {
+      margin: 0;
+      font-family: var(--font-display);
+      font-synthesis: none;
+      font-size: clamp(1.25rem, 2.1vw, 1.7rem);
+      font-weight: 400;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+    }
+
+    .promo-desc {
+      margin: 0;
+      font-size: 14px;
+      color: #D4D4D8;
+    }
+
+    .promo-strip .cta-chrome-primary {
+      background: #FFFFFF;
+      color: #050505;
+      border-color: #FFFFFF;
+    }
+
+    .promo-strip .cta-chrome-primary:hover {
+      background: #E4E4E7;
+    }
+
+    /* ==========================================================================
+     * FOLD 6 · LOCALIZAÇÃO, HORÁRIOS & MAPA (Pitch #050505 + White post-05 block)
+     * Ref: post-05-horarios.jpg (white rounded table with 2px black cross-dividers)
+     * ========================================================================== */
+    .fold-localizacao {
+      background: #050505;
+      padding-block: var(--sec);
+      border-bottom: 1px solid #27272A;
+    }
+
+    .loc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: clamp(28px, 4vw, 56px);
+      align-items: start;
+    }
+
+    .loc-details {
+      margin-top: 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      border-top: 1px solid #27272A;
+      padding-top: 24px;
+    }
+
+    .loc-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .loc-k {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #A1A1AA;
+    }
+
+    .loc-v {
+      font-size: 16px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .loc-sub {
+      font-size: 13.5px;
+      color: #D4D4D8;
+    }
+
+    .pay-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .pay-chip {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid #27272A;
+      background: #0C0C0E;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #E4E4E7;
+    }
+
+    .loc-actions {
+      margin-top: 26px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .loc-right-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Pure White Schedule Board — Faithful to post-05-horarios.jpg */
+    .horarios-board {
+      background: #FFFFFF;
+      color: #050505;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 24px 56px -20px rgba(0, 0, 0, 0.90);
+    }
+
+    .horarios-row {
+      display: grid;
+      grid-template-columns: 0.92fr 1.08fr;
+      border-bottom: 2px solid #050505;
+    }
+
+    .horarios-row:last-of-type {
+      border-bottom: 0;
+    }
+
+    .horarios-day {
+      padding: 26px 24px;
+      border-right: 2px solid #050505;
+      font-family: var(--font-body);
+      font-synthesis: none;
+      font-size: clamp(1rem, 1.55vw, 1.32rem);
+      font-weight: 600;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+    }
+
+    .horarios-time {
+      padding: 26px 24px;
+      font-family: var(--font-mono);
+      font-size: clamp(1.05rem, 1.6vw, 1.38rem);
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 3px;
+    }
+
+    .horarios-time small {
+      font-family: var(--font-body);
+      font-size: 12px;
+      font-weight: 500;
+      color: #27272A;
+    }
+
+    .horarios-promo-foot {
+      background: #141417;
+      color: #FFFFFF;
+      padding: 14px 24px;
+      border-top: 2px solid #050505;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Monochrome Architectural Map Card */
+    .map-card {
+      position: relative;
+      border-radius: var(--radius-card);
+      border: 1px solid #27272A;
+      background: #0C0C0E;
+      overflow: hidden;
+      padding: 22px;
+      min-height: 196px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .map-grid-bg {
+      position: absolute;
+      inset: 0;
+      opacity: 0.42;
+      pointer-events: none;
+    }
+
+    .map-card-top {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .map-pin-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 5, 5, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      color: #FFFFFF;
+    }
+
+    .map-pin-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.22);
+    }
+
+    .map-coords {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #A1A1AA;
+    }
+
+    .map-card-bottom {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .map-card-bottom strong {
+      display: block;
+      font-size: 15px;
+      color: #FFFFFF;
+    }
+
+    .map-card-bottom span {
+      font-size: 13px;
+      color: #A1A1AA;
+    }
+
+    /* ==========================================================================
+     * FOLD 7 · FAQ STICKY (4/8) + CTA FINAL CROMO (@property) + FOOTER #000000
+     * Ref: naocodei a12 + cta-recipes #1 + Scrolltide Wordmark Bleed Footer
+     * ========================================================================== */
+    .fold-faq {
+      background: var(--surface);
+      padding-block: var(--sec);
+      border-bottom: 1px solid #27272A;
+    }
+
+    .faq-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 0.42fr) minmax(0, 0.58fr);
+      gap: clamp(28px, 4vw, 64px);
+      align-items: start;
+    }
+
+    .faq-sticky {
+      position: sticky;
+      top: 98px;
+    }
+
+    .faq-list {
+      border-top: 1px solid #27272A;
+    }
+
+    /* Reference: Grotesk Zero numbered ledger; chrome rail and 380ms exclusive disclosure. */
+    .faq-item { border-bottom: 1px solid var(--border-solid); position: relative; }
+    .faq-item::before { content: ''; position: absolute; left: 0; top: 0; width: 100%; height: 1px; background: linear-gradient(90deg,var(--accent),var(--border)); transform: scaleX(0); transform-origin: left; transition: transform 380ms var(--ease-expo); }
+    .faq-item.is-active::before { transform: scaleX(1); }
+    .faq-item h3 { margin: 0; }
+    .faq-trigger { width: 100%; padding: 24px 0; background: transparent; border: 0; color: var(--text); cursor: pointer; display: flex; align-items: center; gap: 16px; text-align: left; font: 600 clamp(1rem,1.4vw,1.24rem)/1.5 var(--font-body); min-height: 64px; }
+    .faq-trigger > span:nth-child(2) { flex: 1; }
+    .faq-trigger:hover { color: var(--text-soft); }
+    .faq-trigger:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+    .faq-trigger:active .faq-plus { scale: .94; }
+    .faq-trigger:disabled { opacity: .45; cursor: default; }
+    .faq-number { color: var(--text-muted); font: 500 11px var(--font-mono); align-self: start; padding-top: 6px; }
+    .faq-plus { width: 32px; height: 32px; border: 1px solid var(--border-strong); border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; transition: transform 380ms var(--ease-expo), background 380ms var(--ease-expo), color 380ms var(--ease-expo); }
+    .faq-item.is-active .faq-plus { transform: rotate(45deg); background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+    .faq-panel { display: grid; grid-template-rows: 1fr; opacity: 1; transform: translateY(0); transition: grid-template-rows 380ms var(--ease-expo), opacity 380ms var(--ease-expo), transform 380ms var(--ease-expo); }
+    .faq-ready .faq-item:not(.is-active) .faq-panel { grid-template-rows: 0fr; opacity: 0; transform: translateY(-6px); visibility: hidden; transition: grid-template-rows 380ms var(--ease-expo), opacity 380ms var(--ease-expo), transform 380ms var(--ease-expo), visibility 380ms; }
+    .faq-clip { overflow: hidden; min-height: 0; }
+    .faq-body { padding: 0 16px 24px 34px; font-size: 15px; line-height: 1.65; color: var(--text-soft); max-width: 62ch; }
+
+    /* Final CTA Panel with Rotating Chrome Conic Border (@property --cta-angle) */
+    .fold-final-cta {
+      background: #050505;
+      padding-block: clamp(32px, 3.6vw, 48px);
+    }
+
+    .final-cta-panel {
+      position: relative;
+      border-radius: 22px;
+      padding: clamp(30px, 3.6vw, 46px) clamp(22px, 4vw, 48px);
+      border: 1.5px solid transparent;
+      background:
+        radial-gradient(ellipse 68% 72% at 50% 0%, rgba(255, 255, 255, 0.08), transparent 68%) padding-box,
+        linear-gradient(#0C0C0E, #050505) padding-box,
+        var(--chrome-ring) border-box;
+      animation: cta-conic-spin 6s linear infinite;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      overflow: hidden;
+    }
+
+    .final-cta-panel .section-h2 {
+      max-width: 18ch;
+      margin-top: 12px;
+      font-size: clamp(1.85rem, 3.6vw, 3.1rem);
+    }
+
+    .final-cta-panel .lead {
+      margin-top: 12px;
+      max-width: 48ch;
+      text-align: center;
+    }
+
+    .final-cta-actions {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    /* Footer — Pure Black #000000 */
+    .site-footer {
+      background: #000000;
+      border-top: 1px solid #27272A;
+      padding-top: 38px;
+      overflow: hidden;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.85fr 0.9fr;
+      gap: 28px;
+      padding-bottom: 26px;
+    }
+
+    .footer-col h3 {
+      margin: 0 0 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #A1A1AA;
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 14px;
+      color: #D4D4D8;
+    }
+
+    .footer-links a:hover {
+      color: #FFFFFF;
+    }
+
+    .footer-wordmark-bleed {
+      margin-top: 6px;
+      font-family: var(--font-display);
+      font-synthesis: none;
+      font-weight: 400;
+      font-size: clamp(3.8rem, 11.5vw, 10.5rem);
+      line-height: 0.78;
+      letter-spacing: -0.04em;
+      text-align: center;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(255, 255, 255, 0.14);
+      user-select: none;
+      pointer-events: none;
+    }
+
+    .footer-bottom {
+      border-top: 1px solid #27272A;
+      padding: 18px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: #A1A1AA;
+    }
+
+    /* ==========================================================================
+     * RESPONSIVE — TABLET & MOBILE EXCLUSIVE (390×844 VERIFIED)
+     * ========================================================================== */
+    @media (max-width: 1024px) {
+      .nav-links,
+      .nav-account,
+      .brand-sub {
+        display: none;
+      }
+
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+
+      .hero-copy { width: 60%; }
+      .hero-h1 { font-size: clamp(52px, 7vw, 76px); }
+
+      .section-head-split,
+      .espaco-bento,
+      .loc-grid,
+      .faq-layout {
+        grid-template-columns: 1fr;
+      }
+
+      .faq-sticky {
+        position: static;
+      }
+
+      .packages-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .barber-editorial-card.is-offset {
+        margin-top: 0;
+      }
+
+      .footer-grid {
+        grid-template-columns: 1fr;
+        gap: 28px;
+      }
+    }
+
+    @media (max-width: 767px) {
+      .site-header {
+        top: 10px;
+      }
+
+      .header-capsule {
+        height: 52px;
+        padding: 0 6px 0 10px;
+        gap: 8px;
+      }
+
+      .brand-logo {
+        width: 30px;
+        height: 30px;
+      }
+
+      .brand-wordmark {
+        font-size: 13.5px;
+        letter-spacing: 0.11em;
+      }
+
+      .header-actions {
+        gap: 6px;
+      }
+
+      .header-cta {
+        min-height: 38px;
+        padding: 0 14px;
+        font-size: 12.5px;
+      }
+
+      .header-cta .cta-label-desktop {
+        display: none;
+      }
+
+      .header-cta .cta-label-mobile {
+        display: inline;
+      }
+
+      /* Mobile: one continuous stage; the object never reserves a box in flow. */
+      .fold-hero {
+        min-height: 100svh;
+        align-items: flex-end;
+        padding-top: 76px;
+        padding-bottom: max(22px, env(safe-area-inset-bottom));
+      }
+      .hero-hollow-bg { top: 20%; font-size: 25vw; }
+      .hero-radial-stage-light { background: radial-gradient(ellipse 60% 55% at 50% 34%, rgba(255,255,255,.07), transparent 75%); }
+      .hero-3d-fallback svg g { transform: none; }
+      .hero-grid { display: block; }
+      .hero-copy { width: 100%; max-width: none; }
+      .hero-3d-stage { top: 65px; left: 0; right: 0; width: 100%; margin-inline: auto; height: 48svh; }
+      .fold-hero::after {
+        background: linear-gradient(to top, rgba(5,5,5,1) 0%, rgba(5,5,5,.98) 27%, rgba(5,5,5,.88) 44%, transparent 68%);
+      }
+      .hero-copy .eyebrow { font-size: 10px; letter-spacing: .035em; color: var(--text-soft); }
+      .hero-copy .eyebrow::before { display: none; }
+      .hero-h1 { margin-top: 12px; font-size: clamp(44px, 12vw, 56px); line-height: .98; }
+      .hero-lead { margin-top: 14px; max-width: 34ch; font-size: 14px; line-height: 1.45; }
+      .hero-ctas { margin-top: 18px; width: 100%; gap: 2px; flex-direction: column; }
+      .hero-ctas .cta-chrome-primary { width: 100%; min-height: 54px; }
+      .hero-ctas .cta-glass { min-height: 44px; }
+      .hero-proof { width: 100%; margin-top: 8px; padding-top: 12px; gap: 7px; }
+      .proof-item { font-size: 9px; letter-spacing: 0; }
+      .header-cta { min-height: 44px; }
+      .mobile-menu-btn { width: 44px; height: 44px; }
+
+      /* Fold 2 Mobile */
+      .barbers-diptych {
+        grid-template-columns: 1fr;
+        gap: 20px;
+      }
+
+      .barber-info {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .barber-info .cta-kinetic {
+        width: 100%;
+      }
+
+      .ba-heading { display: block; }
+      .ba-edition { text-align: left; margin-top: 18px; }
+      .ba-pair-grid { gap: 12px; }
+      .ba-techniques { justify-content: flex-start; gap: 8px; flex-direction: column; }
+      .ba-footer-bar .cta { width: 100%; }
+      .ba-label { font-size: 9px; letter-spacing: 0; }
+
+      /* Fold 4 Mobile */
+      .amenities-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .amenity-cell {
+        border-right: 0;
+        border-bottom: 1px solid #27272A;
+      }
+
+      .amenity-cell:last-child {
+        border-bottom: 0;
+      }
+
+      /* Fold 5 Mobile */
+      .promo-strip .cta {
+        width: 100%;
+      }
+
+      /* Fold 6 Mobile */
+      .horarios-row {
+        grid-template-columns: 1fr;
+      }
+
+      .horarios-day {
+        border-right: 0;
+        border-bottom: 1px solid rgba(5, 5, 5, 0.16);
+        padding: 16px 18px 10px;
+      }
+
+      .horarios-time {
+        padding: 10px 18px 18px;
+      }
+
+      .loc-actions .cta {
+        width: 100%;
+      }
+
+      /* Fold 7 Mobile */
+      .final-cta-actions {
+        width: 100%;
+        flex-direction: column;
+      }
+
+      .final-cta-actions .cta {
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 767px) and (max-height: 700px) {
+      .hero-3d-stage { top: 54px; height: 42svh; }
+    }
+
+    /* ==========================================================================
+     * MANDATORY ACCESSIBILITY — REDUCED MOTION GUARD
+     * ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      html.js-reveal-ready [data-reveal],
+      [data-reveal] {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      html.js-reveal-ready .line-mask > span,
+      .line-mask > span {
+        transform: none !important;
+      }
+
+      .marquee-track {
+        animation: none !important;
+      }
+
+      .hero-3d-stage .hero-3d-fallback {
+        opacity: 1 !important;
+        visibility: visible !important;
+      }
+
+      #barber-pole-canvas {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       FOLD 0 · FLOATING LIQUID-GLASS HEADER
+       Ref: motionsites-ai.md (no-code-waitlist .liquid-glass-nav) + Hodiie Polo A
+       Tonal/Structural: Smoked obsidian glass pill, max 4 links, 0 arrows
+       ======================================================================== -->
+  <header class="site-header" id="top">
+    <div class="header-capsule">
+      <a class="brand-link" href="#hero" aria-label="Minimal Barbearia — Início">
+        <img
+          src="./public/images/logo-minimal.png"
+          alt="Logo Minimal Barbearia"
+          class="brand-logo"
+          width="34"
+          height="34"
+        />
+        <span class="brand-wordmark">MINIMAL</span>
+        <span class="brand-sub">BARBEARIA</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Navegação principal">
+        <a href="#profissionais">Profissionais</a>
+        <a href="#espaco">Espaço</a>
+        <a href="#pacotes">Pacotes</a>
+        <a href="#horarios">Horários</a>
+      </nav>
+
+      <div class="header-actions">
+        <a class="nav-account" href="/minha-conta">Minha Conta</a>
+        <a class="cta cta-chrome-primary header-cta" href="./preview-v2-agendar.html">
+          <span class="cta-label-desktop">Agendar horário</span>
+          <span class="cta-label-mobile">Agendar</span>
+        </a>
+        <button
+          type="button"
+          class="mobile-menu-btn"
+          id="mobile-menu-toggle"
+          aria-label="Abrir menu"
+          aria-expanded="false"
+          aria-controls="mobile-drawer"
+        >
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <line x1="4" y1="8" x2="20" y2="8" />
+            <line x1="4" y1="16" x2="20" y2="16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" aria-hidden="true">
+    <a href="#profissionais">Profissionais</a>
+    <a href="#antes-depois">Antes e Depois</a>
+    <a href="#espaco">Espaço e Avaliações</a>
+    <a href="#pacotes">Pacotes 30 dias</a>
+    <a href="#horarios">Localização e Horários</a>
+    <a href="/minha-conta">Minha Conta</a>
+    <a class="cta cta-chrome-primary drawer-cta" href="./preview-v2-agendar.html">Agendar horário</a>
+  </div>
+
+  <main>
+    <!-- ======================================================================
+         FOLD 1 · HERO 3D CINEMATOGRÁFICO (Pure Black #000000 + Three.js 3D)
+         Ref: post-01-onde-fica.jpg + NOIR 3D stage + Scrolltide §5.1 / §5.3
+         Move: Transparent chrome Barber Pole 3D + editorial serif display +
+         dedicated 390×844 vertical layout keeping CTA 100% above the fold
+         ====================================================================== -->
+    <section class="fold-hero" id="hero" aria-labelledby="hero-title">
+<div class="hero-radial-stage-light" aria-hidden="true"></div>
+      <div class="hero-hollow-bg" aria-hidden="true">MINIMAL</div>
+
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">PERDÕES · MG · RUA FERNÃO DIAS, 308A</span>
+
+          <h1 class="hero-h1" id="hero-title">
+            <span class="line-mask"><span style="--line-i: 0">Corte preciso.</span></span>
+            <span class="line-mask"><span style="--line-i: 1">Estética <em>minimal.</em></span></span>
+          </h1>
+
+          <p class="hero-lead">
+            Sua barbearia no centro de Perdões. Escolha o corte, o profissional e o seu horário.
+          </p>
+
+          <div class="hero-ctas">
+            <a class="cta cta-chrome-primary" data-magnetic href="./preview-v2-agendar.html">Agendar meu horário</a>
+            <a class="cta cta-glass" href="#pacotes">Ver pacotes</a>
+          </div>
+
+          <div class="hero-proof" aria-label="Informações rápidas da barbearia">
+            <span class="proof-item">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" />
+              </svg>
+              <strong>5.0</strong> no AppBarber
+            </span>
+            <span class="proof-dot" aria-hidden="true"></span>
+            <span class="proof-item">Seg–Qua <strong>até 20% OFF</strong></span>
+            <span class="proof-dot" aria-hidden="true"></span>
+            <span class="proof-item tabular">Seg–Sáb</span>
+          </div>
+        </div>
+
+        <!-- 3D Monochrome Chrome Barber Pole Stage -->
+        <div class="hero-3d-stage" id="hero-3d-stage" aria-label="Barber Pole 3D cromado da Minimal Barbearia">
+
+          <canvas id="barber-pole-canvas" role="img" aria-label="Barber Pole 3D monocromático cromado em rotação suave"></canvas>
+
+          <!-- Static High-Craft Chrome Barber Pole Fallback (reduced-motion / glFail) -->
+          <div class="hero-3d-fallback" id="hero-3d-fallback" aria-hidden="true">
+            <svg viewBox="0 0 260 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="chromeCap" x1="0" y1="0" x2="1" y2="0.4">
+                  <stop offset="0%" stop-color="#52525B" />
+                  <stop offset="28%" stop-color="#FFFFFF" />
+                  <stop offset="56%" stop-color="#A1A1AA" />
+                  <stop offset="82%" stop-color="#F4F4F5" />
+                  <stop offset="100%" stop-color="#27272A" />
+                </linearGradient>
+                <linearGradient id="glassGlare" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.34" />
+                  <stop offset="18%" stop-color="#FFFFFF" stop-opacity="0.06" />
+                  <stop offset="72%" stop-color="#000000" stop-opacity="0.18" />
+                  <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.24" />
+                </linearGradient>
+                <pattern id="monoStripes" width="80" height="80" patternUnits="userSpaceOnUse" patternTransform="rotate(-34)">
+                  <rect width="80" height="80" fill="#FFFFFF" />
+                  <rect y="0" width="80" height="22" fill="#050505" />
+                  <rect y="40" width="80" height="20" fill="#71717A" />
+                </pattern>
+                <clipPath id="poleTube">
+                  <rect x="78" y="98" width="104" height="244" rx="8" />
+                </clipPath>
+              </defs>
+              <g transform="rotate(-12 130 220)">
+                <!-- Top Dome & Collars -->
+                <path d="M84 96 C84 52, 176 52, 176 96 Z" fill="url(#chromeCap)" />
+                <rect x="68" y="88" width="124" height="14" rx="7" fill="url(#chromeCap)" />
+                <rect x="74" y="100" width="112" height="8" rx="4" fill="#27272A" />
+                <!-- Striped Cylinder -->
+                <rect x="78" y="104" width="104" height="232" fill="url(#monoStripes)" clip-path="url(#poleTube)" />
+                <!-- Glass Specular Coat -->
+                <rect x="78" y="104" width="104" height="232" fill="url(#glassGlare)" stroke="rgba(255,255,255,0.35)" stroke-width="1.2" />
+                <rect x="92" y="110" width="10" height="220" rx="5" fill="#FFFFFF" fill-opacity="0.28" />
+                <!-- Bottom Collars & Dome -->
+                <rect x="74" y="332" width="112" height="8" rx="4" fill="#27272A" />
+                <rect x="68" y="338" width="124" height="14" rx="7" fill="url(#chromeCap)" />
+                <path d="M84 352 C84 396, 176 396, 176 352 Z" fill="url(#chromeCap)" />
+              </g>
+            </svg>
+          </div>
+
+</div>
+      </div>
+    </section>
+
+    <!-- Kinetic Monochrome Ribbon (naocodei a17 / motionsites marquee-x) -->
+    <div class="marquee-strip" aria-hidden="true">
+      <div class="marquee-track">
+        <div class="marquee-group">
+          <span>MINIMAL BARBEARIA</span><span class="marquee-sep"></span>
+          <span>NOTA 5.0 APPBARBER</span><span class="marquee-sep"></span>
+          <span>PROMO SEG A QUA até 20% OFF</span><span class="marquee-sep"></span>
+          <span>PACOTES DE 30 DIAS</span><span class="marquee-sep"></span>
+          <span>ESTRUTURA CLIMATIZADA</span><span class="marquee-sep"></span>
+          <span>CENTRO DE PERDÕES · MG</span><span class="marquee-sep"></span>
+        </div>
+        <div class="marquee-group">
+          <span>MINIMAL BARBEARIA</span><span class="marquee-sep"></span>
+          <span>NOTA 5.0 APPBARBER</span><span class="marquee-sep"></span>
+          <span>PROMO SEG A QUA até 20% OFF</span><span class="marquee-sep"></span>
+          <span>PACOTES DE 30 DIAS</span><span class="marquee-sep"></span>
+          <span>ESTRUTURA CLIMATIZADA</span><span class="marquee-sep"></span>
+          <span>CENTRO DE PERDÕES · MG</span><span class="marquee-sep"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         FOLD 2 · PROFISSIONAIS EM DESTAQUE (Thiago & Gustavo)
+         Ref: Aether + Grotesk Zero · Asymmetric monumental diptych (#0C0C0E)
+         Move: 1.06fr / 0.94fr offset museum frames, upper 62% face untouched,
+         v2 natural-color studio portraits, zero invented bios, zero arrows
+         ====================================================================== -->
+    <section class="fold-profissionais" id="profissionais" aria-labelledby="profissionais-title">
+      <div class="container">
+        <div class="section-head-split" data-reveal>
+          <div>
+            <span class="eyebrow">01 · PROFISSIONAIS</span>
+            <h2 class="section-h2" id="profissionais-title">Quem assume a cadeira.</h2>
+          </div>
+          <p class="lead">
+            Escolha seu barbeiro diretamente ao reservar. Agenda individual atualizada em tempo real para atendimento pontual.
+          </p>
+        </div>
+
+        <div class="barbers-diptych">
+          <!-- Thiago -->
+          <article class="barber-editorial-card" data-reveal style="--stagger: 0">
+            <div class="barber-photo-wrap">
+              <span class="barber-index-ghost" aria-hidden="true">01</span>
+              <img
+                src="./public/images/v2/thiago-studio-color.png"
+                alt="Thiago — Dono e Barbeiro da Minimal Barbearia"
+                width="1122"
+                height="1402"
+                loading="lazy"
+              />
+            </div>
+            <div class="barber-info">
+                <div>
+                  <span class="barber-role">Dono · Barbeiro</span>
+                  <h3 class="barber-name">Thiago</h3>
+                </div>
+                <a class="cta cta-kinetic" href="./preview-v2-agendar.html?barber=thiago">
+                  <span class="cta-kinetic-viewport">
+                    <span class="cta-kinetic-line">Agendar com Thiago</span>
+                    <span class="cta-kinetic-line" aria-hidden="true">Agendar com Thiago</span>
+                  </span>
+                </a>
+            </div>
+          </article>
+
+          <!-- Gustavo (editorial vertical stagger) -->
+          <article class="barber-editorial-card is-offset" data-reveal style="--stagger: 2">
+            <div class="barber-photo-wrap">
+              <span class="barber-index-ghost" aria-hidden="true">02</span>
+              <img
+                src="./public/images/v2/gustavo-studio-color.png"
+                alt="Gustavo — Barbeiro da Minimal Barbearia"
+                width="1122"
+                height="1402"
+                loading="lazy"
+              />
+            </div>
+            <div class="barber-info">
+                <div>
+                  <span class="barber-role">Barbeiro</span>
+                  <h3 class="barber-name">Gustavo</h3>
+                </div>
+                <a class="cta cta-kinetic" href="./preview-v2-agendar.html?barber=gustavo">
+                  <span class="cta-kinetic-viewport">
+                    <span class="cta-kinetic-line">Agendar com Gustavo</span>
+                    <span class="cta-kinetic-line" aria-hidden="true">Agendar com Gustavo</span>
+                  </span>
+                </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FOLD 3 · TRANSFORMAÇÃO — ANTES & DEPOIS (2 FOTOS LADO A LADO, SEM SLIDER)
+         Ref: anti-ai-slop-sections §3 Tonal Rupture Light (#F5F5F4)
+         Move: Mineral photographic gallery with registration grid and monumental indices,
+         uncropped 4:5 plates, segmented modes and an accessible comparison curtain
+         ====================================================================== -->
+    <section class="fold-antes-depois" id="antes-depois" data-surface="light" aria-labelledby="antes-depois-title">
+      <div class="container">
+        <div class="ba-heading" data-reveal>
+          <div><span class="eyebrow">02 · TRANSFORMAÇÃO</span><h2 class="section-h2" id="antes-depois-title">Antes e depois<br>no detalhe.</h2></div>
+          <p class="ba-edition">MINIMAL / ESTUDO DE CORTE<br>MESMO ROSTO. OUTRA PRESENÇA.</p>
+        </div>
+        <div class="ba-mode" role="tablist" aria-label="Visualização da transformação" hidden>
+          <button type="button" id="ba-tab-pair" role="tab" aria-selected="true" aria-controls="ba-pair">Lado a lado</button>
+          <button type="button" id="ba-tab-compare" role="tab" aria-selected="false" aria-controls="ba-compare" tabindex="-1">Comparar</button>
+        </div>
+        <div class="ba-stage">
+          <div class="ba-panel" id="ba-pair" role="tabpanel" aria-labelledby="ba-tab-pair">
+            <div class="ba-pair-grid">
+              <figure class="ba-frame"><span class="ba-index" aria-hidden="true">01</span><div class="ba-media"><img src="./public/images/v2/antes-corte-color.png" alt="Estado inicial: cabelo e barba antes do acabamento, em cor natural" width="1122" height="1402" loading="lazy"></div><figcaption class="ba-caption"><span class="ba-label">01 · ESTADO INICIAL</span></figcaption></figure>
+              <figure class="ba-frame"><span class="ba-index" aria-hidden="true">02</span><div class="ba-media"><img src="./public/images/v2/depois-corte-color.png" alt="Acabamento Minimal: degradê lateral e barba alinhada, em cor natural" width="1122" height="1402" loading="lazy"></div><figcaption class="ba-caption"><span class="ba-label">02 · ACABAMENTO MINIMAL</span></figcaption></figure>
+            </div>
+          </div>
+          <div class="ba-panel" id="ba-compare" role="tabpanel" aria-labelledby="ba-tab-compare" hidden>
+            <div class="ba-comparator">
+              <img src="./public/images/v2/depois-corte-color.png" alt="Depois: acabamento Minimal" width="1122" height="1402" loading="lazy">
+              <div class="ba-curtain"><img src="./public/images/v2/antes-corte-color.png" alt="Antes: estado inicial" width="1122" height="1402" loading="lazy"></div>
+              <div class="ba-divider" aria-hidden="true"><span class="ba-pin">Ⅱ</span></div>
+              <input class="ba-range" id="ba-slider" type="range" min="0" max="100" value="50" aria-label="Proporção da foto antes do corte. Arraste o pino ou use as teclas seta esquerda e seta direita para comparar" aria-valuetext="50% antes, 50% depois">
+            </div>
+            <div class="ba-compare-labels"><span>01 · ANTES</span><span>02 · DEPOIS</span></div>
+            <p class="ba-instruction">Arraste o pino para comparar<span class="ba-keyboard"> · Teclado: ← / →</span></p>
+          </div>
+        </div>
+        <ul class="ba-techniques" aria-label="Técnicas de acabamento"><li>Fade limpo lateral</li><li>Topo texturizado</li><li>Contorno à navalha</li></ul>
+        <div class="ba-footer-bar">
+          <p class="ba-footer-note"><strong>Demonstração ilustrativa.</strong> Imagens geradas por IA para representar o padrão estético da Minimal; serão substituídas por fotos reais de clientes. Os 18 serviços estão no agendamento.</p>
+          <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Quero agendar meu corte</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FOLD 4 · ESTRUTURA, EXPERIÊNCIA & AVALIAÇÕES 5.0 (Graphite #0C0C0E)
+         Ref: post-03-estrutura.jpg + Aether 7/5 Architectural Bento
+         Move: Monochrome studio architecture + 2x2 hairline amenities (with
+         explicit "Café cortesia" owner confirmation flag) + real 5.0 AppBarber quotes
+         ====================================================================== -->
+    <section class="fold-espaco" id="espaco" aria-labelledby="espaco-title">
+      <div class="container">
+        <div class="section-head-split" data-reveal>
+          <div>
+            <span class="eyebrow">03 · ESTRUTURA &amp; AVALIAÇÕES</span>
+            <h2 class="section-h2" id="espaco-title">Conforto de estúdio. Nota 5.0 em Perdões.</h2>
+          </div>
+          <p class="lead">
+            Estrutura pensada para quem valoriza pontualidade, ambiente silencioso e acabamento impecável do início ao fim.
+          </p>
+        </div>
+
+        <div class="espaco-bento">
+          <div class="espaco-left" data-reveal>
+            <div class="espaco-photo-card">
+              <img
+                src="./public/images/espaco-minimal.png"
+                alt="Ambiente interno da barbearia em estética monocromática minimalista"
+                width="1408"
+                height="768"
+                loading="lazy"
+              />
+              <span class="espaco-photo-badge">Ambiente Climatizado · Centro, Perdões/MG</span>
+            </div>
+
+            <div class="amenities-grid">
+              <div class="amenity-cell">
+                <div class="amenity-top">
+                  <span class="amenity-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1" />
+                    </svg>
+                  </span>
+                </div>
+                <h3 class="amenity-title">Estrutura totalmente climatizada</h3>
+                <p class="amenity-desc">Conforto térmico constante em todas as estações durante seu atendimento.</p>
+              </div>
+
+              <div class="amenity-cell">
+                <div class="amenity-top">
+                  <span class="amenity-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="8" width="18" height="10" rx="3" />
+                      <path d="M6 18v3M18 18v3M7 8V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2" />
+                    </svg>
+                  </span>
+                </div>
+                <h3 class="amenity-title">Ambiente exclusivo de espera</h3>
+                <p class="amenity-desc">Espaço reservado para seu conforto enquanto aguarda o início do serviço.</p>
+              </div>
+
+              <div class="amenity-cell">
+                <div class="amenity-top">
+                  <span class="amenity-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12.6a10 10 0 0 1 14 0M8.5 16.1a5 5 0 0 1 7 0M12 20h.01" />
+                    </svg>
+                  </span>
+                </div>
+                <h3 class="amenity-title">Wi-Fi disponível</h3>
+                <p class="amenity-desc">Internet estável liberada para clientes durante toda a visita.</p>
+              </div>
+
+              <div class="amenity-cell">
+                <div class="amenity-top">
+                  <span class="amenity-icon" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M17 8h1a4 4 0 0 1 0 8h-1M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V8zM6 2v3M10 2v3M14 2v3" />
+                    </svg>
+                  </span>
+                  <span class="owner-check-pill">Conferir com o dono</span>
+                </div>
+                <h3 class="amenity-title">Café cortesia</h3>
+                <p class="amenity-desc">Presente no post institucional de estrutura — aguardando confirmação final do Thiago.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="reviews-column" data-reveal style="--stagger: 2">
+            <div class="rating-monolith">
+              <div class="rating-row">
+                <span class="rating-score tabular">5.0</span>
+                <div class="stars-row" aria-label="5 de 5 estrelas">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5-4.8-4.6 6.6-.9L12 2.5z" /></svg>
+                </div>
+              </div>
+              <p class="rating-meta">Avaliação média real · AppBarber</p>
+            </div>
+
+            <blockquote class="quote-card" style="margin: 0;">
+              <p class="quote-text">“QUALIDADE E EXCELÊNCIA!”</p>
+              <footer class="quote-author">
+                <strong>Leonardo H. de Jesus</strong>
+                <span class="tabular">5.0 · AppBarber</span>
+              </footer>
+            </blockquote>
+
+            <blockquote class="quote-card" style="margin: 0;">
+              <p class="quote-text">“melhor da cidade, muito diferenciado!”</p>
+              <footer class="quote-author">
+                <strong>Lucas Dos Santos Silva</strong>
+                <span class="tabular">5.0 · AppBarber</span>
+              </footer>
+            </blockquote>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FOLD 5 · PACOTES MENSAIS (30 DIAS) + PROMOÇÃO SEG–QUA (até 20% OFF)
+         Ref: PLAYBOOK §3 Fold 7 · Tonal Rupture Light (#F5F5F4) + inverted center
+         Move: 3 real packages, inverted obsidian #050505 hero tier + sleek dark
+         Seg–Qua até 20% OFF promotional bar to preview booking (NO 18-service grid!)
+         ====================================================================== -->
+    <section class="fold-pacotes" id="pacotes" data-surface="light" aria-labelledby="pacotes-title">
+      <div class="container">
+        <div class="section-head-split" data-reveal>
+          <div>
+            <span class="eyebrow">04 · PACOTES MENSAIS</span>
+            <h2 class="section-h2" id="pacotes-title">Pacotes de 30 dias. Menos custo por visita.</h2>
+          </div>
+          <p class="lead">
+            Mantenha o corte e a barba sempre alinhados pagando menos por sessão. Ativação presencial e controle automático de créditos em Minha Conta.
+          </p>
+        </div>
+
+        <div class="packages-grid">
+          <!-- Pacote 4 Cortes -->
+          <article class="pkg-card" data-reveal style="--stagger: 0">
+            <div>
+              <div class="pkg-top-row">
+                <span class="pkg-validity">30 dias · 4 créditos</span>
+              </div>
+              <h3 class="pkg-name">Pacote 4 Cortes</h3>
+              <div class="pkg-price-row">
+                <span class="pkg-price tabular">R$ 100</span>
+                <span class="pkg-period">/ 30 dias</span>
+              </div>
+              <p class="pkg-unit tabular">De R$ 35,00 por <strong>R$ 25,00</strong> cada corte.</p>
+              <ul class="pkg-list">
+                <li>
+                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>4 cortes dentro de 30 dias</span>
+                </li>
+                <li>
+                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>Economia total de R$ 40,00</span>
+                </li>
+                <li>
+                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>Ativação presencial na barbearia</span>
+                </li>
+              </ul>
+            </div>
+            <a class="cta cta-editorial" href="./preview-v2-agendar.html">Quero este pacote</a>
+          </article>
+
+          <!-- 4x Cortes e Barba (Inverted Featured Tier) -->
+          <article class="pkg-card is-featured" data-reveal style="--stagger: 1">
+            <div>
+              <div class="pkg-top-row">
+                <span class="pkg-validity">30 dias · 4 créditos</span>
+                <span class="pkg-badge">Mais completo</span>
+              </div>
+              <h3 class="pkg-name">4x Cortes e Barba</h3>
+              <div class="pkg-price-row">
+                <span class="pkg-price tabular">R$ 150</span>
+                <span class="pkg-period">/ 30 dias</span>
+              </div>
+              <p class="pkg-unit tabular">4 cortes e barbas pelo valor de 3 — de R$ 55,00 por <strong>R$ 37,50</strong> cada.</p>
+              <ul class="pkg-list">
+                <li>
+                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>4 combos Corte + Barba em 30 dias</span>
+                </li>
+                <li>
+                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>Economia total de R$ 70,00</span>
+                </li>
+                <li>
+                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>Saldo e validade direto em /minha-conta</span>
+                </li>
+              </ul>
+            </div>
+            <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Quero este pacote</a>
+          </article>
+
+          <!-- Pacote 4 Barbas -->
+          <article class="pkg-card" data-reveal style="--stagger: 2">
+            <div>
+              <div class="pkg-top-row">
+                <span class="pkg-validity">30 dias · 4 créditos</span>
+              </div>
+              <h3 class="pkg-name">Pacote 4 Barbas</h3>
+              <div class="pkg-price-row">
+                <span class="pkg-price tabular">R$ 70</span>
+                <span class="pkg-period">/ 30 dias</span>
+              </div>
+              <p class="pkg-unit tabular">4 barbas pelo valor de 3 — de R$ 25,00 por <strong>R$ 17,50</strong> cada.</p>
+              <ul class="pkg-list">
+                <li>
+                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>4 barbas dentro de 30 dias</span>
+                </li>
+                <li>
+                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>Economia total de R$ 30,00</span>
+                </li>
+                <li>
+                  <svg class="pkg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                  <span>Ativação presencial na barbearia</span>
+                </li>
+              </ul>
+            </div>
+            <a class="cta cta-editorial" href="./preview-v2-agendar.html">Quero este pacote</a>
+          </article>
+        </div>
+
+        <!-- Compact Editorial Strip: Promoção Seg–Qua (até 20% OFF) -->
+        <div class="promo-strip" data-reveal>
+          <div class="promo-copy">
+            <span class="promo-tag">Promoção automática · Seg a Qua</span>
+            <h3 class="promo-title">8% a 20% OFF de Seg a Qua nos 5 principais serviços.</h3>
+            <p class="promo-desc">
+              Desconto aplicado automaticamente ao escolher data de <strong>Segunda a Quarta</strong> no agendamento online. De <strong>Quinta a Sábado</strong> vigora o valor padrão.
+            </p>
+          </div>
+          <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Agendar com desconto</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FOLD 6 · LOCALIZAÇÃO, HORÁRIOS & MAPA (Pitch #050505 + White Board)
+         Ref: post-05-horarios.jpg (white rounded table with 2px black dividers)
+         Move: 5/7 split pairing pure white high-contrast schedule board with
+         monochrome Perdões/MG map card and direct Google Maps link (0 arrows)
+         ====================================================================== -->
+    <section class="fold-localizacao" id="horarios" aria-labelledby="localizacao-title">
+      <div class="container loc-grid">
+        <div data-reveal>
+          <span class="eyebrow">05 · LOCALIZAÇÃO &amp; HORÁRIOS</span>
+          <h2 class="section-h2" id="localizacao-title">No centro de Perdões, no seu horário.</h2>
+
+          <div class="loc-details">
+            <div class="loc-row">
+              <span class="loc-k">Endereço</span>
+              <span class="loc-v">Rua Fernão Dias, 308A — Centro, Perdões/MG</span>
+              <span class="loc-sub">Perto do CB Supermercados · CEP 37260-000</span>
+            </div>
+
+            <div class="loc-row">
+              <span class="loc-k">Contato &amp; Instagram</span>
+              <span class="loc-v tabular">(35) 99881-0820 · @minimalbarbearia</span>
+            </div>
+
+            <div class="loc-row">
+              <span class="loc-k">Pagamentos (100% presencial)</span>
+              <div class="pay-chips">
+                <span class="pay-chip">Dinheiro</span>
+                <span class="pay-chip">Pix</span>
+                <span class="pay-chip">Débito</span>
+                <span class="pay-chip">Crédito</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="loc-actions">
+            <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Agendar horário</a>
+            <a
+              class="cta cta-glass"
+              href="https://www.google.com/maps?q=-21.09706497,-45.09000778"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Abrir no Google Maps
+            </a>
+          </div>
+        </div>
+
+        <div class="loc-right-stack" data-reveal style="--stagger: 2">
+          <!-- High-Contrast Pure White Schedule Board (post-05-horarios.jpg) -->
+          <div class="horarios-board" aria-label="Horários de funcionamento da Minimal Barbearia">
+            <div class="horarios-row">
+              <div class="horarios-day">Segunda<br />a Sexta</div>
+              <div class="horarios-time tabular">
+                <span>08:00 às 20:00</span>
+                <small>Atendimento contínuo com hora marcada</small>
+              </div>
+            </div>
+            <div class="horarios-row">
+              <div class="horarios-day">Sábado</div>
+              <div class="horarios-time tabular">
+                <span>08:00 às 18:00</span>
+                <small>Valor padrão de tabela</small>
+              </div>
+            </div>
+            <div class="horarios-row">
+              <div class="horarios-day">Domingo</div>
+              <div class="horarios-time">
+                <span>Fechado</span>
+                <small>Exceto horário extra liberado pelo barbeiro</small>
+              </div>
+            </div>
+            <div class="horarios-promo-foot">
+              <span>Seg–Qua: até 20% OFF nos 5 principais serviços</span>
+              <span>Qui–Sáb: valor padrão</span>
+            </div>
+          </div>
+
+          <!-- Monochrome Architectural Map Card -->
+          <div class="map-card">
+            <svg class="map-grid-bg" viewBox="0 0 640 240" preserveAspectRatio="none" aria-hidden="true">
+              <g stroke="#27272A" stroke-width="1">
+                <line x1="0" y1="48" x2="640" y2="48" />
+                <line x1="0" y1="112" x2="640" y2="112" />
+                <line x1="0" y1="176" x2="640" y2="176" />
+                <line x1="110" y1="0" x2="110" y2="240" />
+                <line x1="260" y1="0" x2="260" y2="240" />
+                <line x1="420" y1="0" x2="420" y2="240" />
+                <line x1="540" y1="0" x2="540" y2="240" />
+              </g>
+              <path d="M0 148 L220 112 L420 112 L640 78" stroke="#D4D4D8" stroke-width="2" stroke-opacity="0.45" fill="none" />
+              <path d="M260 0 L260 240" stroke="#FFFFFF" stroke-width="1.5" stroke-opacity="0.28" fill="none" />
+              <circle cx="260" cy="112" r="26" fill="none" stroke="#FFFFFF" stroke-opacity="0.24" stroke-dasharray="4 4" />
+              <circle cx="260" cy="112" r="6" fill="#FFFFFF" />
+            </svg>
+
+            <div class="map-card-top">
+              <span class="map-pin-badge">
+                <span class="map-pin-dot" aria-hidden="true"></span>
+                <span>Minimal Barbearia · Centro</span>
+              </span>
+              <span class="map-coords tabular">-21.097065, -45.090008</span>
+            </div>
+
+            <div class="map-card-bottom">
+              <div>
+                <strong>Rua Fernão Dias, 308A — Perdões/MG</strong>
+                <span>Referência: perto do CB Supermercados</span>
+              </div>
+              <a
+                class="cta cta-glass"
+                style="min-height: 40px; padding: 0 18px; font-size: 12.5px;"
+                href="https://www.google.com/maps?q=-21.09706497,-45.09000778"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Ver rota no mapa
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         FOLD 7 · FAQ STICKY (4/8) + CTA FINAL CROMO (@property) + FOOTER #000000
+         Ref: naocodei a12 + cta-recipes #1 + Scrolltide Wordmark Bleed Footer
+         ====================================================================== -->
+    <section class="fold-faq" id="faq" aria-labelledby="faq-title">
+      <div class="container faq-layout">
+        <div class="faq-sticky" data-reveal>
+          <span class="eyebrow">06 · DÚVIDAS DIRETAS</span>
+          <h2 class="section-h2" id="faq-title">Dúvidas diretas antes de agendar.</h2>
+          <p class="lead" style="margin-top: 16px;">
+            Respostas objetivas sobre pagamento presencial, promoção de segunda a quarta, pacotes mensais e remarcação online.
+          </p>
+        </div>
+
+        <div class="faq-list" data-reveal style="--stagger: 1">
+          <div class="faq-item is-active"><h3><button type="button" class="faq-trigger" id="faq-question-1" aria-expanded="true" aria-controls="faq-panel-1"><span class="faq-number" aria-hidden="true">01</span>
+              <span>Como funciona o pagamento?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </span>
+            </button></h3><div class="faq-panel" id="faq-panel-1" role="region" aria-labelledby="faq-question-1"><div class="faq-clip"><div class="faq-body">
+              O pagamento é 100% presencial na barbearia, após o atendimento. Aceitamos Dinheiro, Pix, Cartão de Débito e Cartão de Crédito. Nada é cobrado online no momento da reserva.
+            </div></div></div></div>
+
+          <div class="faq-item"><h3><button type="button" class="faq-trigger" id="faq-question-2" aria-expanded="false" aria-controls="faq-panel-2"><span class="faq-number" aria-hidden="true">02</span>
+              <span>Como funciona a promoção de Segunda a Quarta?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </span>
+            </button></h3><div class="faq-panel" id="faq-panel-2" role="region" aria-labelledby="faq-question-2"><div class="faq-clip"><div class="faq-body">
+              De segunda a quarta-feira, os 5 principais serviços recebem de 8% a 20% de desconto, conforme o serviço, automaticamente ao escolher a data no agendamento. De quinta a sábado vigora o valor padrão de tabela.
+            </div></div></div></div>
+
+          <div class="faq-item"><h3><button type="button" class="faq-trigger" id="faq-question-3" aria-expanded="false" aria-controls="faq-panel-3"><span class="faq-number" aria-hidden="true">03</span>
+              <span>Como ativo e utilizo os pacotes de 30 dias?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </span>
+            </button></h3><div class="faq-panel" id="faq-panel-3" role="region" aria-labelledby="faq-question-3"><div class="faq-clip"><div class="faq-body">
+              Você adquire o pacote presencialmente na barbearia e o Thiago ativa os 4 créditos no sistema. Depois, ao reservar pelo site, basta usar seu crédito disponível e acompanhar o saldo e a data de validade em Minha Conta.
+            </div></div></div></div>
+
+          <div class="faq-item"><h3><button type="button" class="faq-trigger" id="faq-question-4" aria-expanded="false" aria-controls="faq-panel-4"><span class="faq-number" aria-hidden="true">04</span>
+              <span>Preciso criar conta antes de ver os horários livres?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </span>
+            </button></h3><div class="faq-panel" id="faq-panel-4" role="region" aria-labelledby="faq-question-4"><div class="faq-clip"><div class="faq-body">
+              Não. Você escolhe serviço, barbeiro (Thiago, Gustavo ou qualquer disponível), data e horário livre primeiro. O login ou cadastro rápido só aparece no passo final para confirmar sua cadeira.
+            </div></div></div></div>
+
+          <div class="faq-item"><h3><button type="button" class="faq-trigger" id="faq-question-5" aria-expanded="false" aria-controls="faq-panel-5"><span class="faq-number" aria-hidden="true">05</span>
+              <span>Posso cancelar ou remarcar pelo celular?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </span>
+            </button></h3><div class="faq-panel" id="faq-panel-5" role="region" aria-labelledby="faq-question-5"><div class="faq-clip"><div class="faq-body">
+              Sim. Acessando Minha Conta você visualiza seus próximos agendamentos, pode remarcar para outro horário disponível ou cancelar em poucos toques.
+            </div></div></div></div>
+
+          <div class="faq-item"><h3><button type="button" class="faq-trigger" id="faq-question-6" aria-expanded="false" aria-controls="faq-panel-6"><span class="faq-number" aria-hidden="true">06</span>
+              <span>Onde fica a Minimal Barbearia?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </span>
+            </button></h3><div class="faq-panel" id="faq-panel-6" role="region" aria-labelledby="faq-question-6"><div class="faq-clip"><div class="faq-body">
+              A Minimal Barbearia fica na Rua Fernão Dias, 308A — Centro, Perdões/MG.
+            </div></div></div></div>
+
+          <div class="faq-item"><h3><button type="button" class="faq-trigger" id="faq-question-7" aria-expanded="false" aria-controls="faq-panel-7"><span class="faq-number" aria-hidden="true">07</span>
+              <span>Quais são os horários de funcionamento?</span>
+              <span class="faq-plus" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+              </span>
+            </button></h3><div class="faq-panel" id="faq-panel-7" role="region" aria-labelledby="faq-question-7"><div class="faq-clip"><div class="faq-body">
+              Funcionamos de segunda a sexta, das 08h às 20h, e sábado, das 08h às 18h. De segunda a quarta, os 5 serviços principais recebem de 8% a 20% de desconto, conforme o serviço, automaticamente no agendamento.
+            </div></div></div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA Panel (Animated Chrome Conic Border via @property --cta-angle) -->
+    <section class="fold-final-cta" aria-labelledby="cta-final-title">
+      <div class="container">
+        <div class="final-cta-panel" data-reveal>
+          <span class="eyebrow">AGENDAMENTO ONLINE</span>
+          <h2 class="section-h2" id="cta-final-title">Escolha seu horário e garanta sua cadeira.</h2>
+          <p class="lead">
+            Reserve em segundos com Thiago, Gustavo ou no primeiro horário disponível em Perdões.
+          </p>
+          <div class="final-cta-actions">
+            <a class="cta cta-chrome-primary" href="./preview-v2-agendar.html">Reservar meu horário agora</a>
+            <a class="cta cta-conic-chrome" href="/minha-conta">Acessar Minha Conta</a>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer — Pure Black #000000 -->
+  <footer class="site-footer" aria-label="Rodapé Minimal Barbearia">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <a class="brand-link" href="#hero" style="margin-bottom: 14px;">
+            <img
+              src="./public/images/logo-minimal.png"
+              alt="Logo Minimal Barbearia"
+              class="brand-logo"
+              width="34"
+              height="34"
+            />
+            <span class="brand-wordmark">MINIMAL BARBEARIA</span>
+          </a>
+          <p class="lead" style="font-size: 14px; max-width: 34ch;">
+            Rua Fernão Dias, 308A — Centro, Perdões/MG · CEP 37260-000 (perto do CB Supermercados).
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h3>Navegação</h3>
+          <ul class="footer-links">
+            <li><a href="./preview-v2-agendar.html">Agendar horário</a></li>
+            <li><a href="/minha-conta">Minha Conta</a></li>
+            <li><a href="#profissionais">Profissionais</a></li>
+            <li><a href="#pacotes">Pacotes 30 dias</a></li>
+            <li><a href="/painel">Painel da Equipe</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Atendimento</h3>
+          <ul class="footer-links tabular">
+            <li>Segunda a Sexta: 08:00 às 20:00</li>
+            <li>Sábado: 08:00 às 18:00</li>
+            <li>Domingo: Fechado</li>
+            <li>Telefone: (35) 99881-0820</li>
+            <li>Instagram: @minimalbarbearia</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-wordmark-bleed" aria-hidden="true">MINIMAL</div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Minimal Barbearia · Perdões/MG</span>
+        <span>Pagamento presencial · Dinheiro · Pix · Débito · Crédito</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ========================================================================
+       UI INTERACTIONS & REVEALS (Vanilla JS · Reduced-Motion Safe · Zero Stuck Opacity)
+       ======================================================================== -->
+  <script>
+    (function () {
+      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const finePointer = window.matchMedia("(pointer: fine)").matches;
+
+      // 1. Progressive Reveal (never traps content at opacity: 0)
+      if (!reducedMotion && "IntersectionObserver" in window) {
+        document.documentElement.classList.add("js-reveal-ready");
+
+        requestAnimationFrame(() => {
+          const hero = document.getElementById("hero");
+          if (hero) hero.classList.add("hero-entered");
+        });
+
+        const revealEls = Array.from(document.querySelectorAll("[data-reveal]"));
+        const revealObserver = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add("is-visible");
+                revealObserver.unobserve(entry.target);
+              }
+            });
+          },
+          { threshold: 0.08, rootMargin: "0px 0px -6% 0px" }
+        );
+
+        revealEls.forEach((el) => revealObserver.observe(el));
+
+        // Fail-safe: guarantee any reveal near/above viewport never stays hidden (initial + fast scroll)
+        const revealVisible = () => {
+          revealEls.forEach((el) => {
+            if (el.classList.contains("is-visible")) return;
+            const rect = el.getBoundingClientRect();
+            if (rect.top < window.innerHeight * 1.08) {
+              el.classList.add("is-visible");
+              revealObserver.unobserve(el);
+            }
+          });
+        };
+        window.addEventListener("scroll", revealVisible, { passive: true });
+        window.setTimeout(revealVisible, 900);
+      }
+
+      // 2. Mobile Menu Toggle
+      const menuBtn = document.getElementById("mobile-menu-toggle");
+      const drawer = document.getElementById("mobile-drawer");
+      if (menuBtn && drawer) {
+        const setDrawer = (open) => {
+          drawer.classList.toggle("is-open", open);
+          drawer.setAttribute("aria-hidden", open ? "false" : "true");
+          menuBtn.setAttribute("aria-expanded", open ? "true" : "false");
+          menuBtn.setAttribute("aria-label", open ? "Fechar menu" : "Abrir menu");
+        };
+        menuBtn.addEventListener("click", () => {
+          setDrawer(!drawer.classList.contains("is-open"));
+        });
+        drawer.querySelectorAll("a").forEach((link) => {
+          link.addEventListener("click", () => setDrawer(false));
+        });
+      }
+
+      // Exclusive FAQ: all answers remain readable when JavaScript is unavailable.
+      const faqItems = [...document.querySelectorAll('.faq-item')];
+      document.querySelector('.faq-list')?.classList.add('faq-ready');
+      faqItems.forEach((item) => {
+        const trigger = item.querySelector('.faq-trigger');
+        trigger.addEventListener('click', () => {
+          const willOpen = trigger.getAttribute('aria-expanded') !== 'true';
+          faqItems.forEach((other) => {
+            const active = other === item && willOpen;
+            other.classList.toggle('is-active', active);
+            other.querySelector('.faq-trigger').setAttribute('aria-expanded', String(active));
+            other.querySelector('.faq-panel').inert = !active;
+          });
+        });
+        item.querySelector('.faq-panel').inert = trigger.getAttribute('aria-expanded') !== 'true';
+      });
+      const baTabs = [...document.querySelectorAll('.ba-mode button')];
+      document.querySelector('.ba-mode').hidden = false;
+      function selectBaTab(tab) {
+        baTabs.forEach((other) => {
+          const active = tab === other;
+          other.setAttribute('aria-selected', String(active));
+          other.tabIndex = active ? 0 : -1;
+          document.getElementById(other.getAttribute('aria-controls')).hidden = !active;
+        });
+      }
+      baTabs.forEach((tab, index) => {
+        tab.addEventListener('click', () => selectBaTab(tab));
+        tab.addEventListener('keydown', (event) => {
+          if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+          event.preventDefault();
+          const next = event.key === 'Home' ? baTabs[0] : event.key === 'End' ? baTabs[1] : baTabs[1-index];
+          selectBaTab(next); next.focus();
+        });
+      });
+      const baSlider = document.getElementById('ba-slider');
+      baSlider.addEventListener('input', () => {
+        baSlider.closest('.ba-comparator').style.setProperty('--split', baSlider.value + '%');
+        baSlider.setAttribute('aria-valuetext', baSlider.value + '% antes, ' + (100 - baSlider.value) + '% depois');
+      });
+
+      // 3. Desktop Pointer Micro-Interactions (naocodei j12 spotlight + j14 magnetic CTA)
+      if (!reducedMotion && finePointer) {
+        document.querySelectorAll("[data-spotlight]").forEach((card) => {
+          card.addEventListener("pointermove", (e) => {
+            const r = card.getBoundingClientRect();
+            card.style.setProperty("--px", `${(e.clientX - r.left).toFixed(1)}px`);
+            card.style.setProperty("--py", `${(e.clientY - r.top).toFixed(1)}px`);
+          });
+        });
+
+        document.querySelectorAll("[data-magnetic]").forEach((btn) => {
+          btn.addEventListener("pointermove", (e) => {
+            const r = btn.getBoundingClientRect();
+            const dx = ((e.clientX - (r.left + r.width / 2)) / (r.width / 2)) * 6;
+            const dy = ((e.clientY - (r.top + r.height / 2)) / (r.height / 2)) * 4;
+            btn.style.setProperty("--mx", `${dx.toFixed(2)}px`);
+            btn.style.setProperty("--my", `${dy.toFixed(2)}px`);
+          });
+          btn.addEventListener("pointerleave", () => {
+            btn.style.setProperty("--mx", "0px");
+            btn.style.setProperty("--my", "0px");
+          });
+        });
+      }
+    })();
+  </script>
+
+  <!-- ========================================================================
+       THREE.JS 3D HERO ENGINE — Monochrome Brushed-Chrome Barber Pole
+       Ref: post-01-onde-fica.jpg + NOIR r160 + Scrolltide §5.3 + PLAYBOOK §4.4
+       Guards: DPR<=2, IO pause offscreen, visibilitychange pause, reduced-motion
+       ======================================================================== -->
+  <script type="module">
+    const stage = document.getElementById("hero-3d-stage");
+    const canvas = document.getElementById("barber-pole-canvas");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reducedMotion || !stage || !canvas) {
+      // Static crisp fallback remains visible in reduced-motion
+      window.__minimal3dStatus = reducedMotion ? "reduced-motion-fallback" : "no-stage";
+    } else {
+      (async function initBarberPole3D() {
+        try {
+          const testCanvas = document.createElement("canvas");
+          let supportsWebGL = false;
+          try {
+            supportsWebGL = Boolean(testCanvas.getContext("webgl2") || testCanvas.getContext("webgl"));
+          } catch (_contextError) {
+            supportsWebGL = false;
+          }
+          if (!supportsWebGL) {
+            stage.classList.remove("webgl-live");
+            window.__minimal3dStatus = "webgl-unavailable-fallback";
+            return;
+          }
+          const THREE = await import("three");
+
+          const renderer = new THREE.WebGLRenderer({
+            canvas,
+            antialias: true,
+            alpha: true,
+            powerPreference: "high-performance",
+          });
+
+          renderer.setClearColor(0x000000, 0);
+
+          let isMobile = window.innerWidth < 768;
+          renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+          renderer.toneMapping = THREE.ACESFilmicToneMapping;
+          renderer.toneMappingExposure = 1.18;
+          renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+          const scene = new THREE.Scene();
+          const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 40);
+          camera.position.set(0, 0, isMobile ? 8.8 : 8.1);
+
+          // Studio Environment Reflection (RoomEnvironment with safe fallback)
+          try {
+            const { RoomEnvironment } = await import("three/addons/environments/RoomEnvironment.js");
+            const pmrem = new THREE.PMREMGenerator(renderer);
+            scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+            pmrem.dispose();
+          } catch (_envErr) {
+            // Pure studio lights handle chrome reflections cleanly if addon fails
+          }
+
+          // 3-Point Monochrome Studio Lighting
+          scene.add(new THREE.AmbientLight(0xd4d4d8, 0.55));
+
+          const keyLight = new THREE.DirectionalLight(0xffffff, 2.8);
+          keyLight.position.set(4.2, 5.4, 5.5);
+          scene.add(keyLight);
+
+          const rimLight = new THREE.PointLight(0xf4f4f5, 22, 18);
+          rimLight.position.set(-4.0, 2.4, 3.2);
+          scene.add(rimLight);
+
+          const bottomFill = new THREE.DirectionalLight(0xa1a1aa, 1.35);
+          bottomFill.position.set(1.5, -4.5, 3.0);
+          scene.add(bottomFill);
+
+          // High-Resolution Procedural Monochrome Diagonal Stripe Texture (post-01-onde-fica.jpg)
+          function createMonochromeStripeTexture() {
+            const size = 1024;
+            const c = document.createElement("canvas");
+            c.width = size;
+            c.height = size;
+            const ctx = c.getContext("2d");
+
+            // Integer wraps make phase(u=0,v) === phase(u=1,v), at every v.
+            // Integer pitch also closes the vertical tile while its offset animates.
+            // No horizontal sheen: lighting belongs to the continuous 3D material.
+            const numWraps = 2;
+            const pitch = 2;
+            const bands = [
+              { end: 0.27, rgb: [5, 5, 5] },
+              { end: 0.50, rgb: [255, 255, 255] },
+              { end: 0.74, rgb: [113, 113, 122] },
+              { end: 1.00, rgb: [244, 244, 245] },
+            ];
+            const pixels = ctx.createImageData(size, size);
+            for (let y = 0; y < size; y++) {
+              for (let x = 0; x < size; x++) {
+                const rgb = [0, 0, 0];
+                // Four subpixel samples soften band edges, including the tile boundary.
+                for (let sample = 0; sample < 4; sample++) {
+                  const subpixel = (sample + 0.5) / 4;
+                  const phase = ((x + subpixel) * numWraps + (y + 0.5) * pitch) % size / size;
+                  const band = bands.find(b => phase < b.end);
+                  for (let channel = 0; channel < 3; channel++) rgb[channel] += band.rgb[channel] / 4;
+                }
+                const i = (y * size + x) * 4;
+                pixels.data[i] = rgb[0];
+                pixels.data[i + 1] = rgb[1];
+                pixels.data[i + 2] = rgb[2];
+                pixels.data[i + 3] = 255;
+              }
+            }
+            ctx.putImageData(pixels, 0, 0);
+
+            const tex = new THREE.CanvasTexture(c);
+            tex.wrapS = THREE.RepeatWrapping;
+            tex.wrapT = THREE.RepeatWrapping;
+            tex.repeat.set(1, 1);
+            tex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+            tex.colorSpace = THREE.SRGBColorSpace;
+            return tex;
+          }
+
+          // Barber Pole 3D Assembly
+          const poleRoot = new THREE.Group();
+          poleRoot.rotation.set(0.08, 0.22, isMobile ? 0 : -0.18); // Iconic editorial tilt from post-01
+          scene.add(poleRoot);
+
+          const chromeMat = new THREE.MeshStandardMaterial({
+            color: 0xe8e8ec,
+            metalness: 0.94,
+            roughness: 0.14,
+          });
+
+          const darkSteelMat = new THREE.MeshStandardMaterial({
+            color: 0x18181b,
+            metalness: 0.86,
+            roughness: 0.28,
+          });
+
+          // 1. Inner Rotating Striped Core
+          const stripeTex = createMonochromeStripeTexture();
+          const innerGeo = new THREE.CylinderGeometry(0.66, 0.66, 2.78, 56, 1, true);
+          const innerMat = new THREE.MeshStandardMaterial({
+            map: stripeTex,
+            roughness: 0.26,
+            metalness: 0.08,
+          });
+          const innerCylinder = new THREE.Mesh(innerGeo, innerMat);
+          poleRoot.add(innerCylinder);
+
+          // 2. Outer Transparent Glass Cylinder with Clearcoat Reflections
+          const glassGeo = new THREE.CylinderGeometry(0.73, 0.73, 2.86, 56, 1, true);
+          const glassMat = new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0.18,
+            roughness: 0.05,
+            metalness: 0.12,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.04,
+            reflectivity: 1.0,
+            depthWrite: false,
+          });
+          const glassCylinder = new THREE.Mesh(glassGeo, glassMat);
+          poleRoot.add(glassCylinder);
+
+          // 3. Sculpted Brushed Chrome Caps, Flanges & Double Torus Collars
+          function buildCap(sign) {
+            const cap = new THREE.Group();
+            const yBase = sign * 1.43;
+
+            // Inner dark gasket ring
+            const gasket = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.75, 0.75, 0.10, 48),
+              darkSteelMat
+            );
+            gasket.position.y = yBase;
+            cap.add(gasket);
+
+            // Wide chrome lip collar
+            const lip = new THREE.Mesh(
+              new THREE.TorusGeometry(0.78, 0.095, 24, 64),
+              chromeMat
+            );
+            lip.rotation.x = Math.PI / 2;
+            lip.position.y = yBase + sign * 0.09;
+            cap.add(lip);
+
+            // Secondary precision collar
+            const subLip = new THREE.Mesh(
+              new THREE.TorusGeometry(0.74, 0.055, 20, 64),
+              chromeMat
+            );
+            subLip.rotation.x = Math.PI / 2;
+            subLip.position.y = yBase + sign * 0.19;
+            cap.add(subLip);
+
+            // Hemispherical brushed chrome dome
+            const dome = new THREE.Mesh(
+              new THREE.SphereGeometry(0.71, 48, 28, 0, Math.PI * 2, sign > 0 ? 0 : Math.PI / 2, Math.PI / 2),
+              chromeMat
+            );
+            dome.position.y = yBase + sign * 0.19;
+            cap.add(dome);
+
+            // Machined finial tip
+            const tip = new THREE.Mesh(
+              new THREE.SphereGeometry(0.11, 24, 16),
+              chromeMat
+            );
+            tip.position.y = yBase + sign * 0.92;
+            cap.add(tip);
+
+            return cap;
+          }
+
+          poleRoot.add(buildCap(1));
+          poleRoot.add(buildCap(-1));
+
+          // 4. Subtle Orbital Silver Particles
+          const particleCount = isMobile ? 130 : 380;
+          const pPositions = new Float32Array(particleCount * 3);
+          for (let i = 0; i < particleCount; i++) {
+            const angle = Math.random() * Math.PI * 2;
+            const radius = 1.45 + Math.random() * 2.15;
+            const y = (Math.random() - 0.5) * 4.8;
+            pPositions[i * 3] = Math.cos(angle) * radius;
+            pPositions[i * 3 + 1] = y;
+            pPositions[i * 3 + 2] = Math.sin(angle) * radius - 0.3;
+          }
+
+          // Soft circular point sprite
+          const spriteC = document.createElement("canvas");
+          spriteC.width = 64;
+          spriteC.height = 64;
+          const sCtx = spriteC.getContext("2d");
+          const grad = sCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
+          grad.addColorStop(0, "rgba(255,255,255,1)");
+          grad.addColorStop(0.45, "rgba(212,212,216,0.45)");
+          grad.addColorStop(1, "rgba(255,255,255,0)");
+          sCtx.fillStyle = grad;
+          sCtx.fillRect(0, 0, 64, 64);
+
+          const particleGeo = new THREE.BufferGeometry();
+          particleGeo.setAttribute("position", new THREE.BufferAttribute(pPositions, 3));
+          const particleMat = new THREE.PointsMaterial({
+            size: isMobile ? 0.075 : 0.068,
+            map: new THREE.CanvasTexture(spriteC),
+            transparent: true,
+            opacity: 0.48,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            color: 0xe4e4e7,
+          });
+          const particles = new THREE.Points(particleGeo, particleMat);
+          scene.add(particles);
+
+          // Resize handling
+          function resize() {
+            isMobile = window.innerWidth < 768;
+            camera.position.z = isMobile ? 8.8 : 8.1;
+            poleRoot.rotation.z = isMobile ? 0 : -0.18;
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2));
+            const rect = stage.getBoundingClientRect();
+            const w = Math.max(1, Math.floor(rect.width));
+            const h = Math.max(1, Math.floor(rect.height));
+            camera.aspect = w / h;
+            camera.updateProjectionMatrix();
+            renderer.setSize(w, h, false);
+          }
+
+          resize();
+          const resizeObs = new ResizeObserver(resize);
+          resizeObs.observe(stage);
+
+          // Pointer & Scroll Reactivity
+          let targetPointerX = 0;
+          let targetPointerY = 0;
+          let curPointerX = 0;
+          let curPointerY = 0;
+          let scrollBoost = 0;
+          let lastScrollY = window.scrollY;
+
+          if (window.matchMedia("(pointer: fine)").matches) {
+            window.addEventListener(
+              "pointermove",
+              (e) => {
+                targetPointerX = (e.clientX / window.innerWidth) * 2 - 1;
+                targetPointerY = (e.clientY / window.innerHeight) * 2 - 1;
+              },
+              { passive: true }
+            );
+          }
+
+          window.addEventListener(
+            "scroll",
+            () => {
+              const dy = Math.abs(window.scrollY - lastScrollY);
+              lastScrollY = window.scrollY;
+              scrollBoost = Math.min(2.2, scrollBoost + dy * 0.008);
+            },
+            { passive: true }
+          );
+
+          let dragStart = null;
+          let dragRotation = 0;
+          canvas.addEventListener("pointerdown", (e) => { dragStart = e.clientX; });
+          canvas.addEventListener("pointermove", (e) => {
+            if (dragStart === null) return;
+            dragRotation += (e.clientX - dragStart) * 0.008;
+            dragStart = e.clientX;
+          }, { passive: true });
+          const stopDrag = () => { dragStart = null; };
+          window.addEventListener("pointerup", stopDrag);
+          canvas.addEventListener("pointercancel", stopDrag);
+
+          // Pause loop offscreen & when tab hidden
+          let isHeroVisible = true;
+          let isDocVisible = !document.hidden;
+          let rafId = null;
+
+          const clock = new THREE.Clock();
+
+          function renderFrame() {
+            const dt = Math.min(clock.getDelta(), 0.05);
+            const elapsed = clock.elapsedTime;
+
+            scrollBoost *= 0.92;
+            curPointerX += (targetPointerX - curPointerX) * 0.06;
+            curPointerY += (targetPointerY - curPointerY) * 0.06;
+
+            // Continuous Barber Pole spiral motion
+            const spinSpeed = 0.28 + scrollBoost * 0.45;
+            stripeTex.offset.y -= dt * spinSpeed;
+            innerCylinder.rotation.y += dt * (0.24 + scrollBoost * 0.35);
+
+            // Subtle floating + pointer-driven tilt
+            poleRoot.position.y = Math.sin(elapsed * 1.15) * 0.08 - Math.min(window.scrollY, 400) * 0.00055;
+            poleRoot.rotation.y = 0.22 + Math.sin(elapsed * 0.2) * 0.14 + curPointerX * 0.24 + dragRotation;
+            poleRoot.rotation.x = 0.08 + curPointerY * 0.10;
+            poleRoot.rotation.z = isMobile ? 0 : -0.18;
+
+            // Rim light subtly glides with pointer
+            rimLight.position.x = -3.8 + curPointerX * 2.4;
+            rimLight.position.y = 2.4 - curPointerY * 1.6;
+
+            // Particles drift gently in orbit
+            particles.rotation.y = elapsed * 0.055 + curPointerX * 0.12;
+            particles.rotation.x = curPointerY * 0.05;
+
+            renderer.render(scene, camera);
+          }
+
+          function loop() {
+            if (!isHeroVisible || !isDocVisible) {
+              rafId = null;
+              return;
+            }
+            renderFrame();
+            rafId = requestAnimationFrame(loop);
+          }
+
+          function ensureLoop() {
+            if (isHeroVisible && isDocVisible && rafId === null) {
+              clock.getDelta();
+              rafId = requestAnimationFrame(loop);
+            }
+          }
+
+          const io = new IntersectionObserver(
+            (entries) => {
+              isHeroVisible = entries[0].isIntersecting;
+              if (isHeroVisible) ensureLoop();
+            },
+            { threshold: 0.02 }
+          );
+          io.observe(stage);
+
+          document.addEventListener("visibilitychange", () => {
+            isDocVisible = !document.hidden;
+            if (isDocVisible) ensureLoop();
+          });
+
+          // Render first crisp frame immediately & reveal WebGL canvas cleanly
+          renderFrame();
+          stage.classList.add("webgl-live");
+          window.__minimal3dStatus = "webgl-active";
+          ensureLoop();
+        } catch (err) {
+          // Graceful static chrome fallback remains visible; no uncaught error
+          window.__minimal3dStatus = "webgl-fallback:" + (err && err.message ? err.message : "unknown");
+        }
+      })();
+    }
+  </script>
+</body>
+</html>
