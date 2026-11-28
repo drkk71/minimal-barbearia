@@ -1,0 +1,22 @@
+export type Service = { serviceId: string; name: string; category: string; durationMinutes: number; basePriceCents: number; priceCents: number; promotionTitle: string | null };
+export type Barber = { id: string; slug: string; displayName: string; avatarUrl: string | null };
+export type Slot = { startAt: string; endAt: string; time: string; barberIds: string[] };
+export type Availability = { slots: Slot[]; quote: { lines: Service[]; totalPriceCents: number; totalDurationMinutes: number } };
+export type ClientPackage = { id: string; remainingCredits: number; totalCredits: number; expiresAt: string; status: string; package: { name: string; serviceId: string } };
+export type Appointment = { id: string; clientId: string | null; startAt: string; endAt: string; totalDurationMinutes: number; totalPriceCents: number; status: string; clientPackageId: string | null; barberId: string; barber: { id: string; displayName: string }; services: { serviceId: string; serviceNameSnapshot: string }[] };
+export class ApiError extends Error {
+  constructor(public code: string, message: string, public issues: { path: string; message: string }[] = []) { super(message); }
+}
+export async function api<T>(url: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  const response = await fetch(url, { method: body === undefined ? "GET" : "POST", cache: "no-store", signal,
+    ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }) });
+  const data = await response.json();
+  if (!response.ok) throw new ApiError(data.error?.code ?? "NETWORK_ERROR", data.error?.message ?? "Não foi possível concluir. Tente novamente.", data.error?.issues);
+  return data as T;
+}
+export const money = (cents: number) => new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format(cents / 100);
+export const localDate = (date = new Date()) => new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(date);
+export const dateTime = (value: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "full", timeStyle: "short" }).format(new Date(value));
+export const shortDate = (value: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short" }).format(new Date(value));
+export const errorMessage = (error: unknown) => error instanceof Error ? error.message : "Não foi possível conectar. Tente novamente.";
+export const DRAFT_KEY = "minimal.booking.v1";
