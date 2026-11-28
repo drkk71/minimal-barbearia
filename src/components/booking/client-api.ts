@@ -1,4 +1,5 @@
-export type Service = { serviceId: string; name: string; category: string; durationMinutes: number; basePriceCents: number; priceCents: number; promotionTitle: string | null };
+export type Service = { serviceId: string; name: string; category: string; durationMinutes: number; basePriceCents: number; priceCents: number; promotionTitle: string | null;
+  promotions?: { id: string; title: string; daysOfWeek: number[]; promoPriceCents: number; startsAt: string; endsAt: string; showOnLanding: boolean }[] };
 export type Barber = { id: string; slug: string; displayName: string; avatarUrl: string | null };
 export type Slot = { startAt: string; endAt: string; time: string; barberIds: string[] };
 export type Availability = { slots: Slot[]; quote: { lines: Service[]; totalPriceCents: number; totalDurationMinutes: number } };

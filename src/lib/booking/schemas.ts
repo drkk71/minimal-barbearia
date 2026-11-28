@@ -61,11 +61,12 @@ const promotionShape = z.object({
   title: z.string().trim().min(2).max(80), description: optionalText(500), serviceId: id,
   discountType: z.enum(["FIXED_PRICE", "PERCENT"]), discountValue: z.number().int().min(0).max(10_000_000),
   startsAt: instant, endsAt: instant, isActive: z.boolean().optional(), showOnLanding: z.boolean().optional(),
+  daysOfWeek: z.array(z.number().int().min(0).max(6)).max(7).default([]),
 }).strict();
 export const promotionBody = promotionShape
   .refine((p) => p.endsAt > p.startsAt, { message: "A promoção deve terminar depois de começar.", path: ["endsAt"] })
   .refine((p) => p.discountType !== "PERCENT" || p.discountValue <= 100, { message: "Percentual máximo é 100.", path: ["discountValue"] });
-export const promotionUpdateBody = promotionShape.partial().strict();
+export const promotionUpdateBody = promotionShape.partial().extend({ daysOfWeek: z.array(z.number().int().min(0).max(6)).max(7).optional() }).strict();
 
 export const packageBody = z.object({
   name: z.string().trim().min(2).max(80), description: optionalText(500), priceCents: money,

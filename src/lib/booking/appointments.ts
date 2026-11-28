@@ -82,7 +82,7 @@ export async function createAppointment(actor: Actor, input: CreateAppointmentIn
     const settings = await getShopSettings(tx);
     if (clientId && clientId !== actor.id && !(await tx.user.findUnique({ where: { id: clientId }, select: { id: true } })))
       throw new BookingError("NOT_FOUND", "Cliente não encontrado.");
-    const quote = await quoteServices(input.serviceIds, now, tx);
+    const quote = await quoteServices(tx, input.serviceIds, input.startAt, now);
     const startAt = input.startAt;
     const endAt = new Date(startAt.getTime() + quote.totalDurationMinutes * MINUTE_MS);
     assertBookableStart(startAt, now, settings.minBookingLeadMinutes);

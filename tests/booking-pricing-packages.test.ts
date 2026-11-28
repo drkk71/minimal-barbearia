@@ -4,6 +4,7 @@ import { cancelAppointment, createAppointment, rescheduleAppointment, updateAppo
 import { activateClientPackage, adjustClientPackage, listClientPackages } from "../src/lib/booking/packages";
 import { applyDiscount, isPromotionActive, listCatalog, quoteServices } from "../src/lib/booking/pricing";
 import { DAY_MS } from "../src/lib/booking/time";
+import { promotionBody, promotionUpdateBody } from "../src/lib/booking/schemas";
 import { at, cleanupTestData, createClient, packageId, seedActors, serviceIds, settled, TEST_PROMO_PREFIX } from "./helpers/fixtures";
 
 const NOW = new Date("2099-01-01T00:00:00Z");
@@ -54,7 +55,7 @@ describe("promotions — FIXED_PRICE and PERCENT, only while active", () => {
     expect(quote.totalDurationMinutes).toBe(90);
     expect((await quoteServices([corte, barba], new Date("2099-02-15T00:00:00Z"))).totalPriceCents).toBe(6000);
     expect((await listCatalog(during)).find((s) => s.name === "Corte")?.priceCents).toBe(2500);
-    expect((await listCatalog(new Date())).find((s) => s.name === "Corte")?.priceCents).toBe(3500); // real "now": untouched
+    expect((await listCatalog(at("2026-11-26", "10:00"))).find((s) => s.name === "Corte")?.priceCents).toBe(3500); // Thursday: no recurring offer
 
     // The booking snapshot freezes the price charged at booking time.
     const { actor } = await createClient("promo");
@@ -158,7 +159,7 @@ describe("packages — activation, atomic consumption, refund, expiry and audit 
       .rejects.toMatchObject({ code: "PACKAGE_EXPIRED" }); // validity ends (2099-01-31) before the chosen start
     // Package covers its own line; extra services are charged normally.
     const mixed = await createAppointment(owner.actor, { barberId: ctx.thiago.id, serviceIds: [corte, barba], startAt: at("2099-01-07", "10:00"), clientPackageId: barbas.id }, NOW);
-    expect(mixed.totalPriceCents).toBe(3500);
+    expect(mixed.totalPriceCents).toBe(3000); // Wednesday: the additional Corte receives its recurring discount
     expect((await credits(barbas.id)).remainingCredits).toBe(3);
   });
 
@@ -193,5 +194,55 @@ describe("packages — activation, atomic consumption, refund, expiry and audit 
     const logs = await prisma.packageUsageLog.findMany({ where: { clientPackageId: pkg.id }, orderBy: { createdAt: "asc" } });
     expect(logs.map((l) => [l.delta, l.reason, l.actorUserId])).toEqual([
       [4, "Ativação presencial do pacote", ctx.admin.id], [-4, "abatido no balcão", ctx.admin.id], [2, "estorno manual", ctx.admin.id]]);
+  });
+});
+
+
+describe("official recurring promotion — appointment day in São Paulo", () => {
+  it("validates weekday input and keeps omitted PATCH days unchanged", () => {
+    const body = { title: "Oferta", serviceId: "s", discountType: "FIXED_PRICE", discountValue: 3000,
+      startsAt: "2025-01-01T00:00:00Z", endsAt: "2099-12-31T23:59:59Z" };
+    expect(promotionBody.parse(body).daysOfWeek).toEqual([]);
+    expect(promotionBody.parse({ ...body, daysOfWeek: [1, 2, 3] }).daysOfWeek).toEqual([1, 2, 3]);
+    for (const daysOfWeek of [[-1], [7], [1.5], ["1"]]) expect(promotionBody.safeParse({ ...body, daysOfWeek }).success).toBe(false);
+    expect(promotionUpdateBody.parse({ title: "Atualizada" })).not.toHaveProperty("daysOfWeek");
+    expect(promotionUpdateBody.parse({ daysOfWeek: [] })).toEqual({ daysOfWeek: [] });
+  });
+  it("publishes all five recurring offer summaries and leaves the other thirteen services untouched", async () => {
+    const catalog = await listCatalog(at("2099-03-05", "08:00"));
+    const eligible = catalog.filter(service => service.promotions.some(p => p.daysOfWeek.length));
+    expect(eligible).toHaveLength(5);
+    for (const service of eligible) expect(service.promotions.find(p => p.daysOfWeek.length)).toMatchObject({
+      daysOfWeek: [1, 2, 3], promoPriceCents: service.basePriceCents - 500,
+    });
+    expect(catalog.filter(service => !service.promotions.length)).toHaveLength(13);
+  });
+  const names = ["Corte", "Corte e Barba", "Corte, Barba e Sobrancelha", "Corte e Sobrancelha", "Barba", "Pezinho"];
+  for (const [day, date] of ["2099-03-02", "2099-03-03", "2099-03-04", "2099-03-05", "2099-03-06", "2099-03-07"].entries()) {
+    it(`quotes and persists every service on weekday ${day + 1}`, async () => {
+      const ids = await serviceIds(...names);
+      const expected = day < 3 ? [3000, 5000, 5500, 3800, 2000, 1500] : [3500, 5500, 6000, 4300, 2500, 1500];
+      const startAt = at(date, "08:00");
+      const quote = await quoteServices(prisma, ids, startAt, NOW);
+      expect(quote.lines.map(l => l.priceCents)).toEqual(expected);
+      const { actor } = await createClient(`recurring-${day}`);
+      for (const [i, serviceId] of ids.entries()) {
+        const appointment = await createAppointment(actor, { barberId: ctx.gustavo.id, serviceIds: [serviceId], startAt: at(date, `${String(8 + i).padStart(2, "0")}:00`) }, NOW);
+        expect(appointment.totalPriceCents).toBe(expected[i]);
+        expect(appointment.services[0].priceCentsSnapshot).toBe(expected[i]);
+      }
+    });
+  }
+  it("uses São Paulo weekday at UTC midnight and preserves unrestricted immediate windows", async () => {
+    const p = { id: "recurring", title: "t", discountType: "FIXED_PRICE" as const, discountValue: 3000,
+      daysOfWeek: [1, 2, 3], isActive: true, startsAt: new Date("2025-01-01Z"), endsAt: new Date("2099-12-31Z") };
+    expect(isPromotionActive(p, new Date("2099-03-05T02:59:59Z"))).toBe(true);
+    expect(isPromotionActive(p, new Date("2099-03-05T03:00:00Z"))).toBe(false);
+    expect(isPromotionActive({ ...p, daysOfWeek: [] }, new Date("2099-03-05T03:00:00Z"))).toBe(true);
+    expect(isPromotionActive(p, new Date("2100-01-01Z"))).toBe(false);
+    const [corte] = await serviceIds("Corte");
+    await prisma.promotion.create({ data: { title: `${TEST_PROMO_PREFIX} immediate separate clock`, serviceId: corte,
+      discountType: "FIXED_PRICE", discountValue: 1000, startsAt: NOW, endsAt: new Date("2099-01-02Z") } });
+    expect((await quoteServices(prisma, [corte], at("2099-03-05", "08:00"), NOW)).totalPriceCents).toBe(1000);
   });
 });

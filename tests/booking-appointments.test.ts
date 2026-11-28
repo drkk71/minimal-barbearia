@@ -69,10 +69,10 @@ describe("anti double-booking — real concurrency on PostgreSQL", () => {
     const [corte, barba, pezinho] = await serviceIds("Corte", "Barba", "Pezinho");
     const appt = await createAppointment(actor, { barberId: ctx.gustavo.id, serviceIds: [corte, barba, pezinho], startAt: at("2099-04-08", "08:00") }, NOW);
     expect(appt.totalDurationMinutes).toBe(75);
-    expect(appt.totalPriceCents).toBe(7500);
+    expect(appt.totalPriceCents).toBe(6500); // Wednesday: the two main services each receive R$ 5 off
     expect(appt.endAt.toISOString()).toBe(at("2099-04-08", "09:15").toISOString());
     expect(appt.services.map((s) => [s.serviceNameSnapshot, s.priceCentsSnapshot, s.durationMinutesSnapshot]).sort())
-      .toEqual([["Barba", 2500, 30], ["Corte", 3500, 30], ["Pezinho", 1500, 15]]);
+      .toEqual([["Barba", 2000, 30], ["Corte", 3000, 30], ["Pezinho", 1500, 15]]);
     expect(appt.clientId).toBe(actor.id);
     expect(appt.createdBy).toBe(actor.id);
   });

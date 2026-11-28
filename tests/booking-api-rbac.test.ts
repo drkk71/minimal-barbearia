@@ -61,7 +61,8 @@ describe("public booking endpoints (no login barrier before choosing)", () => {
     const res = await call(availabilityRoute.GET, req(`/api/availability?date=2099-06-01&barber=any&services=${corte},${barba}`));
     expect(res.status).toBe(200);
     expect(res.body.durationMinutes).toBe(60);
-    expect(res.body.quote.totalPriceCents).toBe(6000);
+    expect(res.body.quote.totalPriceCents).toBe(5000); // Monday: Corte 3000 + Barba 2000
+    expect(res.body.quote.lines.map((line: { priceCents: number }) => line.priceCents)).toEqual([3000, 2000]);
     expect(res.body.timezone).toBe("America/Sao_Paulo");
     expect(res.body.slots[0]).toMatchObject({ time: "08:00" });
     const bad = await call(availabilityRoute.GET, req("/api/availability?date=2099-02-30&services=x"));

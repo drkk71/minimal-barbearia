@@ -147,6 +147,7 @@ model Promotion {
   serviceId String
   discountType DiscountType
   discountValue Int
+  daysOfWeek Int[] @default([])
   startsAt DateTime @db.Timestamptz(3)
   endsAt DateTime @db.Timestamptz(3)
   isActive Boolean @default(true)

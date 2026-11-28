@@ -34,9 +34,10 @@ export async function updateService(actor: Actor, id: string, input: Partial<Ser
 
 // ---------- promotions ----------
 export type PromotionInput = { title: string; description?: string | null; serviceId: string; discountType: DiscountType;
-  discountValue: number; startsAt: Date; endsAt: Date; isActive?: boolean; showOnLanding?: boolean };
+  discountValue: number; startsAt: Date; endsAt: Date; isActive?: boolean; showOnLanding?: boolean; daysOfWeek?: number[] };
 
 function assertPromotion(p: Partial<PromotionInput>) {
+  if (p.daysOfWeek?.some(day => !Number.isInteger(day) || day < 0 || day > 6)) throw new BookingError("INVALID_INPUT", "Dias da semana devem estar entre 0 e 6.");
   if (p.startsAt && p.endsAt && p.endsAt.getTime() <= p.startsAt.getTime()) throw new BookingError("INVALID_INPUT", "A promoção deve terminar depois de começar.");
   if (p.discountType === "PERCENT" && p.discountValue != null && p.discountValue > 100) throw new BookingError("INVALID_INPUT", "Desconto percentual máximo é 100.");
 }

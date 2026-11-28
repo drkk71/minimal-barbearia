@@ -48,6 +48,18 @@ async function main() {
       create: { email: "cliente@minimal.test", name: "Cliente de teste", role: "CLIENT", passwordHash } });
     for (const [sortOrder, [name, priceCents, durationMinutes, category]] of services.entries())
       await tx.service.upsert({ where: { name }, update: {}, create: { name, priceCents, durationMinutes, category, sortOrder } });
+    const recurring: [string, number][] = [["Corte", 3000], ["Corte e Barba", 5000],
+      ["Corte, Barba e Sobrancelha", 5500], ["Corte e Sobrancelha", 3800], ["Barba", 2000]];
+    for (const [name, discountValue] of recurring) {
+      const service = await tx.service.findUniqueOrThrow({ where: { name } });
+      const title = `Seg a Qua · ${name}`;
+      const data = { title, serviceId: service.id, discountType: "FIXED_PRICE" as const, discountValue,
+        daysOfWeek: [1, 2, 3], isActive: true, showOnLanding: true,
+        startsAt: new Date("2025-01-01T00:00:00Z"), endsAt: new Date("2099-12-31T23:59:59Z") };
+      const existing = await tx.promotion.findFirst({ where: { title }, orderBy: { id: "asc" } });
+      if (existing) await tx.promotion.update({ where: { id: existing.id }, data });
+      else await tx.promotion.create({ data });
+    }
     const packages: [string, number, string][] = [
       ["4x Cortes e Barba", 15000, "Corte e Barba"], ["Pacote 4 Cortes", 10000, "Corte"], ["Pacote 4 Barbas", 7000, "Barba"],
     ];
@@ -65,6 +77,6 @@ async function main() {
       notes: "Pacote de demonstração local", usageLogs: { create: { delta: 4, reason: "Ativação presencial de demonstração", actorUserId: admin.id } },
     } });
   }, { timeout: 30000 });
-  console.log("Seed complete: 18 services, 3 packages, 2 barbers, 1 test client.");
+  console.log("Seed complete: 18 services, 5 recurring promotions, 3 packages, 2 barbers, 1 test client.");
 }
 main().catch((error: unknown) => { console.error(error); process.exitCode = 1; }).finally(() => prisma.$disconnect());

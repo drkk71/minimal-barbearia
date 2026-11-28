@@ -8,6 +8,22 @@ async function main() {
     workingHours: await prisma.workingHours.count(), users: await prisma.user.count(),
   };
   assert.deepEqual(counts, { services: 18, packages: 3, barbers: 2, settings: 1, workingHours: 14, users: 3 });
+  const offers = await prisma.promotion.findMany({ include: { service: true } });
+  assert.equal(offers.length, 5, "Only the five official promotions are seeded");
+  const expected = new Map([["Corte", 3000], ["Corte e Barba", 5000], ["Corte, Barba e Sobrancelha", 5500], ["Corte e Sobrancelha", 3800], ["Barba", 2000]]);
+  for (const offer of offers) {
+    assert.equal(offer.title, `Seg a Qua · ${offer.service.name}`);
+    assert.equal(offer.discountValue, expected.get(offer.service.name));
+    assert.equal(offer.service.priceCents - offer.discountValue, 500);
+    assert.equal(offer.discountType, "FIXED_PRICE");
+    assert.deepEqual(offer.daysOfWeek, [1, 2, 3]);
+    assert.equal(offer.isActive && offer.showOnLanding, true);
+    assert.equal(offer.startsAt.toISOString(), "2025-01-01T00:00:00.000Z");
+    assert.equal(offer.endsAt.toISOString(), "2099-12-31T23:59:59.000Z");
+    expected.delete(offer.service.name);
+  }
+  assert.equal(expected.size, 0);
+  assert.equal(await prisma.service.count({ where: { promotions: { none: {} } } }), 13);
   for (const slug of ["thiago", "gustavo"]) {
     const barber = await prisma.barberProfile.findUniqueOrThrow({ where: { slug }, include: { workingHours: true } });
     assert.equal(barber.workingHours.length, 7);

@@ -68,6 +68,69 @@ test("escolhe serviços sem barreira de login", async ({ page }) => {
   await quality(page);
 });
 
+test("preço acompanha a visita de segunda e quinta, inclusive após recarregar", async ({ page }, testInfo) => {
+  const errors: string[] = [];
+  page.on("pageerror", error => errors.push(error.message));
+  page.on("console", message => { if (message.type() === "error") errors.push(message.text()); });
+  await page.goto("/agendar?barber=thiago");
+  const corte = page.getByRole("button", { name: "Selecionar Corte", exact: true });
+  await expect(corte).toContainText("Seg a Qua · -R$ 5");
+  await expect(corte).toContainText("R$ 35,00");
+  await expect(corte).toContainText("R$ 30,00");
+  await expect(page.getByText("Seg a Qua · -R$ 5", { exact: true })).toHaveCount(5);
+  await expect(page.getByRole("button", { name: "Selecionar Pezinho", exact: true })).not.toContainText("Seg a Qua");
+  await quality(page);
+  await page.screenshot({ path: testInfo.outputPath("promocao-catalogo.png"), fullPage: true });
+  await corte.click();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
+  const prices = page.getByRole("region", { name: "Valores para a data escolhida" });
+  for (const [date, discounted] of [["2099-09-07", true], ["2099-09-10", false]] as const) {
+    await page.getByLabel("Data do atendimento").fill(date);
+    await expect(prices).toContainText(discounted ? "R$ 30,00" : "R$ 35,00");
+    await expect(prices.locator("del")).toHaveCount(discounted ? 1 : 0);
+    if (discounted) await expect(prices).toContainText("Economize R$ 5,00");
+    await page.getByRole("button", { name: "08:00", exact: true }).click();
+    await quality(page);
+    await page.screenshot({ path: testInfo.outputPath(`promocao-${discounted ? "segunda" : "quinta"}.png`), fullPage: true });
+    await page.getByRole("button", { name: "Continuar", exact: true }).click();
+    await expect(prices).toContainText(discounted ? "R$ 30,00" : "R$ 35,00");
+    await page.reload();
+    await expect(prices).toContainText(discounted ? "R$ 30,00" : "R$ 35,00");
+    await expect(prices.locator("del")).toHaveCount(discounted ? 1 : 0);
+    await page.getByRole("button", { name: "Voltar", exact: true }).click();
+  }
+  expect(errors).toEqual([]);
+});
+
+test("painel permite editar os dias da promoção recorrente", async ({ page }, testInfo) => {
+  const offer = await db.promotion.findFirstOrThrow({ where: { title: "Seg a Qua · Corte" } });
+  try {
+    const csrf = await (await page.request.get("/api/auth/csrf")).json();
+    await page.request.post("/api/auth/callback/credentials", { form: { csrfToken: csrf.csrfToken, email: "thiago@minimal.test", password: "Minimal@2026" }, headers: { "X-Auth-Return-Redirect": "1" } });
+    await page.goto("/painel");
+    await page.getByRole("button", { name: "Promoções", exact: true }).click();
+    const detail = page.locator("details").filter({ has: page.locator("summary strong", { hasText: /^Seg a Qua · Corte$/ }) });
+    await detail.locator("summary").click();
+    for (const day of ["Segunda", "Terça", "Quarta"]) await expect(detail.getByRole("checkbox", { name: day, exact: true })).toBeChecked();
+    for (const day of ["Domingo", "Quinta", "Sexta", "Sábado"]) await expect(detail.getByRole("checkbox", { name: day, exact: true })).not.toBeChecked();
+    await quality(page);
+    await page.screenshot({ path: testInfo.outputPath("promocao-painel-dias.png"), fullPage: true });
+    await detail.getByRole("checkbox", { name: "Quarta", exact: true }).uncheck();
+    await detail.getByRole("checkbox", { name: "Quinta", exact: true }).check();
+    await detail.getByRole("button", { name: "Salvar alterações", exact: true }).click();
+    await expect.poll(async () => (await db.promotion.findUniqueOrThrow({ where: { id: offer.id } })).daysOfWeek).toEqual([1, 2, 4]);
+    await page.reload();
+    await page.getByRole("button", { name: "Promoções", exact: true }).click();
+    await detail.locator("summary").click();
+    await expect(detail.getByRole("checkbox", { name: "Quinta", exact: true })).toBeChecked();
+    await expect(detail.getByRole("checkbox", { name: "Quarta", exact: true })).not.toBeChecked();
+  } finally {
+    const { id, ...original } = offer;
+    await db.promotion.update({ where: { id }, data: original });
+  }
+});
+
 test("cliente cria conta, usa pacote, confirma, baixa calendário, remarca e cancela", async ({ page }, testInfo) => {
   test.setTimeout(90_000);
   const errors: string[] = [];
