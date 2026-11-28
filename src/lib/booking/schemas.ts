@@ -82,7 +82,7 @@ export const clientPackagesQuery = z.object({ clientId: id.optional(), status: z
 export const barberBody = z.object({
   name: z.string().trim().min(2).max(120), email: z.email(), password: z.string().min(8).max(128), phone: optionalText(30),
   displayName: z.string().trim().min(2).max(60), slug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, "Slug em minúsculas com hífens."),
-  bio: optionalText(500),
+  bio: optionalText(500), avatarUrl: optionalText(500),
 }).strict();
 export const barberUpdateBody = z.object({
   displayName: z.string().trim().min(2).max(60).optional(), bio: optionalText(500), avatarUrl: optionalText(500),

@@ -23,17 +23,18 @@ test.afterEach(async () => {
   } finally {await cleanup.$disconnect();}
 });
 
-async function login(page: Page, user: string) {
+async function login(page: Page, user: string, password = "Minimal@2026") {
   await page.goto("/entrar?callbackUrl=/painel");
   await page.getByLabel("E-mail",{ exact:true }).fill(`${user}@minimal.test`);
-  await page.getByLabel("Senha",{ exact:true }).fill("Minimal@2026");
+  await page.getByLabel("Senha",{ exact:true }).fill(password);
   await page.getByRole("button",{ name:"Entrar e continuar" }).click();
   await expect(page).toHaveURL(/\/painel$/);
 }
 async function quality(page: Page, info: TestInfo, name: string) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  expect(await page.locator("header a").first().evaluate(e => getComputedStyle(e).flexDirection)).toBe("column");
   expect(await page.locator("main *").evaluateAll(elements => elements.filter(e => getComputedStyle(e).opacity === "0" && getComputedStyle(e).display !== "none").map(e => e.tagName))).toEqual([]);
-  const buttons = page.getByRole("button");
+  const buttons = page.locator("main").getByRole("button");
   for (const button of await buttons.all()) {
     if (!await button.isVisible()) continue;
     const box = await button.boundingBox(); expect(box!.height).toBeGreaterThanOrEqual(44); expect(box!.width).toBeGreaterThanOrEqual(44);
@@ -256,6 +257,8 @@ test("admin cadastra equipe, edita escala com pausa nula e gerencia dia inteiro"
   test.setTimeout(90000);
   const suffix=`f4-equipe-${info.project.name}-${Date.now()}`;
   cleanupNames.push(suffix);
+  const errors:string[]=[];
+  page.on("pageerror",e=>errors.push(e.message));
   try {
     await login(page,"thiago");
     await page.getByRole("button",{name:"Equipe & Config",exact:true}).click();
@@ -266,6 +269,7 @@ test("admin cadastra equipe, edita escala com pausa nula e gerencia dia inteiro"
     await form.getByLabel("Senha inicial").fill("TesteEquipe@2026");
     await form.getByLabel("Nome exibido").fill(suffix);
     await form.getByLabel("Identificador (slug)").fill(suffix);
+    await expect(form.getByLabel("Foto (URL opcional)")).toBeVisible();
     await form.getByRole("button",{name:"Cadastrar barbeiro",exact:true}).click();
     await expect(page.locator("summary strong",{hasText:suffix})).toBeVisible();
     const barber=await db.barberProfile.findUniqueOrThrow({where:{slug:suffix},include:{user:true}});
@@ -286,12 +290,66 @@ test("admin cadastra equipe, edita escala com pausa nula e gerencia dia inteiro"
     await quality(page,info,"admin-escala");
     await page.getByRole("button",{name:"Remover bloqueio",exact:true}).click();
     await expect(page.getByRole("button",{name:"Remover bloqueio",exact:true})).toHaveCount(0);
+    // The newly hired professional is immediately bookable without a portrait upload.
+    await page.evaluate(() => sessionStorage.clear());
+    await page.goto("/agendar");
+    await page.getByRole("button",{name:"Selecionar Corte",exact:true}).click();
+    await page.getByRole("button",{name:"Continuar",exact:true}).click();
+    const newBarber=page.getByRole("button").filter({has:page.getByText(suffix,{exact:true})});
+    const portrait=newBarber.getByRole("img",{name:`Monograma de ${suffix}`});
+    await expect(portrait).toBeVisible();
+    await expect(portrait).toHaveText("FE");
+    await expect(newBarber.locator("img")).toHaveCount(0);
+    for (const image of await page.locator("img:visible").all()) {
+      await expect.poll(() => image.evaluate(img => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    }
+    await quality(page,info,"novo-barbeiro-monograma");
+    await newBarber.click();
+    await page.getByRole("button",{name:"Continuar",exact:true}).click();
+    await page.getByLabel("Data do atendimento").fill("2099-10-12");
+    await expect(page.getByRole("button",{name:"09:00",exact:true})).toBeVisible();
+    const catalog=await (await page.request.get("/api/services")).json();
+    const service=catalog.services.find((s:{name:string}) => s.name === "Corte");
+    const availability=await (await page.request.get(`/api/availability?date=2099-10-12&barber=${barber.id}&services=${service.serviceId}`)).json();
+    expect(availability.slots.some((slot:{barberIds:string[]}) => slot.barberIds.includes(barber.id))).toBe(true);
+
+    // Use a fresh session: the hire must authenticate with the credentials entered by Thiago.
+    await page.context().clearCookies();
+    await login(page,suffix,"TesteEquipe@2026");
+    await expect(page.getByRole("navigation",{name:"Seções do painel"}).getByRole("button")).toHaveText(["Minha Agenda","Meus Horários"]);
+    await expect(page.getByLabel("Filtrar barbeiro")).toHaveCount(0);
+    await page.getByRole("button",{name:"Meus Horários",exact:true}).click();
+    await expect(page.getByLabel("Barbeiro da escala")).toHaveCount(0);
+    await page.getByLabel("Data do extra",{exact:true}).fill("2099-10-04");
+    await page.getByLabel("Início do extra",{exact:true}).fill("10:00");
+    await page.getByLabel("Fim do extra",{exact:true}).fill("12:00");
+    await page.getByLabel("Motivo do extra",{exact:true}).fill(suffix);
+    await page.getByRole("button",{name:"Adicionar Horário Extra",exact:true}).click();
+    await expect(page.getByText(suffix,{exact:true})).toBeVisible();
+    expect(await db.extraAvailability.count({where:{barberId:barber.id,reason:suffix}})).toBe(1);
+    await quality(page,info,"novo-barbeiro-horarios");
+    expect(errors).toEqual([]);
+    for (const route of ["services","promotions","packages","client-packages","clients","team","settings","summary?date=2099-01-01"]) {
+      expect((await page.request.get(`/api/admin/${route}`)).status()).toBe(403);
+    }
+    expect((await page.request.post("/api/admin/team",{data:{}})).status()).toBe(403);
+    for (const slug of ["thiago","gustavo"]) {
+      const other=await db.barberProfile.findUniqueOrThrow({where:{slug}});
+      expect((await page.request.get(`/api/appointments?barberId=${other.id}`)).status()).toBe(403);
+      expect((await page.request.get(`/api/barbers/${other.id}/working-hours`)).status()).toBe(403);
+      expect((await page.request.put(`/api/barbers/${other.id}/working-hours`,{data:{days:[{dayOfWeek:1,startTime:"08:00",endTime:"20:00",isDayOff:false}]}})).status()).toBe(403);
+      expect((await page.request.post(`/api/barbers/${other.id}/extra-availability`,{data:{date:"2099-10-04",startTime:"10:00",endTime:"12:00"}})).status()).toBe(403);
+    }
+    await page.context().clearCookies();
+    await login(page,"thiago");
     await page.getByRole("button",{name:"Equipe & Config",exact:true}).click();
     const detail=page.locator("details").filter({has:page.locator("summary strong",{hasText:suffix})});
     await detail.locator("summary").click();
+    await detail.getByLabel("Foto (URL opcional)").fill("/images/gustavo-editorial.png");
     await detail.getByRole("checkbox",{name:"Ativo",exact:true}).uncheck();
     await detail.getByRole("button",{name:"Salvar alterações",exact:true}).click();
     await expect(detail.locator("summary")).toContainText("Inativo");
+    expect((await db.barberProfile.findUniqueOrThrow({where:{id:barber.id}})).avatarUrl).toBe("/images/gustavo-editorial.png");
     expect((await db.barberProfile.findUniqueOrThrow({where:{id:barber.id}})).isActive).toBe(false);
     await expect(page.getByRole("form",{name:"Configurações da barbearia"})).toBeVisible();
   } finally {

@@ -111,7 +111,9 @@ export function BookingFlow({ googleConfigured, initialUserId }: { googleConfigu
       {draft.step === 2 && <div className={s.barbers}>{barbers.map((b) => <button className={s.barber} key={b.id} aria-pressed={draft.barber === b.id} onClick={() => update({ barber: b.id }, true)}>
         {/* Fixed dimensions reserve the portrait space before loading. */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={b.slug === "thiago" || b.slug === "gustavo" ? `/images/${b.slug}-editorial.png` : b.avatarUrl ?? "/icons/icon-192x192.png"} alt={`Retrato de ${b.displayName}`} width={300} height={400} />
+        {b.avatarUrl || b.slug === "thiago" || b.slug === "gustavo" ? <img src={b.avatarUrl || `/images/${b.slug}-editorial.png`} alt={`Retrato de ${b.displayName}`} width={300} height={400} /> : <span className={s.portraitPlaceholder} role="img" aria-label={`Monograma de ${b.displayName}`}>
+          {b.displayName.trim().split(/[\s-]+/u).slice(0, 2).map(part => Array.from(part)[0]).join("").toLocaleUpperCase("pt-BR")}
+        </span>}
         <span><strong>{b.displayName}</strong><br /><small className={s.meta}>{b.slug === "thiago" ? "Dono · Barbeiro" : "Barbeiro"}{draft.barber === b.id ? " · Selecionado" : ""}</small></span>
       </button>)}<button className={`${s.barber} ${s.any}`} aria-pressed={draft.barber === "any"} onClick={() => update({ barber: "any" }, true)}><strong>Qualquer disponível</strong><br /><small className={s.meta}>Veja os horários livres de toda a equipe{draft.barber === "any" ? " · Selecionado" : ""}</small></button></div>}
       {draft.step === 3 && <TimePicker date={draft.date} barber={draft.barber} serviceIds={draft.serviceIds} selected={draft.startAt} onDate={(date) => update({ date }, true)} onSelect={(slot) => update({ startAt: slot.startAt })} refresh={refresh} onQuote={setQuote} />}

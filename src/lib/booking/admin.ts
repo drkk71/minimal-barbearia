@@ -3,6 +3,7 @@ import { hash } from "bcryptjs";
 import { prisma } from "@/lib/prisma";
 import { assertAdmin, getShopSettings, TX_OPTIONS, type Actor } from "./context";
 import { BookingError } from "./errors";
+import { localDayRange } from "./time";
 
 /** ADMIN-only management of catalogue, promotions, packages, team and shop settings. */
 
@@ -92,7 +93,7 @@ export async function searchClients(actor: Actor, q: string) {
 }
 
 // ---------- team ----------
-export type BarberInput = { name: string; email: string; password: string; phone?: string | null; displayName: string; slug: string; bio?: string | null };
+export type BarberInput = { name: string; email: string; password: string; phone?: string | null; displayName: string; slug: string; bio?: string | null; avatarUrl?: string | null };
 export type BarberProfileUpdate = { displayName?: string; bio?: string | null; avatarUrl?: string | null; isActive?: boolean; sortOrder?: number };
 
 export async function listTeam(actor: Actor) {
@@ -109,7 +110,7 @@ export async function createBarber(actor: Actor, input: BarberInput) {
     const sortOrder = (await tx.barberProfile.count());
     const user = await tx.user.create({ data: { name: input.name, email: input.email.trim().toLowerCase(), phone: input.phone ?? null, role: "BARBER", passwordHash } });
     return tx.barberProfile.create({
-      data: { userId: user.id, displayName: input.displayName, slug: input.slug, bio: input.bio ?? null, sortOrder,
+      data: { userId: user.id, displayName: input.displayName, slug: input.slug, bio: input.bio ?? null, avatarUrl: input.avatarUrl ?? null, sortOrder,
         workingHours: { create: Array.from({ length: 7 }, (_, dayOfWeek) => ({ dayOfWeek, startTime: "08:00",
           endTime: dayOfWeek === 6 ? "18:00" : "20:00", isDayOff: dayOfWeek === 0 })) } },
       include: { user: { select: { id: true, name: true, email: true, role: true } }, workingHours: true },
@@ -131,4 +132,17 @@ export async function updateSettings(actor: Actor, input: SettingsInput) {
   assertAdmin(actor);
   await getShopSettings();
   return prisma.shopSettings.update({ where: { id: "default" }, data: input });
+}
+
+// ---------- operational summary ----------
+export async function getAdminSummary(actor: Actor, date: string) {
+  assertAdmin(actor);
+  const { start, end } = localDayRange(date);
+  const [appointments, activePackages] = await Promise.all([
+    prisma.appointment.findMany({ where: { startAt: { gte: start, lt: end } }, select: { status: true, totalPriceCents: true } }),
+    prisma.clientPackage.count({ where: { status: "ACTIVE", remainingCredits: { gt: 0 }, expiresAt: { gt: new Date() } } }),
+  ]);
+  return { appointments: appointments.length, completed: appointments.filter(a => a.status === "COMPLETED").length,
+    noShows: appointments.filter(a => a.status === "NO_SHOW").length, activePackages,
+    estimatedRevenueCents: appointments.filter(a => a.status === "COMPLETED").reduce((sum, a) => sum + a.totalPriceCents, 0) };
 }

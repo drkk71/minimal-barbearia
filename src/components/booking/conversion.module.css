@@ -51,6 +51,7 @@
 .barber[aria-pressed="true"] { border: 2px solid var(--accent); }
 .barber img { width: 100%; aspect-ratio: 3/4; object-fit: cover; object-position: 50% 18%; display: block; }
 .barber span { display: block; padding: 12px; }
+.barber .portraitPlaceholder { display: flex; align-items: center; justify-content: center; width: 100%; aspect-ratio: 3/4; padding: 24px; background: var(--surface-elevated); border-bottom: 1px solid var(--border); color: var(--accent); font: 700 clamp(40px, 9vw, 80px)/1 var(--font-display); letter-spacing: -.04em; }
 .any { grid-column: 1/-1; padding: 16px; min-height: 72px; }
 .slots { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 8px; }
 .slot { min-height: 48px; padding: 8px; border: 1px solid var(--border-strong); border-radius: var(--radius-ctl); background: var(--surface-elevated); color: var(--text); font-variant-numeric: tabular-nums; }
