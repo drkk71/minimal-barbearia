@@ -29,14 +29,17 @@ async function main() {
   await prisma.$transaction(async (tx) => {
     await tx.shopSettings.upsert({ where: { id: "default" }, update: {}, create: { id: "default" } });
     const accounts = [
-      { email: "thiago@minimal.test", name: "Thiago Fernandes", role: "ADMIN" as const, slug: "thiago", displayName: "Thiago" },
-      { email: "gustavo@minimal.test", name: "Gustavo", role: "BARBER" as const, slug: "gustavo", displayName: "Gustavo" },
+      { email: "thiago@minimal.test", name: "Thiago Fernandes", role: "ADMIN" as const, slug: "thiago", displayName: "Thiago", avatarUrl: "/images/v2/thiago-studio-color.png" },
+      { email: "gustavo@minimal.test", name: "Gustavo", role: "BARBER" as const, slug: "gustavo", displayName: "Gustavo", avatarUrl: "/images/v2/gustavo-studio-color.png" },
     ];
     for (const [sortOrder, account] of accounts.entries()) {
       const user = await tx.user.upsert({ where: { email: account.email }, update: {},
         create: { email: account.email, name: account.name, role: account.role, passwordHash } });
       const barber = await tx.barberProfile.upsert({ where: { slug: account.slug }, update: {},
-        create: { userId: user.id, slug: account.slug, displayName: account.displayName, sortOrder } });
+        create: { userId: user.id, slug: account.slug, displayName: account.displayName, avatarUrl: account.avatarUrl, sortOrder } });
+      // Colour studio portraits (v2). Only fills an empty or legacy editorial avatar — never overrides an admin's own photo.
+      await tx.barberProfile.updateMany({ where: { id: barber.id, OR: [{ avatarUrl: null }, { avatarUrl: "" }, { avatarUrl: `/images/${account.slug}-editorial.png` }] },
+        data: { avatarUrl: account.avatarUrl } });
       for (let dayOfWeek = 0; dayOfWeek < 7; dayOfWeek++) {
         await tx.workingHours.upsert({ where: { barberId_dayOfWeek: { barberId: barber.id, dayOfWeek } },
           update: { breakStart: null, breakEnd: null },
@@ -60,8 +63,12 @@ async function main() {
       if (existing) await tx.promotion.update({ where: { id: existing.id }, data });
       else await tx.promotion.create({ data });
     }
+    // Renamed in place (keeps the row id, client packages and history); `name` is the only unique key, there is no slug.
+    const legacyCombo = await tx.package.findUnique({ where: { name: "4x Cortes e Barba" } });
+    if (legacyCombo && !(await tx.package.findUnique({ where: { name: "Pacote 4 Cortes e Barba" } })))
+      await tx.package.update({ where: { id: legacyCombo.id }, data: { name: "Pacote 4 Cortes e Barba" } });
     const packages: [string, number, string][] = [
-      ["4x Cortes e Barba", 15000, "Corte e Barba"], ["Pacote 4 Cortes", 10000, "Corte"], ["Pacote 4 Barbas", 7000, "Barba"],
+      ["Pacote 4 Cortes e Barba", 15000, "Corte e Barba"], ["Pacote 4 Cortes", 10000, "Corte"], ["Pacote 4 Barbas", 7000, "Barba"],
     ];
     for (const [name, priceCents, serviceName] of packages) {
       const service = await tx.service.findUniqueOrThrow({ where: { name: serviceName } });

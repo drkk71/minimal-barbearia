@@ -1,155 +1,424 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AuthForm } from "@/components/auth/AuthForm";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { createAppointmentIcs } from "@/lib/ics";
-import { api, ApiError, dateTime, DRAFT_KEY, errorMessage, localDate, money, shortDate, type Appointment, type Availability, type Barber, type ClientPackage, type Service } from "./client-api";
-import { ConversionShell } from "./ConversionShell";
-import { TimePicker } from "./TimePicker";
-import s from "./conversion.module.css";
+import { accountHref, api, ApiError, errorMessage, firstName, money, shortDate, type Appointment, type Availability, type Barber, type ClientPackage, type Service, type SessionUser, type Slot } from "./client-api";
+import { addDays, barberPhoto, dateLabel, dayOfMonth, daysLabel, dow, estimatePrice, fold, generalPrice, monthDays, monthLabel, pct, promoOn, recurringPromo, today, WEEKDAYS, zonedDate, zonedTime } from "./booking-utils";
+import { iconKeyFor, SPOTLIGHT } from "./service-icons";
+import { AuthPanel } from "./AuthPanel";
+import { Sheet } from "./Sheet";
+import { BarberPortrait, CheckMark, ClockIcon, DuoIcon, GoIcon, ServiceIcon } from "./ServiceIcon";
+import { TopBar } from "./TopBar";
+import { v2Fonts } from "./fonts";
+import s from "./booking.module.css";
 
-type Draft = { serviceIds: string[]; barber: string; date: string; startAt: string; step: number };
-const titles = ["Escolha seus serviços", "Quem vai cuidar do seu visual?", "Encontre seu horário", "Confira e confirme"];
-const emptyDraft = (): Draft => ({ serviceIds: [], barber: "any", date: localDate(), startAt: "", step: 1 });
+type Step = "schedule" | "confirm" | "success";
+const ORDER: Record<Step, number> = { schedule: 0, confirm: 1, success: 2 };
+const CATEGORY_ORDER = ["Cabelo", "Combos", "Barba", "Acabamento", "Estética"];
+const DRAFT_KEY = "minimal.booking.v2";
+type Draft = { serviceId: string; barber: string; date: string; slot: Slot };
+const ADDRESS = "Rua Fernão Dias, 308A · Centro · Perdões/MG";
 
-export function BookingFlow({ googleConfigured, initialUserId }: { googleConfigured: boolean; initialUserId?: string }) {
-  const [draft, setDraft] = useState<Draft>(emptyDraft);
-  const [ready, setReady] = useState(false);
+/** Price with the real discount: struck base, final price and the % pill (never a "-R$" amount). */
+function Price({ base, price, tagClass }: { base: number; price: number; tagClass?: string }) {
+  return <>{price < base && <del>{money(base)}</del>}<span className={s.price}>{money(price)}</span>{price < base && <span className={`${s.tag} ${tagClass ?? ""}`}>-{pct(base, price)}%</span>}</>;
+}
+
+export function BookingFlow({ googleEnabled, initialUser }: { googleEnabled: boolean; initialUser: SessionUser | null }) {
+  // Catalogue (GET /api/services + GET /api/barbers)
   const [catalog, setCatalog] = useState<Service[]>([]);
   const [barbers, setBarbers] = useState<Barber[]>([]);
-  const [userId, setUserId] = useState(initialUserId);
-  const [packages, setPackages] = useState<ClientPackage[]>([]);
-  const [packageId, setPackageId] = useState("");
+  const [load, setLoad] = useState<"loading" | "ready" | "error">("loading");
+  const [loadError, setLoadError] = useState("");
+  const [retry, setRetry] = useState(0);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todos");
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [busy, setBusy] = useState(false);
+  const [anim, setAnim] = useState(0);
+  // Booking sheet
+  const [service, setService] = useState<Service | null>(null);
+  const [open, setOpen] = useState(false);
+  const [barber, setBarber] = useState("any");
+  const [date, setDate] = useState(() => { const t = today(); return dow(t) === 0 ? addDays(t, 1) : t; });
+  const [strip, setStrip] = useState(today);
+  const [step, setStep] = useState<Step>("schedule");
+  const [dir, setDir] = useState<"fwd" | "back" | null>(null);
+  const [avail, setAvail] = useState<{ loading: boolean; slots: Slot[]; error: string; key: string; quote?: Service }>({ loading: false, slots: [], error: "", key: "" });
   const [refresh, setRefresh] = useState(0);
-  const [quote, setQuote] = useState<Availability["quote"]>();
-  const [success, setSuccess] = useState<Appointment>();
-  const [retry, setRetry] = useState(0);
-  const [packageError, setPackageError] = useState("");
+  const [slot, setSlot] = useState<Slot | null>(null);
+  const [user, setUser] = useState<SessionUser | null>(initialUser);
+  const [packages, setPackages] = useState<{ loading: boolean; list: ClientPackage[]; error: boolean }>({ loading: false, list: [], error: false });
+  const [credit, setCredit] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [appointment, setAppointment] = useState<Appointment | null>(null);
+  const [calOpen, setCalOpen] = useState(false);
+  const [calMonth, setCalMonth] = useState({ y: 0, m: 0 });
+  const returnFocus = useRef<HTMLElement | null>(null);
 
+  // 1) Real catalogue and team; silent support for ?barber= / ?barbeiro= / ?service= and the Google "resume" return.
   useEffect(() => {
     let active = true;
-    setLoading(true);
-    Promise.all([api<{ services: Service[] }>("/api/services"), api<{ barbers: Barber[] }>("/api/barbers")]).then(([services, team]) => {
+    setLoad("loading");
+    Promise.all([api<{ services: Service[] }>("/api/services"), api<{ barbers: Barber[] }>("/api/barbers")]).then(([sv, team]) => {
       if (!active) return;
-      setCatalog(services.services); setBarbers(team.barbers); setError("");
+      setCatalog(sv.services); setBarbers(team.barbers); setLoad("ready");
       const params = new URLSearchParams(window.location.search);
-      let next = emptyDraft();
-      try {
-        const saved = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as Draft | null;
-        if (saved && Array.isArray(saved.serviceIds) && typeof saved.date === "string" && /^\d{4}-\d{2}-\d{2}$/.test(saved.date)) {
-          const ids = saved.serviceIds.filter((id) => services.services.some((s) => s.serviceId === id)).slice(0, 10);
-          const validBarber = saved.barber === "any" || team.barbers.some((b) => b.id === saved.barber);
-          const validTime = typeof saved.startAt === "string" && Number.isFinite(Date.parse(saved.startAt)) && new Date(saved.startAt) > new Date() && localDate(new Date(saved.startAt)) === saved.date;
-          next = { serviceIds: ids, barber: validBarber ? saved.barber : "any", date: saved.date >= localDate() ? saved.date : localDate(), startAt: validTime && validBarber && ids.length === saved.serviceIds.length ? saved.startAt : "", step: 1 };
-          if (ids.length) next.step = next.startAt ? 4 : Math.min(3, Math.max(1, Number(saved.step) || 1));
-        }
-      } catch { /* A blocked or stale browser store must never prevent booking. */ }
-      const preselected = team.barbers.find((b) => b.slug === params.get("barber"));
-      if (preselected && preselected.id !== next.barber) next = { ...next, barber: preselected.id, startAt: "", step: 1 };
-      if (!next.serviceIds.length && params.get("service") && services.services.some((s) => s.serviceId === params.get("service"))) next.serviceIds = [params.get("service")!];
-      setDraft(next); setReady(true);
-    }).catch((error) => { if (active) setError(errorMessage(error)); }).finally(() => { if (active) setLoading(false); });
+      const pref = (params.get("barber") || params.get("barbeiro") || "").toLowerCase();
+      const preBarber = team.barbers.find((b) => b.slug === pref || b.id === pref);
+      if (preBarber) setBarber(preBarber.id);
+      const wanted = params.get("service");
+      const preService = wanted ? sv.services.find((x) => x.serviceId === wanted || iconKeyFor(x.name, x.category) === wanted) : undefined;
+      let draft: Draft | null = null;
+      if (params.get("resume")) {
+        try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) ?? "null") as Draft | null; } catch { draft = null; }
+        params.delete("resume");
+        window.history.replaceState(null, "", `${window.location.pathname}${params.size ? `?${params}` : ""}`);
+      }
+      const draftService = draft && sv.services.find((x) => x.serviceId === draft.serviceId);
+      if (draft && draftService && Date.parse(draft.slot.startAt) > Date.now() && (draft.barber === "any" || team.barbers.some((b) => b.id === draft.barber))) {
+        setService(draftService); setBarber(draft.barber); setDate(draft.date); setStrip(draft.date); setSlot(draft.slot);
+        setStep("confirm"); setDir(null); setOpen(true);
+      } else if (preService) { setService(preService); setStep("schedule"); setOpen(true); }
+    }).catch((e) => { if (active) { setLoadError(errorMessage(e)); setLoad("error"); } });
     return () => { active = false; };
   }, [retry]);
+
+  // 2) Real free slots + real quoted price for service × barber × date.
+  const live = open && !!service && step !== "success";
+  const availKey = service ? `${service.serviceId}|${barber}|${date}` : "";
   useEffect(() => {
-    if (!ready) return;
-    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* In-memory choice still works if storage is unavailable. */ }
-  }, [draft, ready]);
-  useEffect(() => {
-    if (!userId || draft.step !== 4) return;
-    let active = true;
-    api<{ packages: ClientPackage[] }>("/api/me/packages").then((r) => { if (active) { setPackages(r.packages); setPackageError(""); } }).catch(() => { if (active) setPackageError("Não foi possível consultar seus pacotes. Você pode tentar novamente ou pagar presencialmente."); });
-    return () => { active = false; };
-  }, [userId, draft.step, refresh]);
-  useEffect(() => {
-    if (!ready || draft.step !== 4) return;
+    if (!live || !service) return;
     const controller = new AbortController();
-    api<Availability>(`/api/availability?${new URLSearchParams({ date: draft.date, barber: draft.barber, services: draft.serviceIds.join(",") })}`, undefined, controller.signal)
-      .then(result => { if (!controller.signal.aborted) setQuote(result.quote); })
-      .catch(error => { if (!controller.signal.aborted) { setQuote(undefined); setError(errorMessage(error)); } });
+    setAvail((a) => ({ ...a, loading: true, error: "" }));
+    api<Availability>(`/api/availability?${new URLSearchParams({ date, barber, services: service.serviceId })}`, undefined, controller.signal)
+      .then((r) => setAvail({ loading: false, slots: r.slots, error: "", key: `${service.serviceId}|${barber}|${date}`, quote: r.quote.lines[0] }))
+      .catch((e) => { if (!controller.signal.aborted) setAvail({ loading: false, slots: [], error: errorMessage(e), key: "" }); });
     return () => controller.abort();
-  }, [ready, draft.step, draft.date, draft.barber, draft.serviceIds, refresh]);
-  const selectedServices = catalog.filter((s) => draft.serviceIds.includes(s.serviceId));
-  const lines = draft.step >= 3 && quote ? quote.lines : selectedServices.map(service => ({ ...service, priceCents: recurringOffer(service) ? service.basePriceCents : service.priceCents }));
-  const totalDuration = lines.reduce((n, s) => n + s.durationMinutes, 0);
-  const totalPrice = lines.reduce((n, s) => n + s.priceCents, 0);
-  const eligible = packages.filter((p) => p.status === "ACTIVE" && p.remainingCredits > 0 && Date.parse(p.expiresAt) > Math.max(Date.now(), Date.parse(draft.startAt)) && draft.serviceIds.includes(p.package.serviceId));
-  const chosenPackage = eligible.find((p) => p.id === packageId);
-  const amount = totalPrice - (chosenPackage ? lines.find((l) => l.serviceId === chosenPackage.package.serviceId)?.priceCents ?? 0 : 0);
-  const update = (change: Partial<Draft>, invalidate = false) => { setDraft((old) => ({ ...old, ...change, ...(invalidate ? { startAt: "" } : {}) })); if (invalidate) { setQuote(undefined); setPackageId(""); } };
-  async function confirm() {
-    if (busy) return;
-    setBusy(true); setError("");
+  }, [live, service, barber, date, refresh]);
+
+  // 3) Package credits of the signed-in client, on the confirmation step.
+  useEffect(() => {
+    if (!user || step !== "confirm" || !open) return;
+    let active = true;
+    setPackages((p) => ({ ...p, loading: true, error: false }));
+    api<{ packages: ClientPackage[] }>("/api/me/packages").then((r) => { if (active) setPackages({ loading: false, list: r.packages, error: false }); })
+      .catch(() => { if (active) setPackages({ loading: false, list: [], error: true }); });
+    return () => { active = false; };
+  }, [user, step, open]);
+
+  // Sliding white indicator under the active category.
+  const navRef = useRef<HTMLElement>(null), indRef = useRef<HTMLSpanElement>(null), indPlaced = useRef(false);
+  const moveInd = useCallback((instant: boolean) => {
+    const nav = navRef.current, ind = indRef.current, active = nav?.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+    if (!nav || !ind || !active || !active.offsetWidth) return;
+    if (instant) ind.classList.remove(s.ready);
+    ind.style.width = `${active.offsetWidth}px`; ind.style.height = `${active.offsetHeight}px`;
+    ind.style.transform = `translate3d(${active.offsetLeft}px,${active.offsetTop}px,0)`;
+    if (instant) { void ind.offsetWidth; ind.classList.add(s.ready); }
+  }, []);
+  useLayoutEffect(() => { if (load !== "ready") return; moveInd(!indPlaced.current); indPlaced.current = true; }, [category, load, moveInd]);
+  useEffect(() => {
+    let frame = 0;
+    const onResize = () => { cancelAnimationFrame(frame); frame = requestAnimationFrame(() => moveInd(true)); };
+    window.addEventListener("resize", onResize, { passive: true });
+    void document.fonts?.ready.then(() => moveInd(true));
+    return () => { cancelAnimationFrame(frame); window.removeEventListener("resize", onResize); };
+  }, [moveInd]);
+
+  const categories = useMemo(() => {
+    const present = [...new Set(catalog.map((x) => x.category))];
+    return [...CATEGORY_ORDER.filter((c) => present.includes(c)), ...present.filter((c) => !CATEGORY_ORDER.includes(c))];
+  }, [catalog]);
+  const spotlight = useMemo(() => SPOTLIGHT.map((key) => catalog.find((x) => iconKeyFor(x.name, x.category) === key)).filter((x): x is Service => !!x), [catalog]);
+  const offer = useMemo(() => {
+    const promos = catalog.map((x) => ({ x, p: recurringPromo(x) })).filter((v) => v.p);
+    if (!promos.length) return null;
+    return { days: daysLabel(promos[0].p!.daysOfWeek), max: Math.max(...promos.map(({ x, p }) => pct(x.basePriceCents, p!.promoPriceCents))), count: promos.length };
+  }, [catalog]);
+  const term = fold(query.trim());
+  const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function pickCategory(c: string, button: HTMLButtonElement) {
+    if (c === category) return;
+    setCategory(c); setAnim((n) => (reduced() ? 0 : n + 1));
+    const nav = navRef.current;
+    if (nav && nav.scrollWidth > nav.clientWidth) nav.scrollTo({ left: button.offsetLeft - (nav.clientWidth - button.offsetWidth) / 2, behavior: reduced() ? "auto" : "smooth" });
+  }
+  function go(next: Step) { setDir(ORDER[next] > ORDER[step] ? "fwd" : ORDER[next] < ORDER[step] ? "back" : null); setStep(next); }
+  function openFlow(x: Service, from: HTMLElement) {
+    returnFocus.current = from;
+    setService(x); setSlot(null); setStep("schedule"); setDir(null); setNotice(""); setAppointment(null); setCredit(""); setOpen(true);
+  }
+  function closed() {
+    setOpen(false); setCalOpen(false);
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* optional storage */ }
+    if (step === "success") { setStep("schedule"); setSlot(null); setAppointment(null); }
+    if (returnFocus.current?.isConnected) returnFocus.current.focus();
+  }
+  function chooseDate(d: string) { setDate(d); setSlot(null); setNotice(""); }
+  function chooseSlot(x: Slot) {
+    if (!service) return;
+    setSlot(x); setCredit(""); setNotice(""); go("confirm");
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ serviceId: service.serviceId, barber, date, slot: x } satisfies Draft)); } catch { /* optional storage */ }
+  }
+
+  async function confirm(who: SessionUser) {
+    if (!service || !slot || busy) return;
+    setBusy(true); setNotice("");
     try {
-      const { appointment } = await api<{ appointment: Appointment }>("/api/appointments", { barberId: draft.barber, serviceIds: draft.serviceIds, startAt: draft.startAt, clientId: userId, ...(chosenPackage ? { clientPackageId: chosenPackage.id } : {}) });
-      setSuccess(appointment);
+      const { appointment: saved } = await api<{ appointment: Appointment }>("/api/appointments", {
+        barberId: barber, serviceIds: [service.serviceId], startAt: slot.startAt, clientId: who.id, ...(credit ? { clientPackageId: credit } : {}),
+      });
+      setAppointment(saved); go("success");
       try { sessionStorage.removeItem(DRAFT_KEY); } catch { /* optional storage */ }
-    } catch (error) {
-      if (error instanceof ApiError && error.code === "SLOT_UNAVAILABLE") { update({ step: 3, startAt: "" }); setRefresh((n) => n + 1); setError("Este horário acabou de ser reservado. Atualizamos a grade: escolha outro horário."); }
-      else if (error instanceof ApiError && error.code === "UNAUTHENTICATED") { setUserId(undefined); setError("Sua sessão terminou. Entre novamente para confirmar sua escolha."); }
-      else { setError(errorMessage(error)); setRefresh((n) => n + 1); }
+    } catch (e) {
+      if (e instanceof ApiError && e.code === "SLOT_UNAVAILABLE") {
+        setSlot(null); go("schedule"); setRefresh((n) => n + 1);
+        setNotice("Esse horário acabou de ser ocupado. Atualizamos a agenda — escolha outro horário.");
+      } else if (e instanceof ApiError && e.code === "UNAUTHENTICATED") {
+        setUser(null); setNotice("Sua sessão expirou. Entre novamente para confirmar.");
+      } else if (e instanceof ApiError && e.code.startsWith("PACKAGE")) {
+        setCredit(""); setNotice(`${e.message} Você pode confirmar pagando na barbearia.`);
+        setPackages((p) => ({ ...p, list: p.list.filter((x) => x.id !== credit) }));
+      } else setNotice(errorMessage(e));
     } finally { setBusy(false); }
   }
-  if (success) return <ConversionShell><p className={s.eyebrow}>Tudo certo · sua cadeira está reservada</p><h1 className={s.title}>Agendamento confirmado</h1><p className={s.subtitle}>Te esperamos na Minimal Barbearia.</p>
-    <section className={s.panel}><Summary appointment={success} /><p className={s.meta}>Rua Fernão Dias, 308A — Centro, Perdões/MG. Pagamento presencial.</p></section>
-    <div className={s.stack}><button className={s.primary} onClick={() => {
-      const url = URL.createObjectURL(new Blob([createAppointmentIcs(success)], { type: "text/calendar;charset=utf-8" }));
-      const link = document.createElement("a"); link.href = url; link.download = `minimal-${success.id}.ics`; link.click(); setTimeout(() => URL.revokeObjectURL(url), 1000);
-    }}>Adicionar à Agenda (.ics)</button><a className={s.button} href="/minha-conta">Ver minha conta</a><button className={s.button} onClick={() => { setSuccess(undefined); setDraft(emptyDraft()); setQuote(undefined); setPackageId(""); setError(""); }}>Fazer novo agendamento</button></div>
-  </ConversionShell>;
-  return <ConversionShell>
-    <ol className={s.stepper} aria-label="Etapas do agendamento">{["Serviços", "Barbeiro", "Horário", "Confirmar"].map((label, i) => <li key={label} aria-current={draft.step === i + 1 ? "step" : undefined}>{i + 1}. {label}</li>)}</ol>
-    <p className={s.eyebrow}>Seu próximo cuidado · {draft.step} de 4</p>
-    <h1 className={s.title}>{titles[draft.step - 1]}</h1>
-    <p className={s.subtitle}>{draft.step === 1 ? "Do corte ao acabamento. Escolha o que combina com sua visita." : draft.step === 2 ? "Escolha seu profissional ou o primeiro horário disponível." : draft.step === 3 ? "Disponibilidade real, sem precisar entrar na conta." : "Falta só confirmar. O pagamento é na barbearia."}</p>
-    {error && <p className={`${s.notice} ${s.error}`} role="alert">{error}</p>}
-    {loading ? <p className={s.notice} role="status">Carregando serviços e profissionais…</p> : !ready ? <button className={s.button} onClick={() => setRetry((n) => n + 1)}>Tentar novamente</button> : <>
-      {draft.step === 1 && <>
-        <label className={s.field}>Buscar serviço<input className={s.input} type="search" value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Corte, barba, acabamento…" /></label>
-        <div className={s.filters} aria-label="Categorias">{["Todos", "Cabelo", "Acabamento", "Barba", "Combos", "Estética"].map((c) => <button className={s.chip} key={c} aria-pressed={c === category} onClick={() => setCategory(c)}>{c}</button>)}</div>
-        <div className={s.list}>{catalog.filter((s) => (category === "Todos" || category === s.category) && s.name.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR"))).map((service) => <button className={s.service} key={service.serviceId} aria-label={`Selecionar ${service.name}`} aria-pressed={draft.serviceIds.includes(service.serviceId)} disabled={!draft.serviceIds.includes(service.serviceId) && draft.serviceIds.length >= 10} onClick={() => update({ serviceIds: draft.serviceIds.includes(service.serviceId) ? draft.serviceIds.filter((id) => id !== service.serviceId) : [...draft.serviceIds, service.serviceId] }, true)}>
-          <span><strong>{service.name}</strong><span className={s.meta}>{service.category} · {service.durationMinutes} min</span>{recurringOffer(service) ? <span className={s.badge}>Seg a Qua · -R$ 5</span> : service.promotionTitle && <span className={s.badge}>Promoção · {service.promotionTitle}</span>}</span><span className={s.price}>{!recurringOffer(service) && service.priceCents < service.basePriceCents && <del>{money(service.basePriceCents)}</del>}{money(recurringOffer(service) ? service.basePriceCents : service.priceCents)}{recurringOffer(service) && <span className={s.promoPrice}>{money(recurringOffer(service)!.promoPriceCents)}<small>Seg–Qua</small></span>}</span><span className={s.check} aria-hidden="true">{draft.serviceIds.includes(service.serviceId) ? "✓" : "+"}</span>
-        </button>)}</div>
-        {!catalog.some((s) => (category === "Todos" || category === s.category) && s.name.toLocaleLowerCase("pt-BR").includes(query.toLocaleLowerCase("pt-BR"))) && <p className={s.notice}>Nenhum serviço encontrado. Tente outra busca ou categoria.</p>}
-      </>}
-      {draft.step === 2 && <div className={s.barbers}>{barbers.map((b) => <button className={s.barber} key={b.id} aria-pressed={draft.barber === b.id} onClick={() => update({ barber: b.id }, true)}>
-        {/* Fixed dimensions reserve the portrait space before loading. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        {b.avatarUrl || b.slug === "thiago" || b.slug === "gustavo" ? <img src={b.avatarUrl || `/images/${b.slug}-editorial.png`} alt={`Retrato de ${b.displayName}`} width={300} height={400} /> : <span className={s.portraitPlaceholder} role="img" aria-label={`Monograma de ${b.displayName}`}>
-          {b.displayName.trim().split(/[\s-]+/u).slice(0, 2).map(part => Array.from(part)[0]).join("").toLocaleUpperCase("pt-BR")}
-        </span>}
-        <span><strong>{b.displayName}</strong><br /><small className={s.meta}>{b.slug === "thiago" ? "Dono · Barbeiro" : "Barbeiro"}{draft.barber === b.id ? " · Selecionado" : ""}</small></span>
-      </button>)}<button className={`${s.barber} ${s.any}`} aria-pressed={draft.barber === "any"} onClick={() => update({ barber: "any" }, true)}><strong>Qualquer disponível</strong><br /><small className={s.meta}>Veja os horários livres de toda a equipe{draft.barber === "any" ? " · Selecionado" : ""}</small></button></div>}
-      {draft.step === 3 && <><TimePicker date={draft.date} barber={draft.barber} serviceIds={draft.serviceIds} selected={draft.startAt} onDate={(date) => update({ date }, true)} onSelect={(slot) => update({ startAt: slot.startAt })} refresh={refresh} onQuote={setQuote} /><VisitPrices lines={quote?.lines} /></>}
-      {draft.step === 4 && <><section className={s.panel}><dl className={s.summary}><div><dt>Serviços</dt><dd>{lines.map((s) => s.name).join(" + ")}</dd></div><div><dt>Profissional</dt><dd>{barbers.find((b) => b.id === draft.barber)?.displayName ?? "Qualquer disponível"}</dd></div><div><dt>Quando</dt><dd>{dateTime(draft.startAt)}</dd></div><div><dt>Duração</dt><dd>{totalDuration} min</dd></div><div><dt>Valor presencial</dt><dd>{quote ? money(amount) : "Consultando valor…"}{chosenPackage ? " + 1 crédito" : ""}</dd></div></dl></section>
-        <VisitPrices lines={quote?.lines} />
-        {userId ? <><section className={s.panel}><h2>Como você prefere pagar?</h2><label className={s.field}>Pagamento<select aria-label="Pagamento" className={s.input} value={chosenPackage?.id ?? ""} onChange={(e) => setPackageId(e.target.value)}><option value="">Pagar presencialmente · {money(totalPrice)}</option>{eligible.map((p) => <option value={p.id} key={p.id}>Usar crédito: {p.package.name} ({p.remainingCredits}/{p.totalCredits})</option>)}</select></label>{chosenPackage && <p className={s.meta}>1 crédito cobre {lines.find((l) => l.serviceId === chosenPackage.package.serviceId)?.name}. Validade: {shortDate(chosenPackage.expiresAt)}. Outros serviços são pagos presencialmente.</p>}{!eligible.length && <p className={s.meta}>Nenhum crédito de pacote compatível e válido para esta seleção e data.</p>}{packageError && <div role="status" className={s.notice}>{packageError}<button className={s.button} onClick={() => setRefresh((n) => n + 1)}>Consultar pacotes novamente</button></div>}</section><button className={s.primary} disabled={busy || !quote} onClick={confirm}>{busy ? "Confirmando…" : "Confirmar Agendamento"}</button></> : <section className={s.panel}><h2>Entre para reservar sua cadeira</h2><p className={s.meta}>Sua escolha está guardada enquanto você entra ou cria uma conta.</p><AuthForm googleConfigured={googleConfigured} callbackUrl="/agendar?resume=1" onSuccess={async () => { const session = await api<{ user?: { id: string } }>("/api/auth/session"); setUserId(session.user?.id); }} /></section>}
-      </>}
-      <div className={s.actions}>{draft.step > 1 && <button className={s.button} disabled={busy} onClick={() => { update({ step: draft.step - 1 }); setError(""); }}>Voltar</button>}</div>
-      {draft.step < 4 && <footer className={s.footer}><div className={s.footerInner}><div><span className={s.meta}>{draft.serviceIds.length} serviço{draft.serviceIds.length !== 1 ? "s" : ""} · {totalDuration} min</span><div className={s.total}>{draft.step === 3 && !quote ? "Consultando valor…" : money(totalPrice)}</div>{draft.step < 3 && selectedServices.some(service => recurringOffer(service)) && <span className={s.meta}>Desconto conforme a data da visita</span>}</div><button className={s.primary} disabled={!draft.serviceIds.length || (draft.step === 3 && (!draft.startAt || !quote))} onClick={() => { update({ step: draft.step + 1 }); setError(""); window.scrollTo({ top: 0 }); }}>Continuar</button></div></footer>}
+
+  function downloadIcs() {
+    if (!appointment) return;
+    const url = URL.createObjectURL(new Blob([createAppointmentIcs(appointment)], { type: "text/calendar;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url; link.download = `minimal-${zonedDate(appointment.startAt)}.ics`; link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  // Head price: the real quote for this date once it arrives, a same-rule estimate meanwhile.
+  const quote = service && avail.key === availKey ? avail.quote : undefined;
+  const base = quote?.basePriceCents ?? service?.basePriceCents ?? 0;
+  const headPrice = service ? quote?.priceCents ?? estimatePrice(service, date) : 0;
+  const duration = quote?.durationMinutes ?? service?.durationMinutes ?? 0;
+  const [pulse, setPulse] = useState(0);
+  const lastPrice = useRef<{ id: string; price: number } | null>(null);
+  useEffect(() => {
+    if (!service) return;
+    const prev = lastPrice.current;
+    if (open && prev && prev.id === service.serviceId && prev.price !== headPrice) setPulse((n) => n + 1);
+    lastPrice.current = { id: service.serviceId, price: headPrice };
+  }, [headPrice, service, open]);
+
+  // Directional step change: back to the top of the sheet and focus on the step's first control.
+  useEffect(() => {
+    if (!open || !dir) return;
+    const d = document.querySelector<HTMLDialogElement>('dialog[aria-labelledby="booking-title"]');
+    if (!d) return;
+    d.scrollTop = 0;
+    d.querySelector<HTMLElement>(step === "confirm" ? `.${s.backFlow}` : step === "success" ? `.${s.actions} .${s.primary}` : `.${s.close}`)?.focus({ preventScroll: true });
+  }, [step, dir, open]);
+
+  const barberOf = (id?: string) => barbers.find((b) => b.id === id);
+  const assigned = barberOf(barber === "any" ? slot?.barberIds[0] : barber);
+  const eligible = packages.list.filter((p) => service && slot && p.status === "ACTIVE" && p.remainingCredits > 0 && p.package.serviceId === service.serviceId && Date.parse(p.expiresAt) > Date.parse(slot.startAt))
+    .sort((a, b) => Date.parse(a.expiresAt) - Date.parse(b.expiresAt));
+  const t = today();
+  const discountToday = service && promoOn(service, date) && headPrice < base;
+
+  const schedule = service && <>
+    {notice && <div className={s.notice} role="alert">{notice}</div>}
+    <div className={s.sectionLabel}><h3>Escolha o profissional</h3><span className={s.muted}>Do seu jeito.</span></div>
+    <div className={s.barbers} role="group" aria-label="Profissional">
+      {barbers.map((b) => <button type="button" key={b.id} className={s.barber} aria-pressed={barber === b.id} onClick={() => { setBarber(b.id); setSlot(null); setNotice(""); }}>
+        <BarberPortrait name={b.displayName} photo={barberPhoto(b)} /><strong>{b.displayName}</strong><small>Barbeiro</small>
+      </button>)}
+      <button type="button" className={s.barber} aria-pressed={barber === "any"} onClick={() => { setBarber("any"); setSlot(null); setNotice(""); }}>
+        <DuoIcon /><strong>Qualquer disponível</strong><small>Mais possibilidades</small>
+      </button>
+    </div>
+    <div className={s.sectionLabel}><h3>Data do atendimento</h3>
+      <button type="button" className={s.calendarTrigger} aria-haspopup="dialog" onClick={() => { const [y, m] = date.split("-").map(Number); setCalMonth({ y, m: m - 1 }); setCalOpen(true); }}>Calendário mensal</button>
+    </div>
+    <div className={s.week} aria-label="Próximos sete dias">
+      {Array.from({ length: 7 }, (_, i) => addDays(strip, i)).map((d) => {
+        const special = !!promoOn(service, d);
+        return <button type="button" key={d} className={s.day} disabled={d < t} aria-pressed={date === d} aria-label={`${dateLabel(d)}${special ? ", tarifa especial" : ""}`} onClick={() => chooseDate(d)}>
+          <span>{WEEKDAYS[dow(d)]}</span><strong>{dayOfMonth(d)}</strong><small>{special ? "·" : ""}</small>
+        </button>;
+      })}
+    </div>
+    <p className={s.dateNote} aria-live="polite">{dateLabel(date)}{discountToday && <> · Desconto automático <span key={`${date}-${pulse}`} className={`${s.tag} ${s.pop}`}>-{pct(base, headPrice)}%</span></>}</p>
+    <div className={s.sectionLabel}><h3>Escolha seu horário</h3><span className={s.muted}>{duration} min de cuidado</span></div>
+    <div aria-live="polite" aria-busy={avail.loading}>
+      {avail.loading && avail.key !== availKey ? <div className={s.slots} aria-hidden="true">{Array.from({ length: 10 }, (_, i) => <span key={i} className={s.skeleton} style={{ height: 48, marginBottom: 0 }} />)}</div>
+        : avail.error ? <div className={`${s.notice} ${s.noticeRow}`} role="alert"><span>{avail.error}</span><button type="button" className={s.ghost} onClick={() => setRefresh((n) => n + 1)}>Tentar novamente</button></div>
+        : !avail.slots.length ? <p className={s.empty}>Sem horários livres nesta data. Escolha outro dia ou profissional.</p>
+        : [["Manhã", (h: number) => h < 12], ["Tarde & Noite", (h: number) => h >= 12]].map(([label, test]) => {
+          const items = avail.slots.filter((x) => (test as (h: number) => boolean)(Number(x.time.slice(0, 2))));
+          return items.length ? <div className={s.slotsGroup} key={label as string}>
+            <p className={s.slotsTitle}>{label as string} · {items.length} horário{items.length === 1 ? "" : "s"}</p>
+            <div className={s.slots}>{items.map((x) => <button type="button" key={x.startAt} className={s.slot} aria-label={`Reservar ${x.time} com ${barberOf(x.barberIds[0])?.displayName ?? "a equipe"}`} onClick={() => chooseSlot(x)}><span>{x.time}</span></button>)}</div>
+          </div> : null;
+        })}
+    </div>
+    <p className={`${s.fine} ${s.formNote}`}>Ao escolher um horário, você confere os detalhes antes de confirmar.</p>
+  </>;
+
+  const recap = (who: { name: string; photo: string | null }, lines: { name: string; minutes: number; price: React.ReactNode; when: string; time: string }) => <div className={s.recap}>
+    <div className={s.recapPerson}><BarberPortrait name={who.name} photo={who.photo} size={44} /><div><strong>{who.name}</strong><p className={s.fine}>Barbeiro</p></div></div>
+    <div className={s.recapDetail}>
+      <span>{lines.name}<br /><span className={s.muted}>{lines.minutes} minutos</span></span><span className={s.headPrice} style={{ justifyContent: "flex-end" }}>{lines.price}</span>
+      <span className={s.muted}>{lines.when}</span><span className={s.mono}>{lines.time}</span>
+    </div>
+    <div className={s.recapLine}>{ADDRESS}<br />Pagamento presencial na barbearia. Sem cobrança online.</div>
+  </div>;
+
+  const chosen = eligible.find((p) => p.id === credit);
+  const confirmStep = service && slot && <>
+    <button type="button" className={s.backFlow} onClick={() => { go("schedule"); setNotice(""); }} disabled={busy}>Voltar aos horários</button>
+    <h2>Está tudo certo?</h2>
+    <p className={`${s.fine} ${s.formNote}`}>Confira sua escolha e confirme seu momento.</p>
+    {recap({ name: assigned?.displayName ?? "Equipe Minimal", photo: assigned ? barberPhoto(assigned) : null }, {
+      name: service.name, minutes: duration, when: dateLabel(date), time: slot.time,
+      price: chosen ? <><del>{money(headPrice)}</del><span className={s.tag}>1 crédito do pacote</span></> : <Price base={base} price={headPrice} />,
+    })}
+    {notice && <div className={s.notice} role="alert">{notice}</div>}
+    {user ? <>
+      <div className={s.who}><span>Reservando como <strong>{user.name || user.email}</strong></span><span className={s.muted}>{user.email && user.name ? user.email : ""}</span></div>
+      {packages.loading && <p className={`${s.fine} ${s.formNote}`} role="status">Consultando seus créditos de pacote…</p>}
+      {packages.error && <div className={`${s.notice} ${s.noticeRow}`}><span>Não foi possível consultar seus pacotes agora.</span><button type="button" className={s.ghost} onClick={() => setPackages({ loading: false, list: [], error: false })}>Ignorar</button></div>}
+      {eligible.length > 0 && <label className={s.credit}>
+        <input type="checkbox" checked={!!credit} onChange={(e) => setCredit(e.target.checked ? eligible[0].id : "")} disabled={busy} />
+        <span>Usar crédito do meu pacote<small>{eligible[0].package.name} · {eligible[0].remainingCredits} de {eligible[0].totalCredits} créditos · válido até {shortDate(eligible[0].expiresAt)}</small></span>
+      </label>}
+      <div className={s.actions}>
+        <button type="button" className={`${s.primary} ${s.wide}`} disabled={busy} onClick={() => confirm(user)}>{busy && <span className={s.spinner} aria-hidden="true" />}{busy ? "Confirmando…" : "Confirmar agendamento"}</button>
+      </div>
+    </> : <>
+      <p className={`${s.fine} ${s.formNote}`}>Entre ou crie sua conta para reservar. Seu horário fica guardado.</p>
+      <AuthPanel googleEnabled={googleEnabled} callbackUrl="/agendar?resume=1" labels={{ login: "Entrar e confirmar", register: "Criar conta e confirmar" }}
+        onAuthenticated={async (who) => { setUser(who); await confirm(who); }} />
     </>}
-  </ConversionShell>;
-}
+  </>;
 
-function recurringOffer(service: Service) {
-  return service.promotions?.filter(p => p.daysOfWeek.length === 3 && [1, 2, 3].every(day => p.daysOfWeek.includes(day)) && service.basePriceCents - p.promoPriceCents === 500)
-    .sort((a, b) => a.promoPriceCents - b.promoPriceCents)[0];
-}
+  const success = appointment && (() => {
+    const b = barberOf(appointment.barberId);
+    return <>
+      <CheckMark />
+      <p className={s.eyebrow}>Horário reservado</p>
+      <h2 style={{ marginTop: 10 }}>Reserva Confirmada</h2>
+      <p className={s.muted} style={{ marginTop: 14 }}>{firstName(user?.name) ? `${firstName(user?.name)}, seu` : "Seu"} horário está reservado. Aguardamos você na Minimal Barbearia.</p>
+      {recap({ name: appointment.barber.displayName, photo: b ? barberPhoto(b) : null }, {
+        name: appointment.services.map((x) => x.serviceNameSnapshot).join(" + "), minutes: appointment.totalDurationMinutes,
+        when: dateLabel(zonedDate(appointment.startAt)), time: zonedTime(appointment.startAt),
+        price: <>{appointment.clientPackageId && <span className={s.tag}>1 crédito do pacote</span>}<span className={s.price}>{money(appointment.totalPriceCents)}</span></>,
+      })}
+      <p className={s.fine}>Chegue com 5 minutos de antecedência.</p>
+      <div className={s.actions}>
+        <button type="button" className={s.primary} onClick={downloadIcs}>Baixar lembrete .ics</button>
+        <a href="/minha-conta">Ver em Minha Conta</a>
+        <button type="button" onClick={() => { setStep("schedule"); setDir(null); setSlot(null); setAppointment(null); setCredit(""); setOpen(false); }}>Novo agendamento</button>
+      </div>
+    </>;
+  })();
 
-function VisitPrices({ lines }: { lines?: Service[] }) {
-  return <section className={s.visitPrices} aria-label="Valores para a data escolhida" aria-live="polite">
-    {!lines ? <p className={s.meta}>Consultando valores para esta data…</p> : lines.map(line => <div className={s.visitLine} key={line.serviceId}>
-      <span>{line.name}{line.priceCents < line.basePriceCents && <span className={s.badge}>Economize {money(line.basePriceCents - line.priceCents)}</span>}</span>
-      <span className={s.price}>{line.priceCents < line.basePriceCents && <del>{money(line.basePriceCents)}</del>}{money(line.priceCents)}</span>
-    </div>)}
-  </section>;
-}
+  const cal = monthDays(calMonth.y, calMonth.m);
+  const [ty, tm] = t.split("-").map(Number);
 
-export function Summary({ appointment: a }: { appointment: Appointment }) {
-  return <dl className={s.summary}><div><dt>Serviços</dt><dd>{a.services.map((s) => s.serviceNameSnapshot).join(" + ")}</dd></div><div><dt>Profissional</dt><dd>{a.barber.displayName}</dd></div><div><dt>Quando</dt><dd>{dateTime(a.startAt)}</dd></div><div><dt>Duração</dt><dd>{a.totalDurationMinutes} min</dd></div><div><dt>Pagamento</dt><dd>{money(a.totalPriceCents)} presencial{a.clientPackageId ? " + 1 crédito utilizado" : ""}</dd></div></dl>;
+  return <div className={s.root} style={v2Fonts}>
+    <TopBar accountHref={accountHref(user)} />
+    <main className={s.layout} id="conteudo">
+      <section className={s.intro}>
+        <p className={s.eyebrow}>Seu tempo. Seu estilo.</p>
+        <h1>Reserve seu <em>momento.</em></h1>
+        <p className={s.lead}><span className={s.desktopCopy}>O cuidado começa na escolha.<br />Encontre seu serviço e deixe o resto com a gente.</span><span className={s.mobileCopy}>Escolha seu serviço. A gente cuida do resto.</span></p>
+        <div className={s.rule} />
+        {offer && <div className={s.offer}>
+          <span className={s.desktopCopy}><strong>{offer.days} · Até {offer.max}% OFF</strong><span>Em {offer.count} serviços. O desconto entra automaticamente na data escolhida.</span></span>
+          <span className={s.mobileCopy}>{offer.days} · Até {offer.max}% OFF em {offer.count} serviços</span>
+        </div>}
+        <div className={s.studio}><span className={s.eyebrow}>Minimal Barbearia</span><span>Rua Fernão Dias, 308A · Centro<br />Perdões, Minas Gerais</span><span>Seg–Sex 08h–20h · Sáb 08h–18h<br />Domingo fechado</span></div>
+      </section>
+      <section aria-label="Catálogo de serviços">
+        <label className={s.srOnly} htmlFor="service-search">Buscar serviço</label>
+        <input id="service-search" className={s.search} type="search" placeholder="Buscar corte, barba, cuidados…" autoComplete="off" value={query} onChange={(e) => setQuery(e.target.value)} />
+        {load === "loading" && <div style={{ marginTop: 18 }} role="status" aria-label="Carregando serviços">{Array.from({ length: 5 }, (_, i) => <div key={i} className={s.skeleton} />)}</div>}
+        {load === "error" && <div className={`${s.notice} ${s.noticeRow}`} role="alert"><span>{loadError}</span><button type="button" className={s.ghost} onClick={() => setRetry((n) => n + 1)}>Tentar novamente</button></div>}
+        {load === "ready" && <>
+          {!term && spotlight.length > 0 && <section className={s.spot} aria-labelledby="spot-title">
+            <div className={s.spotHead}><h2 id="spot-title" className={s.eyebrow}>Mais pedidos</h2><span className={s.muted}>Um toque para reservar</span></div>
+            <div className={s.spotTrack}>{spotlight.map((x) => {
+              const promo = recurringPromo(x);
+              return <button type="button" key={x.serviceId} className={s.spotCard} aria-haspopup="dialog" onClick={(e) => openFlow(x, e.currentTarget)}
+                aria-label={`${x.name} · ${x.durationMinutes} min · ${money(x.basePriceCents)}${promo ? ` · ${daysLabel(promo.daysOfWeek)} ${money(promo.promoPriceCents)} (-${pct(x.basePriceCents, promo.promoPriceCents)}%)` : ""}`}>
+                <ServiceIcon name={x.name} category={x.category} />
+                <span className={s.spotTop}><span className={s.spotRank}>{x.category}</span><span className={s.spotName}>{x.name}</span></span>
+                <span className={s.spotFoot}><span className={s.meta}><ClockIcon />{x.durationMinutes} min</span>
+                  <span className={s.val}>{promo && <span className={s.tag}>-{pct(x.basePriceCents, promo.promoPriceCents)}%</span>}<span className={s.price}>{money(x.basePriceCents)}</span></span></span>
+              </button>;
+            })}</div>
+          </section>}
+          <nav ref={navRef} className={s.filters} aria-label="Filtrar categoria">
+            <span ref={indRef} className={s.filterInd} aria-hidden="true" />
+            {["Todos", ...categories].map((c) => <button type="button" key={c} aria-pressed={category === c} onClick={(e) => pickCategory(c, e.currentTarget)}>{c}</button>)}
+          </nav>
+          <div key={anim} aria-live="polite">
+            {(() => {
+              let n = 0;
+              const groups = categories.map((cat) => {
+                const items = catalog.filter((x) => x.category === cat && (category === "Todos" || category === cat) && fold(x.name).includes(term));
+                return items.length ? <section className={s.group} key={cat}>
+                  <div className={s.groupHead}><h2>{cat}</h2><span>{String(items.length).padStart(2, "0")} serviço{items.length === 1 ? "" : "s"}</span></div>
+                  {items.map((x) => {
+                    const promo = recurringPromo(x), general = generalPrice(x);
+                    return <button type="button" key={x.serviceId} className={`${s.service} ${anim ? s.enter : ""}`} style={{ "--i": Math.min(n++, 12) } as React.CSSProperties} aria-haspopup="dialog" onClick={(e) => openFlow(x, e.currentTarget)}>
+                      <ServiceIcon name={x.name} category={x.category} />
+                      <span className={s.serviceCopy}><span className={s.serviceName}>{x.name}</span><span className={s.serviceMeta}><ClockIcon />{x.durationMinutes} min</span></span>
+                      <span className={s.servicePrice}>
+                        {general !== null ? <span className={s.servicePromo}><del>{money(x.basePriceCents)}</del><span className={s.price}>{money(general)}</span></span> : <span className={s.price}>{money(x.basePriceCents)}</span>}
+                        {promo ? <span className={s.servicePromo}><span>{daysLabel(promo.daysOfWeek)}<span className={s.promoVal}> {money(promo.promoPriceCents)}</span></span><span className={s.tag}>-{pct(x.basePriceCents, promo.promoPriceCents)}%</span></span>
+                          : general !== null && <span className={s.tag}>-{pct(x.basePriceCents, general)}%</span>}
+                      </span>
+                      <GoIcon />
+                    </button>;
+                  })}
+                </section> : null;
+              });
+              return groups.some(Boolean) ? groups : <p className={s.empty}>Nenhum serviço encontrado. Tente outro nome ou categoria.</p>;
+            })()}
+          </div>
+        </>}
+        <noscript><p className={s.notice}>Ative o JavaScript para ver os serviços e a agenda. Para falar com a Minimal: (35) 99881-0820.</p></noscript>
+      </section>
+    </main>
+    <footer className={s.footer}><span>Minimal Barbearia · Perdões, MG</span><span>Pagamento presencial na barbearia · Sem cobrança online</span></footer>
+
+    <Sheet open={open} onClose={closed} labelledBy="booking-title" head={service && <>
+      <ServiceIcon name={service.name} category={service.category} />
+      <div className={s.copy}>
+        <p className={s.eyebrow}>Seu serviço. Seu momento.</p>
+        <h2 id="booking-title">{service.name}</h2>
+        <span className={`${s.muted} ${s.mono}`} style={{ fontSize: 10 }}>{duration} min</span>{" "}&nbsp;
+        <span key={pulse} className={`${s.headPrice} ${pulse ? s.pulse : ""}`} aria-live="polite"><Price base={base} price={headPrice} /></span>
+      </div>
+    </>}>
+      <div key={step} className={`${s.dialogBody} ${dir === "fwd" ? s.stepFwd : dir === "back" ? s.stepBack : ""}`}>
+        {step === "schedule" ? schedule : step === "confirm" ? confirmStep : success}
+      </div>
+    </Sheet>
+
+    <Sheet open={calOpen} onClose={() => setCalOpen(false)} labelledBy="calendar-title" className={s.calendar} head={<div className={s.copy}><p className={s.eyebrow}>Escolher outra data</p><h2 id="calendar-title">Calendário mensal</h2></div>}>
+      <div className={s.dialogBody}>
+        <div className={s.calNav}>
+          <button type="button" disabled={calMonth.y === ty && calMonth.m === tm - 1} onClick={() => setCalMonth(({ y, m }) => (m === 0 ? { y: y - 1, m: 11 } : { y, m: m - 1 }))}>Anterior</button>
+          <strong>{calOpen ? monthLabel(calMonth.y, calMonth.m) : ""}</strong>
+          <button type="button" onClick={() => setCalMonth(({ y, m }) => (m === 11 ? { y: y + 1, m: 0 } : { y, m: m + 1 }))}>Próximo</button>
+        </div>
+        <div className={s.weekdays} aria-hidden="true">{["D", "S", "T", "Q", "Q", "S", "S"].map((d, i) => <span key={i}>{d}</span>)}</div>
+        {calOpen && <div className={s.calGrid}>
+          {Array.from({ length: cal.lead }, (_, i) => <span key={`x${i}`} />)}
+          {cal.days.map((d) => <button type="button" key={d} className={s.calDay} disabled={d < t} aria-pressed={date === d} aria-label={dateLabel(d)}
+            onClick={() => { setStrip(d); chooseDate(d); setCalOpen(false); }}>{dayOfMonth(d)}{service && promoOn(service, d) && <small>·</small>}</button>)}
+        </div>}
+        {offer && <p className={`${s.fine} ${s.formNote}`}>{offer.days} · Tarifas especiais nos serviços participantes.</p>}
+      </div>
+    </Sheet>
+  </div>;
 }

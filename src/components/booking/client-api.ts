@@ -21,3 +21,13 @@ export const dateTime = (value: string) => new Intl.DateTimeFormat("pt-BR", { ti
 export const shortDate = (value: string) => new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short" }).format(new Date(value));
 export const errorMessage = (error: unknown) => error instanceof Error ? error.message : "Não foi possível conectar. Tente novamente.";
 export const DRAFT_KEY = "minimal.booking.v1";
+export type Role = "CLIENT" | "BARBER" | "ADMIN";
+export type SessionUser = { id: string; name?: string | null; email?: string | null; role: Role };
+/** The Auth.js session as the browser sees it right now (null when signed out). */
+export async function currentUser(): Promise<SessionUser | null> {
+  const session = await fetch("/api/auth/session", { cache: "no-store" }).then((r) => r.json()).catch(() => null) as { user?: SessionUser } | null;
+  return session?.user?.id ? { ...session.user, role: session.user.role ?? "CLIENT" } : null;
+}
+/** Where the "Minha Conta" button leads for this visitor. */
+export const accountHref = (user?: SessionUser | null) => !user ? "/entrar" : user.role === "CLIENT" ? "/minha-conta" : "/painel";
+export const firstName = (name?: string | null) => name?.trim().split(/\s+/)[0] ?? "";
