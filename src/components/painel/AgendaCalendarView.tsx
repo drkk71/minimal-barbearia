@@ -38,11 +38,17 @@ function layout(items: Omit<Placed, "lane" | "lanes">[], minBlock: number): Plac
   flush(); return out;
 }
 
-export function AgendaCalendarView({ visits, loadedRange, date, mode, density = "compact", unified, barbers, busy, loading, onStatus, onSlot, onPickDay }: {
-  visits: Visit[]; loadedRange: string; date: string; mode: "day" | "week"; density?: CalDensity; unified: boolean; barbers: Barber[]; busy: string; loading: boolean;
-  onStatus: (visit: Visit, next: string) => Promise<boolean>; onSlot: (date: string, time: string) => void; onPickDay: (date: string) => void;
+/** Barber identity on the white sheet (Agenda Unificada): the signed-in barber reads obsidian, the others blue / teal. */
+export function barberTones(barbers: Barber[], ownId: string) {
+  const others = barbers.filter(b => b.id !== ownId);
+  return (id: string) => id === ownId ? "self" : String(Math.max(0, others.findIndex(b => b.id === id)) % 2);
+}
+
+export function AgendaCalendarView({ visits, loadedRange, date, mode, density = "compact", unified, barbers, ownId, loading, onOpen, onSlot, onPickDay }: {
+  visits: Visit[]; loadedRange: string; date: string; mode: "day" | "week"; density?: CalDensity; unified: boolean; barbers: Barber[]; ownId: string; loading: boolean;
+  onOpen: (visit: Visit) => void; onSlot: (date: string, time: string) => void; onPickDay: (date: string) => void;
 }) {
-  const [selectedId, setSelectedId] = useState(""), [now, setNow] = useState<number | null>(null), [today, setToday] = useState("");
+  const [now, setNow] = useState<number | null>(null), [today, setToday] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => { const tick = () => { setNow(nowMinutes()); setToday(localDate()); }; tick(); const id = setInterval(tick, 60_000); return () => clearInterval(id); }, []);
   const { ppm: PPM, minBlock } = SCALE[density], compact = density === "compact";
@@ -60,7 +66,8 @@ export function AgendaCalendarView({ visits, loadedRange, date, mode, density = 
   const endMin = Math.max(20 * 60, ...all.map(p => Math.ceil(p.end / 60) * 60));
   const total = endMin - startMin;
   const hours = Array.from({ length: total / 60 + 1 }, (_, i) => startMin + i * 60);
-  const barberTone = (id: string) => String(Math.max(0, barbers.findIndex(b => b.id === id)) % 3);
+  const barberTone = barberTones(barbers, ownId);
+  const legend = unified ? barbers.filter(b => b.isActive || visits.some(v => v.barber.id === b.id)) : [];
   // Day view opens on "now" (today) or the first visit; week view on the first visit of the week.
   const live = mode === "day" && days.includes(today) && now !== null && now >= startMin && now <= endMin;
   const focus = live ? now - 60 : all.length ? Math.min(...all.map(p => p.start)) - 30 : startMin;
@@ -71,10 +78,8 @@ export function AgendaCalendarView({ visits, loadedRange, date, mode, density = 
     const key = `${loadedRange}|${date}|${mode}|${density}`; if (scrolledFor.current === key) return;
     scrolledFor.current = key; el.scrollTo({ top: Math.max(0, (focus - startMin) * PPM), behavior: "auto" }); // no-op in Compacto: the whole day fits.
   }, [loadedRange, date, mode, density, focus, startMin, PPM]);
-  const selected = visits.find(v => v.id === selectedId);
-  const z = selected && utcToZoned(new Date(selected.startAt)), zEnd = selected && utcToZoned(new Date(selected.endAt));
-
   return <div className={s.cal} data-mode={mode} data-density={density} data-unified={unified || undefined} aria-busy={loading || undefined} style={{ "--days": days.length, "--hour": `${60 * PPM}px` } as CSSProperties}>
+    {unified && legend.length > 0 && <ul className={s.calLegend} aria-label="Cores por barbeiro">{legend.map(b => <li key={b.id} data-tone={barberTone(b.id)}><i aria-hidden />{b.displayName}</li>)}<li className={s.calLegendHint}>Toque num horário livre para encaixar</li></ul>}
     <div className={s.calScroll} ref={scroller}>
       <div className={s.calGrid}>
         <div className={s.calCorner} aria-hidden>{loading ? <span className={s.spinner} /> : "BRT"}</div>
@@ -94,12 +99,12 @@ export function AgendaCalendarView({ visits, loadedRange, date, mode, density = 
               const label = `${hhmm(p.start)} a ${hhmm(p.end)} · ${clientName(p.visit)} · ${service} · ${statuses[p.visit.status]}${unified ? ` · ${p.visit.barber.displayName}` : ""}`;
               return <button key={p.visit.id} type="button" className={s.event} data-status={p.visit.status} data-size={size} data-tone={unified ? barberTone(p.visit.barber.id) : undefined}
                 style={{ top: (p.start - startMin) * PPM + 1, height: Math.max(minutes, minBlock) * PPM - (compact ? 2 : 3), left: `calc(${(p.lane / p.lanes) * 100}% + ${compact ? 2 : 3}px)`, width: `calc(${100 / p.lanes}% - ${compact ? 4 : 6}px)` }}
-                aria-label={label} title={compact ? label : undefined} onClick={() => setSelectedId(p.visit.id)}>
+                aria-label={label} title={compact ? label : undefined} onClick={() => onOpen(p.visit)}>
                 {compact ? <>
-                  <span className={s.evLine}><span className={s.evTime}>{hhmm(p.start)}</span>{size === "two" && <i aria-hidden>·</i>}<strong className={s.evName}>{clientName(p.visit)}</strong><strong className={s.evFirst} aria-hidden>{clientName(p.visit).split(" ")[0]}</strong></span>
+                  <span className={s.evLine}>{mark(p.visit.status)}<span className={s.evTime}>{hhmm(p.start)}</span>{size === "two" && <i aria-hidden>·</i>}<strong className={s.evName}>{clientName(p.visit)}</strong><strong className={s.evFirst} aria-hidden>{clientName(p.visit).split(" ")[0]}</strong></span>
                   {size === "two" && <span className={s.evService}>{service}</span>}
                 </> : <>
-                  <span className={s.evTime}>{hhmm(p.start)}<i>–{hhmm(p.end)}</i></span>
+                  <span className={s.evTime}>{mark(p.visit.status)}{hhmm(p.start)}<i>–{hhmm(p.end)}</i></span>
                   <strong className={s.evName}>{clientName(p.visit)}</strong>
                   <span className={s.evService}>{service}</span>
                   <span className={s.evMeta}><span>{money(p.visit.totalPriceCents)}</span><span className={s.evStatus}>{statuses[p.visit.status]}</span>{unified && <span className={s.evBarber}>{p.visit.barber.displayName.split(" ")[0]}</span>}</span>
@@ -110,19 +115,32 @@ export function AgendaCalendarView({ visits, loadedRange, date, mode, density = 
       </div>
     </div>
     {!loading && !all.length && <p className={s.calEmpty}>{mode === "day" ? "Nenhum atendimento neste dia." : "Semana livre."} Toque em um horário para registrar um encaixe.</p>}
-
-    <Sheet open={!!selected} title={selected ? clientName(selected) : "Atendimento"} eyebrow={selected && z && zEnd ? `${dayLabel(z.date, { weekday: "long", day: "numeric", month: "long" })} · ${z.time}–${zEnd.time}` : undefined} onClose={() => setSelectedId("")}>
-      {selected && <div className={s.detail}>
-        <p className={s.status} data-status={selected.status}>{statuses[selected.status]}</p>
-        <dl className={s.detailList}>
-          <div><dt>Serviço</dt><dd>{selected.services.map(i => i.serviceNameSnapshot).join(" + ")}</dd></div>
-          <div><dt>Valor</dt><dd className={s.number}>{money(selected.totalPriceCents)}{selected.clientPackageId && " + crédito de pacote"}</dd></div>
-          <div><dt>Barbeiro</dt><dd>{selected.barber.displayName}</dd></div>
-          <div><dt>Telefone</dt><dd>{(selected.client?.phone ?? selected.guestPhone) ? <a href={`tel:${(selected.client?.phone ?? selected.guestPhone)!.replace(/[^\d+]/g, "")}`}>{selected.client?.phone ?? selected.guestPhone}</a> : "Não informado"}</dd></div>
-        </dl>
-        {(transitions[selected.status] ?? []).length ? <div className={s.sheetActions}>{transitions[selected.status].map(t => <Button key={t} busy={busy === selected.id} className={t === "IN_PROGRESS" || (t === "COMPLETED" && selected.status === "IN_PROGRESS") ? s.primary : t === "CANCELLED" ? s.danger : undefined} onClick={async () => { if (await onStatus(selected, t)) setSelectedId(""); }}>{actionLabel(t)}</Button>)}</div>
-          : <p className={s.muted}>Atendimento encerrado — nenhuma ação pendente.</p>}
-      </div>}
-    </Sheet>
   </div>;
+}
+
+/** Status glyph before the time: pulsing emerald dot while in the chair, a quiet check once done. */
+function mark(status: string) {
+  return status === "IN_PROGRESS" ? <i className={s.evPulse} aria-hidden /> : status === "COMPLETED" ? <b className={s.evCheck} aria-hidden>✓</b> : null;
+}
+/** The visit's first pending step is the primary (white) action; cancelling stays a quiet danger. */
+export const actionTone = (status: string, t: string) => t === (transitions[status] ?? [])[0] ? s.primary : t === "CANCELLED" ? s.danger : undefined;
+export const phoneOf = (v: Visit) => v.client?.phone ?? v.guestPhone ?? null;
+export const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, "")}`;
+
+/** Full visit sheet (bottom-sheet on phones) shared by the calendar, the list and the "Próximo cliente" chip. */
+export function VisitSheet({ visit, busy, onStatus, onClose }: { visit: Visit | undefined; busy: string; onStatus: (visit: Visit, next: string) => Promise<boolean>; onClose: () => void }) {
+  const z = visit && utcToZoned(new Date(visit.startAt)), zEnd = visit && utcToZoned(new Date(visit.endAt)), phone = visit && phoneOf(visit);
+  return <Sheet open={!!visit} title={visit ? clientName(visit) : "Atendimento"} eyebrow={visit && z && zEnd ? `${dayLabel(z.date, { weekday: "long", day: "numeric", month: "long" })} · ${z.time}–${zEnd.time}` : undefined} onClose={onClose}>
+    {visit && <div className={s.detail}>
+      <p className={s.status} data-status={visit.status}>{statuses[visit.status]}</p>
+      <dl className={s.detailList}>
+        <div><dt>Serviço</dt><dd>{visit.services.map(i => i.serviceNameSnapshot).join(" + ")}</dd></div>
+        <div><dt>Valor</dt><dd className={s.number}>{money(visit.totalPriceCents)}{visit.clientPackageId && " + crédito de pacote"}</dd></div>
+        <div><dt>Barbeiro</dt><dd>{visit.barber.displayName}</dd></div>
+        <div><dt>Telefone</dt><dd>{phone ? <a href={telHref(phone)}>{phone}</a> : "Não informado"}</dd></div>
+      </dl>
+      {(transitions[visit.status] ?? []).length ? <div className={s.sheetActions}>{transitions[visit.status].map(t => <Button key={t} busy={busy === visit.id} className={actionTone(visit.status, t)} onClick={async () => { if (await onStatus(visit, t)) onClose(); }}>{actionLabel(t)}</Button>)}</div>
+        : <p className={s.muted}>Atendimento encerrado — nenhuma ação pendente.</p>}
+    </div>}
+  </Sheet>;
 }
