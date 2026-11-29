@@ -122,7 +122,7 @@ describe("packages — activation, atomic consumption, refund, expiry and audit 
 
   it("cancellation refunds the credit (+1), reactivates an exhausted package and is idempotent; NO_SHOW does not refund", async () => {
     const { user, actor } = await createClient("pkg-refund");
-    const pkg = await activateClientPackage(ctx.admin, { clientId: user.id, packageId: await packageId("4x Cortes e Barba") }, NOW);
+    const pkg = await activateClientPackage(ctx.admin, { clientId: user.id, packageId: await packageId("Pacote 4 Cortes e Barba") }, NOW);
     await adjustClientPackage(ctx.admin, { clientPackageId: pkg.id, delta: -2, reason: "teste" }, NOW);
     const [combo] = await serviceIds("Corte e Barba");
     const book = (time: string) => createAppointment(actor, { barberId: ctx.thiago.id, serviceIds: [combo], startAt: at("2099-01-06", time), clientPackageId: pkg.id }, NOW);
