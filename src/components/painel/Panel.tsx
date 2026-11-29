@@ -5,7 +5,7 @@ import { localDate, money } from "@/components/booking/client-api";
 import { Button, Editor, Sheet, request, text, type Field } from "./controls";
 import { Schedule } from "./Schedule";
 import { Admin } from "./Admin";
-import { AgendaCalendarView, actionLabel, statuses, transitions, weekStartOf, type Visit } from "./AgendaCalendarView";
+import { AgendaCalendarView, actionLabel, statuses, transitions, weekStartOf, type CalDensity, type Visit } from "./AgendaCalendarView";
 import { GoogleCalendarCard, useGoogleCalendarReturn } from "./GoogleCalendarCard";
 import s from "./panel.module.css";
 export type Barber = { id: string; displayName: string; isActive: boolean };
@@ -20,14 +20,15 @@ export function Panel({ role, name, ownId, barbers }: { role: "ADMIN" | "BARBER"
   const admin = role === "ADMIN";
   const [tab, setTab] = useState("Minha Agenda"), [date, setDate] = useState(localDate()), [barberId, setBarberId] = useState(ownId);
   const [visits, setVisits] = useState<Visit[]>([]), [services, setServices] = useState<Service[]>([]), [error, setError] = useState(""), [notice, setNotice] = useState(""), [loading, setLoading] = useState(true), [busy, setBusy] = useState("");
-  const [view, setView] = useState<View>("list"), [calMode, setCalMode] = useState<CalMode>("day"), [loadedRange, setLoadedRange] = useState("");
+  const [view, setView] = useState<View>("list"), [calMode, setCalMode] = useState<CalMode>("day"), [density, setDensity] = useState<CalDensity>("compact"), [loadedRange, setLoadedRange] = useState("");
   const [walkIn, setWalkIn] = useState<{ date: string; time: string } | null>(null), [googleOpen, setGoogleOpen] = useState(false);
   const [flash, dismissFlash] = useGoogleCalendarReturn();
   const agenda = tab === "Minha Agenda" || tab === "Agenda Unificada";
   const weekly = view === "calendar" && calMode === "week";
   const fromDay = weekly ? weekStartOf(date) : date, toDay = weekly ? addDays(fromDay, 6) : date;
-  useEffect(() => { try { const saved = JSON.parse(localStorage.getItem(VIEW_KEY) ?? "null") as { view?: View; mode?: CalMode } | null; if (saved?.view === "calendar") setView("calendar"); if (saved?.mode === "week") setCalMode("week"); } catch { /* private mode */ } }, []);
-  function remember(nextView: View, nextMode: CalMode) { setView(nextView); setCalMode(nextMode); try { localStorage.setItem(VIEW_KEY, JSON.stringify({ view: nextView, mode: nextMode })); } catch { /* private mode */ } }
+  useEffect(() => { try { const saved = JSON.parse(localStorage.getItem(VIEW_KEY) ?? "null") as { view?: View; mode?: CalMode; density?: CalDensity } | null; if (saved?.view === "calendar") setView("calendar"); if (saved?.mode === "week") setCalMode("week"); if (saved?.density === "detailed") setDensity("detailed"); } catch { /* private mode */ } }, []);
+  // Compacto is the default (whole 08:00–20:00 day on one screen); only an explicit "Detalhado" is remembered as such.
+  function remember(nextView: View, nextMode: CalMode, nextDensity: CalDensity = density) { setView(nextView); setCalMode(nextMode); setDensity(nextDensity); try { localStorage.setItem(VIEW_KEY, JSON.stringify({ view: nextView, mode: nextMode, density: nextDensity })); } catch { /* private mode */ } }
   const load = useCallback(async (signal?: AbortSignal) => {
     setLoading(true); setError("");
     try {
@@ -62,6 +63,7 @@ export function Panel({ role, name, ownId, barbers }: { role: "ADMIN" | "BARBER"
       <div className={s.agendaBar}>
         <Segmented label="Modo de exibição da agenda" value={view} options={[["list", "Lista"], ["calendar", "Calendário"]]} onChange={v => remember(v, calMode)} />
         {view === "calendar" && <Segmented label="Intervalo do calendário" value={calMode} options={[["day", "Dia"], ["week", "Semana"]]} onChange={m => remember(view, m)} />}
+        {view === "calendar" && <div className={s.densitySeg}><Segmented label="Escala do calendário" value={density} options={[["compact", "Compacto"], ["detailed", "Detalhado"]]} onChange={d => remember(view, calMode, d)} /></div>}
         <button type="button" className={s.googlePill} onClick={() => setGoogleOpen(true)}><span aria-hidden className={s.googleDot} />Google Agenda</button>
       </div>
       <div className={s.toolbar}><label>Data da agenda<input type="date" required value={date} onChange={e => { if (e.target.value) setDate(e.target.value); }} /></label><div className={s.dateNav}><Button onClick={() => setDate(addDays(date, -step))}>{weekly ? "Semana anterior" : "Dia anterior"}</Button><Button onClick={() => setDate(localDate())}>Hoje</Button><Button onClick={() => setDate(addDays(date, step))}>{weekly ? "Próxima semana" : "Próximo dia"}</Button></div>{admin && tab === "Agenda Unificada" && <label>Filtrar barbeiro<select value={barberId} onChange={e => setBarberId(e.target.value)}><option value="">Todos os barbeiros</option>{barbers.map(b => <option key={b.id} value={b.id}>{b.displayName}</option>)}</select></label>}
@@ -69,7 +71,7 @@ export function Panel({ role, name, ownId, barbers }: { role: "ADMIN" | "BARBER"
       </div>
       {view === "calendar" ? <>
         <p className={s.muted}>{weekly ? `Semana ${rangeLabel} · ` : ""}{visits.filter(v => v.status !== "CANCELLED").length} atendimento(s) · horários de São Paulo · toque num horário livre para encaixar</p>
-        <AgendaCalendarView visits={visits} loadedRange={loadedRange} date={date} mode={calMode} unified={tab === "Agenda Unificada"} barbers={barbers} busy={busy} loading={loading} onStatus={status} onSlot={(d, t) => setWalkIn({ date: d, time: t })} onPickDay={d => { setDate(d); remember("calendar", "day"); }} />
+        <AgendaCalendarView visits={visits} loadedRange={loadedRange} date={date} mode={calMode} density={density} unified={tab === "Agenda Unificada"} barbers={barbers} busy={busy} loading={loading} onStatus={status} onSlot={(d, t) => setWalkIn({ date: d, time: t })} onPickDay={d => { setDate(d); remember("calendar", "day"); }} />
       </> : loading ? <p role="status" className={s.notice}>Carregando agenda…</p> : <>{next && visitRow(next, true)}<p className={s.muted}>{visits.length} atendimento(s) · horários de São Paulo</p>{visits.filter(v => v.id !== next?.id).map(v => visitRow(v))}{!visits.length && <p className={s.notice}>Nenhum atendimento nesta data. Você pode registrar um encaixe no balcão.</p>}</>}
       <Sheet open={!!walkIn} title="+ Encaixe Manual" eyebrow={walkIn ? `${walkIn.date.split("-").reverse().join("/")} · ${walkIn.time}` : undefined} onClose={() => setWalkIn(null)}>
         {walkIn && <WalkIn key={`${walkIn.date}-${walkIn.time}`} fields={bookingFields} services={services} date={walkIn.date} time={walkIn.time} barberId={(tab === "Agenda Unificada" && barberId) || ownId || barbers.find(b => b.isActive)?.id || ""} onSave={async values => { await request("/api/appointments", "POST", values); setWalkIn(null); setNotice("Encaixe registrado na agenda."); await load(); }} />}

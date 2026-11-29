@@ -14,8 +14,9 @@ export const clientName = (v: Visit) => v.client?.name ?? v.guestName ?? "Client
 /** Monday of the local week that contains `date` (the shop opens Mon–Sat; Sunday closes the row). */
 export const weekStartOf = (date: string) => addDays(date, -((dayOfWeek(date) + 6) % 7));
 
-const PPM = 2; // px per minute → 120px per hour, 30 min slots stay ≥ 60px (44px touch target).
-const MIN_BLOCK_MIN = 24; // 15-min visits still render as a ≥44px tappable block (24 × 2 − 3px gap).
+export type CalDensity = "compact" | "detailed";
+/** Detalhado: 2px/min (120px/h, 15-min visits ≥44px). Compacto: 0.8px/min (48px/h) → 08:00–20:00 = 576px, the whole day on one screen. */
+const SCALE: Record<CalDensity, { ppm: number; minBlock: number }> = { detailed: { ppm: 2, minBlock: 24 }, compact: { ppm: 0.8, minBlock: 30 } };
 const SLOT_MIN = 30;
 const hhmm = (min: number) => `${String(Math.floor(min / 60)).padStart(2, "0")}:${String(min % 60).padStart(2, "0")}`;
 const dayLabel = (date: string, opts: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat("pt-BR", { timeZone: "UTC", ...opts }).format(new Date(`${date}T12:00:00Z`)).replace(".", "");
@@ -23,12 +24,12 @@ const nowMinutes = () => timeToMinutes(utcToZoned(Date.now()).time);
 
 type Placed = { visit: Visit; date: string; start: number; end: number; lane: number; lanes: number };
 /** Side-by-side lanes for overlapping blocks (Google-Agenda style), measured on the visible height. */
-function layout(items: Omit<Placed, "lane" | "lanes">[]): Placed[] {
+function layout(items: Omit<Placed, "lane" | "lanes">[], minBlock: number): Placed[] {
   const sorted = [...items].sort((a, b) => a.start - b.start || b.end - a.end);
   const out: Placed[] = []; let cluster: Placed[] = [], laneEnds: number[] = [], clusterEnd = -1;
   const flush = () => { for (const p of cluster) p.lanes = laneEnds.length; out.push(...cluster); cluster = []; laneEnds = []; };
   for (const item of sorted) {
-    const visualEnd = Math.max(item.end, item.start + MIN_BLOCK_MIN);
+    const visualEnd = Math.max(item.end, item.start + minBlock);
     if (item.start >= clusterEnd) flush();
     let lane = laneEnds.findIndex(end => end <= item.start);
     if (lane < 0) { lane = laneEnds.length; laneEnds.push(visualEnd); } else laneEnds[lane] = visualEnd;
@@ -37,18 +38,22 @@ function layout(items: Omit<Placed, "lane" | "lanes">[]): Placed[] {
   flush(); return out;
 }
 
-export function AgendaCalendarView({ visits, loadedRange, date, mode, unified, barbers, busy, loading, onStatus, onSlot, onPickDay }: {
-  visits: Visit[]; loadedRange: string; date: string; mode: "day" | "week"; unified: boolean; barbers: Barber[]; busy: string; loading: boolean;
+export function AgendaCalendarView({ visits, loadedRange, date, mode, density = "compact", unified, barbers, busy, loading, onStatus, onSlot, onPickDay }: {
+  visits: Visit[]; loadedRange: string; date: string; mode: "day" | "week"; density?: CalDensity; unified: boolean; barbers: Barber[]; busy: string; loading: boolean;
   onStatus: (visit: Visit, next: string) => Promise<boolean>; onSlot: (date: string, time: string) => void; onPickDay: (date: string) => void;
 }) {
   const [selectedId, setSelectedId] = useState(""), [now, setNow] = useState<number | null>(null), [today, setToday] = useState("");
   const scroller = useRef<HTMLDivElement>(null);
   useEffect(() => { const tick = () => { setNow(nowMinutes()); setToday(localDate()); }; tick(); const id = setInterval(tick, 60_000); return () => clearInterval(id); }, []);
-  const days = useMemo(() => mode === "day" ? [date] : Array.from({ length: 7 }, (_, i) => addDays(weekStartOf(date), i)), [mode, date]);
-  const placed = useMemo(() => {
-    const items = visits.map(visit => { const z = utcToZoned(new Date(visit.startAt)); const start = timeToMinutes(z.time); return { visit, date: z.date, start, end: start + Math.max(5, Math.round((Date.parse(visit.endAt) - Date.parse(visit.startAt)) / 60_000)) }; }).filter(p => days.includes(p.date));
-    return new Map(days.map(d => [d, layout(items.filter(p => p.date === d))]));
-  }, [visits, days]);
+  const { ppm: PPM, minBlock } = SCALE[density], compact = density === "compact";
+  const zoned = useMemo(() => visits.map(visit => { const z = utcToZoned(new Date(visit.startAt)); const start = timeToMinutes(z.time); return { visit, date: z.date, start, end: start + Math.max(5, Math.round((Date.parse(visit.endAt) - Date.parse(visit.startAt)) / 60_000)) }; }), [visits]);
+  // Week = Seg–Sáb (shop is closed on Sunday); Dom joins as a 7th column only when it holds a visit.
+  const days = useMemo(() => {
+    if (mode === "day") return [date];
+    const monday = weekStartOf(date), sunday = addDays(monday, 6);
+    return Array.from({ length: zoned.some(p => p.date === sunday) ? 7 : 6 }, (_, i) => addDays(monday, i));
+  }, [mode, date, zoned]);
+  const placed = useMemo(() => new Map(days.map(d => [d, layout(zoned.filter(p => p.date === d), minBlock)])), [zoned, days, minBlock]);
   const all = [...placed.values()].flat();
   // 08:00–20:00 grid, widened to the hour when a visit falls outside opening hours.
   const startMin = Math.min(8 * 60, ...all.map(p => Math.floor(p.start / 60) * 60));
@@ -63,13 +68,13 @@ export function AgendaCalendarView({ visits, loadedRange, date, mode, unified, b
   useEffect(() => { // once per loaded range/date/mode — status reloads keep the same range and never yank the scroll.
     const el = scroller.current, [from, to] = loadedRange.split("|");
     if (!el || !from || date < from || date > to) return; // stale data from the previous range
-    const key = `${loadedRange}|${date}|${mode}`; if (scrolledFor.current === key) return;
-    scrolledFor.current = key; el.scrollTo({ top: Math.max(0, (focus - startMin) * PPM), behavior: "auto" });
-  }, [loadedRange, date, mode, focus, startMin]);
+    const key = `${loadedRange}|${date}|${mode}|${density}`; if (scrolledFor.current === key) return;
+    scrolledFor.current = key; el.scrollTo({ top: Math.max(0, (focus - startMin) * PPM), behavior: "auto" }); // no-op in Compacto: the whole day fits.
+  }, [loadedRange, date, mode, density, focus, startMin, PPM]);
   const selected = visits.find(v => v.id === selectedId);
   const z = selected && utcToZoned(new Date(selected.startAt)), zEnd = selected && utcToZoned(new Date(selected.endAt));
 
-  return <div className={s.cal} data-mode={mode} aria-busy={loading || undefined} style={{ "--days": days.length, "--hour": `${60 * PPM}px` } as CSSProperties}>
+  return <div className={s.cal} data-mode={mode} data-density={density} data-unified={unified || undefined} aria-busy={loading || undefined} style={{ "--days": days.length, "--hour": `${60 * PPM}px` } as CSSProperties}>
     <div className={s.calScroll} ref={scroller}>
       <div className={s.calGrid}>
         <div className={s.calCorner} aria-hidden>{loading ? <span className={s.spinner} /> : "BRT"}</div>
@@ -83,14 +88,22 @@ export function AgendaCalendarView({ visits, loadedRange, date, mode, unified, b
           const slots = Array.from({ length: total / SLOT_MIN }, (_, i) => startMin + i * SLOT_MIN).filter(m => !taken.some(p => p.start < m + SLOT_MIN && p.end > m));
           return <div key={d} className={s.calCol} style={{ height: total * PPM }} data-today={d === today || undefined}>
             {slots.map(m => <button key={m} type="button" className={s.calSlot} style={{ top: (m - startMin) * PPM, height: SLOT_MIN * PPM }} aria-label={`Encaixe livre ${dayLabel(d, { weekday: "short", day: "2-digit" })} às ${hhmm(m)}`} onClick={() => onSlot(d, hhmm(m))}><span>+ {hhmm(m)}</span></button>)}
-            {(placed.get(d) ?? []).map(p => { const minutes = p.end - p.start, size = minutes <= 20 ? "xs" : minutes <= 40 ? "sm" : "lg";
+            {(placed.get(d) ?? []).map(p => { const minutes = p.end - p.start, service = p.visit.services.map(i => i.serviceNameSnapshot).join(" + ");
+              // Compacto: < 45 min → one line "09:30 Rafael Costa"; ≥ 45 min → "09:00 · Felipe Santos" + service.
+              const size = compact ? (minutes < 45 ? "xs" : "two") : minutes <= 20 ? "xs" : minutes <= 40 ? "sm" : "lg";
+              const label = `${hhmm(p.start)} a ${hhmm(p.end)} · ${clientName(p.visit)} · ${service} · ${statuses[p.visit.status]}${unified ? ` · ${p.visit.barber.displayName}` : ""}`;
               return <button key={p.visit.id} type="button" className={s.event} data-status={p.visit.status} data-size={size} data-tone={unified ? barberTone(p.visit.barber.id) : undefined}
-                style={{ top: (p.start - startMin) * PPM + 1, height: Math.max(minutes, MIN_BLOCK_MIN) * PPM - 3, left: `calc(${(p.lane / p.lanes) * 100}% + 3px)`, width: `calc(${100 / p.lanes}% - 6px)` }}
-                aria-label={`${hhmm(p.start)} a ${hhmm(p.end)} · ${clientName(p.visit)} · ${p.visit.services.map(i => i.serviceNameSnapshot).join(" + ")} · ${statuses[p.visit.status]}${unified ? ` · ${p.visit.barber.displayName}` : ""}`} onClick={() => setSelectedId(p.visit.id)}>
-                <span className={s.evTime}>{hhmm(p.start)}<i>–{hhmm(p.end)}</i></span>
-                <strong className={s.evName}>{clientName(p.visit)}</strong>
-                <span className={s.evService}>{p.visit.services.map(i => i.serviceNameSnapshot).join(" + ")}</span>
-                <span className={s.evMeta}><span>{money(p.visit.totalPriceCents)}</span><span className={s.evStatus}>{statuses[p.visit.status]}</span>{unified && <span className={s.evBarber}>{p.visit.barber.displayName.split(" ")[0]}</span>}</span>
+                style={{ top: (p.start - startMin) * PPM + 1, height: Math.max(minutes, minBlock) * PPM - (compact ? 2 : 3), left: `calc(${(p.lane / p.lanes) * 100}% + ${compact ? 2 : 3}px)`, width: `calc(${100 / p.lanes}% - ${compact ? 4 : 6}px)` }}
+                aria-label={label} title={compact ? label : undefined} onClick={() => setSelectedId(p.visit.id)}>
+                {compact ? <>
+                  <span className={s.evLine}><span className={s.evTime}>{hhmm(p.start)}</span>{size === "two" && <i aria-hidden>·</i>}<strong className={s.evName}>{clientName(p.visit)}</strong><strong className={s.evFirst} aria-hidden>{clientName(p.visit).split(" ")[0]}</strong></span>
+                  {size === "two" && <span className={s.evService}>{service}</span>}
+                </> : <>
+                  <span className={s.evTime}>{hhmm(p.start)}<i>–{hhmm(p.end)}</i></span>
+                  <strong className={s.evName}>{clientName(p.visit)}</strong>
+                  <span className={s.evService}>{service}</span>
+                  <span className={s.evMeta}><span>{money(p.visit.totalPriceCents)}</span><span className={s.evStatus}>{statuses[p.visit.status]}</span>{unified && <span className={s.evBarber}>{p.visit.barber.displayName.split(" ")[0]}</span>}</span>
+                </>}
               </button>; })}
             {d === today && now !== null && now >= startMin && now <= endMin && <div className={s.nowLine} style={{ top: (now - startMin) * PPM }} aria-hidden><span /></div>}
           </div>; })}

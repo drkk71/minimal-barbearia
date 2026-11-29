@@ -175,6 +175,33 @@
 .cal[data-mode=week] .event .evTime i { display:none; }
 .cal[data-mode=week] .event[data-size=sm] .evService, .cal[data-mode=week] .evMeta > span:first-child, .cal[data-mode=week] .event[data-size=xs] .evTime { display:none; }
 .cal[data-mode=week] .event { padding-inline:8px 6px; }
+/* Compacto (default): 48px/h → 08:00–20:00 = 576px + ~52px header, the whole day on one screen with no inner vertical scroll. */
+.root .densitySeg .seg { background:transparent; border-color:rgba(255,255,255,.06); }
+.root .densitySeg .seg button { padding:0 14px; font-size:12px; }
+.root .densitySeg .seg button[aria-checked=true] { background:var(--raised); color:var(--text); box-shadow:inset 0 0 0 1px var(--line-strong); }
+.cal[data-density=compact] .calScroll { max-height:none; overflow-y:hidden; }
+.cal[data-density=compact] .calDay { padding:7px 10px; grid-template-columns:auto 1fr; align-items:baseline; column-gap:7px; }
+.root .cal[data-density=compact] button.calDay { min-height:52px; padding:7px 10px; }
+.cal[data-density=compact] .calDay strong { font-size:18px; }
+.cal[data-density=compact] .calDay small { grid-column:1/-1; font-size:10px; line-height:1.3; }
+.cal[data-density=compact] .calDay[data-today] strong { min-width:28px; height:28px; margin:0; font-size:14px; }
+.cal[data-density=compact] .calCol { background-image:linear-gradient(to bottom,rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(to bottom,rgba(255,255,255,.025) 1px,transparent 1px); }
+.root .cal[data-density=compact] .calSlot { border-radius:8px; font-size:10px; padding:0 8px; }
+.root .cal[data-density=compact] .event { padding:2px 7px 2px 8px; gap:0; border-radius:8px; border-left-width:3px; font-size:11px; line-height:1.3; box-shadow:0 4px 12px rgba(0,0,0,.35); justify-content:center; }
+.root .cal[data-density=compact] .event[data-size=xs] { flex-direction:column; align-items:flex-start; padding-block:0; }
+.evLine { display:flex; align-items:baseline; gap:5px; }
+.evLine > * { flex-shrink:0; }
+.evLine > .evName { flex-shrink:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+.evLine > i { font-style:normal; color:#71717A; }
+.evFirst { display:none; }
+.cal[data-density=compact] .evTime { font-size:10.5px; }
+.cal[data-density=compact] .evName { font-size:12px; font-weight:600; }
+.cal[data-density=compact] .evService { font-size:11px; }
+.cal[data-mode=week][data-density=compact] .event[data-size=xs] .evTime { display:inline; }
+/* Agenda Unificada: the side stripe is the barber's colour (status still reads from the tint, strike-through and sheet). */
+.root .cal[data-unified][data-density=compact] .event[data-tone="0"] { border-left-color:#E4E4E7; }
+.root .cal[data-unified][data-density=compact] .event[data-tone="1"] { border-left-color:#93C5FD; }
+.root .cal[data-unified][data-density=compact] .event[data-tone="2"] { border-left-color:#C4B5FD; }
 .nowLine { position:absolute; left:0; right:0; z-index:2; height:2px; margin-top:-1px; background:var(--danger); pointer-events:none; box-shadow:0 0 12px rgba(248,113,113,.6); }
 .nowLine span { position:absolute; left:-5px; top:-4px; width:10px; height:10px; border-radius:50%; background:var(--danger); }
 .root .calEmpty { margin:0; padding:14px 18px; border-top:1px solid var(--line); background:#0E0E12; color:var(--muted); font-size:13px; }
@@ -239,6 +266,19 @@
   .calGrid { grid-template-columns:46px repeat(var(--days),minmax(var(--col-min),1fr)); }
   .cal[data-mode=week] .calGrid { --col-min:124px; }
   .calDay { padding:10px 12px; }
+  /* Compacto · Semana on a phone: Seg–Sáb fit the 390px width (no sideways swipe); blocks read "09:00 / Felipe", tap opens the full sheet. */
+  .cal[data-mode=week][data-density=compact] .calGrid { --col-min:0px; grid-template-columns:36px repeat(var(--days),minmax(0,1fr)); }
+  .cal[data-mode=week][data-density=compact] .calHours span { right:4px; font-size:9px; }
+  .root .cal[data-mode=week][data-density=compact] button.calDay { display:grid; grid-template-columns:1fr; justify-items:center; text-align:center; padding:4px 2px; row-gap:0; line-height:1.2; }
+  .cal[data-mode=week][data-density=compact] .calDay span { font-size:9px; letter-spacing:.08em; }
+  .cal[data-mode=week][data-density=compact] .calDay strong { font-size:16px; }
+  .cal[data-mode=week][data-density=compact] .calDay small { font-size:9px; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .root .cal[data-mode=week][data-density=compact] .event { padding:1px 2px 1px 3px; border-radius:6px; border-left-width:2px; }
+  .cal[data-mode=week][data-density=compact] .evLine { flex-direction:column; align-items:flex-start; gap:0; line-height:1.25; }
+  .cal[data-mode=week][data-density=compact] :is(.evName,.evService,.evLine > i) { display:none; }
+  .cal[data-mode=week][data-density=compact] .evFirst { display:block; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:10.5px; font-weight:600; letter-spacing:-.015em; }
+  .cal[data-mode=week][data-density=compact] .event[data-size=xs] .evTime { display:none; }
+  .cal[data-mode=week][data-density=compact] .evTime { font-size:10px; }
   .gcal { padding:16px; }
   .gcalHead { grid-template-columns:44px minmax(0,1fr); }
   .gcalState { grid-column:2; justify-self:start; }
