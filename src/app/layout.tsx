@@ -1,28 +1,31 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Inter, JetBrains_Mono, Syne } from "next/font/google";
+import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 
-const syne = Syne({
-  subsets: ["latin"],
-  weight: ["600", "700", "800"],
+// Typography of the approved v2 previews (LP + /agendar). next/font self-hosts the
+// files and exposes each family as a CSS variable on <html>; globals.css maps them
+// onto the canonical tokens --font-display / --font-body / --font-mono (+ aliases).
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin", "latin-ext"],
+  weight: "400",
+  style: ["normal", "italic"],
   display: "swap",
-  variable: "--font-syne",
+  variable: "--font-instrument-serif",
 });
 
 const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+  subsets: ["latin", "latin-ext"],
+  weight: ["400", "500", "600", "700"],
   display: "swap",
   variable: "--font-inter",
 });
 
 const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"],
   weight: ["500", "600"],
   display: "swap",
-  variable: "--font-jetbrains",
-  preload: false,
+  variable: "--font-jetbrains-mono",
 });
 
 export const metadata: Metadata = {
@@ -36,18 +39,11 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#050505", width: "device-width", initialScale: 1 };
 
-const fontVars = {
-  "--font-display-base": `${syne.style.fontFamily}, "Arial Black", system-ui, -apple-system, sans-serif`,
-  "--font-sans-base": `${inter.style.fontFamily}, system-ui, -apple-system, "Segoe UI", sans-serif`,
-  "--font-mono-base": `${jetbrainsMono.style.fontFamily}, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace`,
-} as CSSProperties;
-
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="pt-BR"
-      className={`${syne.variable} ${inter.variable} ${jetbrainsMono.variable}`}
-      style={fontVars}
+      className={`${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
     >
       <body>{children}</body>
     </html>

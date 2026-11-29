@@ -1,6 +1,24 @@
 @import "tailwindcss" source("../");
 @import "./tokens.css";
 
+/* Typography tokens (v2): Instrument Serif · Inter · JetBrains Mono, loaded by
+   next/font in src/app/layout.tsx. These override the legacy Syne-based values
+   from tokens.css so every route (/, /agendar, /entrar, /painel, /minha-conta)
+   inherits the same families. Use the variables, never the literal family names:
+   next/font serves the files under generated family names. */
+:root {
+  --font-display: var(--font-instrument-serif), "Instrument Serif", Georgia, serif;
+  --font-body: var(--font-inter), "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-jetbrains-mono), "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Compatibility aliases used by tokens.css, Tailwind @theme and older components. */
+  --font-display-base: var(--font-display);
+  --font-sans-base: var(--font-body);
+  --font-mono-base: var(--font-mono);
+  --font-sans: var(--font-body);
+  --font-serif: var(--font-display);
+}
+
 /* Phase 1 infrastructure only. Visual identity is owned by the design worker. */
 body { margin: 0; font-family: var(--font-body); background: var(--bg); color: var(--text); font-size: var(--text-body); line-height: 1.55; }
 *, *::before, *::after { box-sizing: border-box; }

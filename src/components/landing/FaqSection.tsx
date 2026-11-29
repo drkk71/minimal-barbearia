@@ -1,95 +1,106 @@
-/* Fold 7B Reference Note:
- * Inspiration: Hodiie Fold 8 sticky 4/8 FAQ ledger + Blueprint F (1px hairlines, rotating + icon).
- * Move: Obsidian #0A0A0A rupture back from Light Stone Fold 7; sticky left column + 10 real objection
- *       native <details> accordions (works 100% with JS disabled and keyboard-only navigation).
- */
+"use client";
 
-import { IconArrowRight, IconPlus } from "./Icons";
-import s from "./landing.module.css";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 
-const FAQ_ITEMS = [
+const FAQ: Array<{ q: string; a: string }> = [
   {
-    q: "Preciso criar conta para ver os horários?",
-    a: "Não. Você escolhe o serviço, o barbeiro e o horário sem login. A conta só é pedida no último passo, para confirmar — com Google ou com e-mail e senha — e o que você escolheu fica guardado.",
+    q: "Como funciona o pagamento?",
+    a: "O pagamento é 100% presencial na barbearia, após o atendimento. Aceitamos Dinheiro, Pix, Cartão de Débito e Cartão de Crédito. Nada é cobrado online no momento da reserva.",
   },
   {
-    q: "Posso escolher qualquer barbeiro?",
-    a: 'Sim. Escolha Thiago, Gustavo ou "Qualquer disponível", que mostra todos os horários livres e reserva com quem estiver vago.',
+    q: "Como funciona a promoção de Segunda a Quarta?",
+    a: "De segunda a quarta-feira, os 5 principais serviços recebem de 8% a 20% de desconto, conforme o serviço, automaticamente ao escolher a data no agendamento. De quinta a sábado vigora o valor padrão de tabela.",
   },
   {
-    q: "Como cancelo ou remarco?",
-    a: "Em Minha conta, abra o agendamento e toque em Remarcar ou Cancelar. O horário antigo é liberado na hora, sem precisar ligar.",
+    q: "Como ativo e utilizo os pacotes de 30 dias?",
+    a: "Você adquire o pacote presencialmente na barbearia e o Thiago ativa os 4 créditos no sistema. Depois, ao reservar pelo site, basta usar seu crédito disponível e acompanhar o saldo e a data de validade em Minha Conta.",
   },
   {
-    q: "Pago alguma coisa pelo site?",
-    a: "Não. O pagamento é feito na barbearia, ao final do atendimento: dinheiro, Pix, débito (Visa, Master) ou crédito (Visa, Master, Elo e outros).",
+    q: "Preciso criar conta antes de ver os horários livres?",
+    a: "Não. Você escolhe serviço, barbeiro (Thiago, Gustavo ou qualquer disponível), data e horário livre primeiro. O login ou cadastro rápido só aparece no passo final para confirmar sua cadeira.",
   },
   {
-    q: "Como funciona a promoção de segunda a quarta?",
-    a: "De segunda a quarta, os 5 serviços principais (Corte, Corte e Barba, Corte, Barba e Sobrancelha, Corte e Sobrancelha e Barba) recebem R$ 5,00 de desconto automático conforme a data do agendamento. De quinta a sábado vale o valor padrão cheio, e os demais 13 serviços seguem com preço normal.",
+    q: "Posso cancelar ou remarcar pelo celular?",
+    a: "Sim. Acessando Minha Conta você visualiza seus próximos agendamentos, pode remarcar para outro horário disponível ou cancelar em poucos toques.",
   },
   {
-    q: "Como compro e ativo um pacote?",
-    a: "Na barbearia. Você paga o pacote presencialmente e o Thiago ativa na sua conta. A partir daí, os créditos aparecem em Minha conta e podem ser usados ao confirmar os próximos agendamentos.",
+    q: "Onde fica a Minimal Barbearia?",
+    a: "A Minimal Barbearia fica na Rua Fernão Dias, 308A — Centro, Perdões/MG.",
   },
   {
-    q: "Quanto tempo o pacote vale?",
-    a: "30 dias a partir da ativação. Em Minha conta você vê quantos créditos restam e até quando valem. Se cancelar um horário que usou crédito, ele volta para o seu saldo dentro da validade do pacote.",
+    q: "Quais são os horários de funcionamento?",
+    a: "Funcionamos de segunda a sexta, das 08h às 20h, e sábado, das 08h às 18h. De segunda a quarta, os 5 serviços principais recebem de 8% a 20% de desconto, conforme o serviço, automaticamente no agendamento.",
   },
-  {
-    q: "Abre aos sábados e domingos?",
-    a: "Sábado, das 08:00 às 18:00. Domingo a barbearia fica fechada, mas os barbeiros podem abrir horários extras — quando isso acontece, eles aparecem direto no agendamento.",
-  },
-  {
-    q: "Onde fica e como chego?",
-    a: "Rua Fernão Dias, 308A, no Centro de Perdões, perto do CB Supermercados. O botão Abrir no Google Maps leva você até a porta.",
-  },
-  {
-    q: "O que tem na barbearia enquanto espero?",
-    a: "Ambiente climatizado, café cortesia, Wi-Fi e um espaço exclusivo de espera.",
-  },
-  {
-    q: "Posso marcar mais de um serviço de uma vez?",
-    a: "Pode. Selecione quantos quiser — o agendamento soma a duração e o valor (já aplicando o desconto automático de segunda a quarta quando você escolhe esses dias) e só mostra horários em que tudo cabe sem pressa.",
-  },
-] as const;
+];
 
+/** Exclusive animated accordion: opening one answer closes the previous one. */
 export function FaqSection() {
+  const [active, setActive] = useState<number | null>(0);
+  // Without JS every answer stays readable; the collapse only applies once hydrated.
+  const [ready, setReady] = useState(false);
+  const listRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    // classList (not className) so the reveal's .is-visible on this node is preserved.
+    listRef.current?.classList.add("faq-ready");
+    setReady(true);
+  }, []);
+
   return (
-    <section
-      id="duvidas"
-      className={`${s.section} ${s.sectionObsidian}`}
-      aria-labelledby="duvidas-heading"
-    >
-      <div className={s.container}>
-        <div className={s.faqGrid}>
-          <div className={`${s.faqSticky} ${s.reveal}`} data-reveal="">
-            <div>
-              <p className={s.eyebrow}>DÚVIDAS</p>
-              <h2 id="duvidas-heading" className={s.displayLg}>
-                Antes de reservar.
-              </h2>
-            </div>
+    <section className="fold-faq" id="faq" aria-labelledby="faq-title">
+      <div className="container faq-layout">
+        <div className="faq-sticky" data-reveal suppressHydrationWarning>
+          <span className="eyebrow">06 · DÚVIDAS DIRETAS</span>
+          <h2 className="section-h2" id="faq-title">Dúvidas diretas antes de agendar.</h2>
+        </div>
 
-            <a href="/agendar" className={`${s.cta} ${s.ctaGlass}`}>
-              <span>Ver horários livres</span>
-              <IconArrowRight width={16} height={16} />
-            </a>
-          </div>
-
-          <div className={s.faqList}>
-            {FAQ_ITEMS.map((item, idx) => (
-              <details key={item.q} className={s.faqItem} open={idx === 0}>
-                <summary className={s.faqSummary}>
-                  <span>{item.q}</span>
-                  <span className={s.faqPlus} aria-hidden="true">
-                    <IconPlus width={14} height={14} />
-                  </span>
-                </summary>
-                <p className={s.faqAnswer}>{item.a}</p>
-              </details>
-            ))}
-          </div>
+        <div
+          className="faq-list"
+          data-reveal
+          style={{ "--stagger": 1 } as CSSProperties}
+          ref={listRef}
+          suppressHydrationWarning
+        >
+          {FAQ.map((item, i) => {
+            const n = i + 1;
+            const isActive = active === i;
+            return (
+              <div className={`faq-item${isActive ? " is-active" : ""}`} key={item.q}>
+                <h3>
+                  <button
+                    type="button"
+                    className="faq-trigger"
+                    id={`faq-question-${n}`}
+                    aria-expanded={isActive}
+                    aria-controls={`faq-panel-${n}`}
+                    onClick={() => setActive(isActive ? null : i)}
+                  >
+                    <span className="faq-number" aria-hidden="true">
+                      {String(n).padStart(2, "0")}
+                    </span>
+                    <span>{item.q}</span>
+                    <span className="faq-plus" aria-hidden="true">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19" />
+                        <line x1="5" y1="12" x2="19" y2="12" />
+                      </svg>
+                    </span>
+                  </button>
+                </h3>
+                <div
+                  className="faq-panel"
+                  id={`faq-panel-${n}`}
+                  role="region"
+                  aria-labelledby={`faq-question-${n}`}
+                  inert={ready && !isActive}
+                >
+                  <div className="faq-clip">
+                    <div className="faq-body">{item.a}</div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -1,148 +1,128 @@
 "use client";
 
-/* Fold 0 Reference Note:
- * Inspiration: Hodiie Fold 0 floating glass capsule + DESIGN.md Minimal wordmark.
- * Move: Fixed pill capsule with blur(18px), max 4 links, Minha conta, single brass CTA, accessible mobile drawer.
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+/**
+ * Floating adaptive capsule of the LP v2: samples the section under the capsule
+ * (light surface → white glass, dark surface → smoked glass), drives the reading
+ * progress bar and owns the mobile drawer (Esc closes, links close it).
  */
-
-import { useEffect, useState } from "react";
-import { IconArrowRight, IconClose, IconMenu } from "./Icons";
-import s from "./landing.module.css";
-
-const NAV_LINKS = [
-  { href: "#servicos", label: "Serviços" },
-  { href: "#pacotes", label: "Pacotes" },
-  { href: "#barbeiros", label: "Barbeiros" },
-  { href: "#horarios", label: "Horários" },
-] as const;
-
 export function Header() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [overDark, setOverDark] = useState(false);
+  const headerRef = useRef<HTMLElement>(null);
+  const progressRef = useRef<HTMLDivElement>(null);
+  const menuBtnRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!menuOpen) return;
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+    const header = headerRef.current;
+    const progress = progressRef.current;
+    if (!header || !progress) return;
+    let pending = false;
+    let raf = 0;
+    const sync = () => {
+      pending = false;
+      const y = header.getBoundingClientRect().top + header.offsetHeight / 2;
+      const regions = Array.from(
+        document.querySelectorAll<HTMLElement>(".lp-v2 main > section, .lp-v2 .marquee-strip, .lp-v2 .site-footer"),
+      );
+      const region = regions.find((el) => {
+        const r = el.getBoundingClientRect();
+        return r.top <= y && r.bottom > y;
+      });
+      setOverDark(Boolean(region && region.dataset.surface !== "light"));
+      const extent = document.documentElement.scrollHeight - window.innerHeight;
+      progress.style.transform = `scaleX(${extent > 0 ? Math.min(1, window.scrollY / extent) : 0})`;
     };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [menuOpen]);
+    const queue = () => {
+      if (!pending) {
+        pending = true;
+        raf = requestAnimationFrame(sync);
+      }
+    };
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    sync();
+    return () => {
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setOpen(false);
+        menuBtnRef.current?.focus();
+      }
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
+
+  const close = useCallback(() => setOpen(false), []);
 
   return (
     <>
-      <div className={s.headerWrap}>
-        <header className={s.navCapsule} aria-label="Navegação principal">
-          <a href="#topo" className={s.brandLockup} aria-label="Minimal Barbearia — início">
-            <span className={s.brandMark}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/logo-minimal.png"
-                alt="Logo da Minimal Barbearia"
-                width={36}
-                height={36}
-              />
-            </span>
-            <span className={s.brandWordmark}>MINIMAL</span>
+      <div className="reading-progress" aria-hidden="true" ref={progressRef} />
+
+      <header className={`site-header${open || overDark ? " is-dark" : ""}`} id="top" ref={headerRef}>
+        <div className="header-capsule">
+          <a className="brand-link" href="#hero" aria-label="Minimal Barbearia — Início">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/images/logo-minimal.png" alt="Logo Minimal Barbearia" className="brand-logo" width={34} height={34} />
+            <span className="brand-wordmark">MINIMAL</span>
+            <span className="brand-sub">BARBEARIA</span>
           </a>
 
-          <nav aria-label="Seções da página">
-            <ul className={s.navList}>
-              {NAV_LINKS.map((item) => (
-                <li key={item.href}>
-                  <a href={item.href} className={s.navLink}>
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
+          <nav className="nav-links" aria-label="Navegação principal">
+            <a href="#profissionais">Profissionais</a>
+            <a href="#espaco">Espaço</a>
+            <a href="#pacotes">Pacotes</a>
+            <a href="#horarios">Horários</a>
           </nav>
 
-          <div className={s.navActions}>
-            <a href="/minha-conta" className={s.accountLink}>
-              Minha conta
-            </a>
-            <a
-              href="/agendar"
-              className={`${s.cta} ${s.ctaPillArrow} ${s.ctaSm} ${s.headerCta}`}
-              data-magnetic="true"
-            >
-              <span>Agendar horário</span>
-              <span className={`${s.ctaArrowBadge} ${s.headerArrowBadge}`} aria-hidden="true">
-                <span className={s.ctaArrowA}>
-                  <IconArrowRight width={14} height={14} />
-                </span>
-                <span className={s.ctaArrowB}>
-                  <IconArrowRight width={14} height={14} />
-                </span>
-              </span>
-            </a>
+          <div className="header-actions">
+            <Link className="nav-account" href="/minha-conta">
+              Minha Conta
+            </Link>
+            <Link className="cta cta-chrome-primary header-cta" href="/agendar">
+              <span className="cta-label-desktop">Agendar horário</span>
+              <span className="cta-label-mobile">Agendar</span>
+            </Link>
             <button
               type="button"
-              className={s.menuToggle}
-              aria-expanded={menuOpen}
-              aria-controls="mobile-nav-drawer"
-              aria-label={menuOpen ? "Fechar menu" : "Abrir menu"}
-              onClick={() => setMenuOpen((prev) => !prev)}
+              className="mobile-menu-btn"
+              id="mobile-menu-toggle"
+              ref={menuBtnRef}
+              aria-label={open ? "Fechar menu" : "Abrir menu"}
+              aria-expanded={open}
+              aria-controls="mobile-drawer"
+              onClick={() => setOpen((v) => !v)}
             >
-              {menuOpen ? <IconClose width={18} height={18} /> : <IconMenu width={18} height={18} />}
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
+                <line x1="4" y1="8" x2="20" y2="8" />
+                <line x1="4" y1="16" x2="20" y2="16" />
+              </svg>
             </button>
           </div>
-        </header>
-      </div>
-
-      {menuOpen && (
-        <div
-          className={s.mobileDrawerBackdrop}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Menu de navegação"
-          onClick={(event) => {
-            if (event.target === event.currentTarget) setMenuOpen(false);
-          }}
-        >
-          <div id="mobile-nav-drawer" className={s.mobileDrawer}>
-            <nav className={s.mobileDrawerNav} aria-label="Links do menu mobile">
-              {NAV_LINKS.map((item) => (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  className={s.mobileDrawerLink}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  <span>{item.label}</span>
-                  <IconArrowRight width={16} height={16} />
-                </a>
-              ))}
-              <a
-                href="/minha-conta"
-                className={s.mobileDrawerLink}
-                onClick={() => setMenuOpen(false)}
-              >
-                <span>Minha conta</span>
-                <IconArrowRight width={16} height={16} />
-              </a>
-            </nav>
-            <div style={{ paddingTop: 10 }}>
-              <a
-                href="/agendar"
-                className={`${s.cta} ${s.ctaPillArrow} ${s.packageCtaFull}`}
-                onClick={() => setMenuOpen(false)}
-              >
-                <span>Agendar horário</span>
-                <span className={s.ctaArrowBadge} aria-hidden="true">
-                  <span className={s.ctaArrowA}>
-                    <IconArrowRight width={15} height={15} />
-                  </span>
-                  <span className={s.ctaArrowB}>
-                    <IconArrowRight width={15} height={15} />
-                  </span>
-                </span>
-              </a>
-            </div>
-            <p className={s.mobileDrawerFooter}>Seg–Sex 08h–20h · Sáb 08h–18h</p>
-          </div>
         </div>
-      )}
+      </header>
+
+      <div className={`mobile-drawer${open ? " is-open" : ""}`} id="mobile-drawer" aria-hidden={!open} inert={!open}>
+        <a href="#profissionais" onClick={close}>Profissionais</a>
+        <a href="#antes-depois" onClick={close}>Antes e Depois</a>
+        <a href="#espaco" onClick={close}>Espaço e Avaliações</a>
+        <a href="#pacotes" onClick={close}>Pacotes 30 dias</a>
+        <a href="#horarios" onClick={close}>Localização e Horários</a>
+        <Link href="/minha-conta" onClick={close}>Minha Conta</Link>
+        <Link className="cta cta-chrome-primary drawer-cta" href="/agendar" onClick={close}>
+          Agendar horário
+        </Link>
+      </div>
     </>
   );
 }
