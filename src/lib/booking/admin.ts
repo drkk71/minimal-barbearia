@@ -97,10 +97,17 @@ export async function searchClients(actor: Actor, q: string) {
 export type BarberInput = { name: string; email: string; password: string; phone?: string | null; displayName: string; slug: string; bio?: string | null; avatarUrl?: string | null };
 export type BarberProfileUpdate = { displayName?: string; bio?: string | null; avatarUrl?: string | null; isActive?: boolean; sortOrder?: number };
 
+/** Keep persisted OAuth credentials inside the server, including in mutation responses. */
+function withoutGoogleTokens<T extends { googleAccessToken: string | null; googleRefreshToken: string | null }>(profile: T) {
+  const { googleAccessToken, googleRefreshToken, ...safeProfile } = profile;
+  return safeProfile;
+}
+
 export async function listTeam(actor: Actor) {
   assertAdmin(actor);
-  return prisma.barberProfile.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+  const team = await prisma.barberProfile.findMany({ orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
     include: { user: { select: { id: true, name: true, email: true, phone: true, role: true } }, workingHours: { orderBy: { dayOfWeek: "asc" } } } });
+  return team.map(withoutGoogleTokens);
 }
 
 /** Hires a barber: BARBER user + active profile + default weekly schedule (Mon–Fri 08–20, Sat 08–18, Sun off). */
@@ -110,17 +117,19 @@ export async function createBarber(actor: Actor, input: BarberInput) {
   return prisma.$transaction(async (tx) => {
     const sortOrder = (await tx.barberProfile.count());
     const user = await tx.user.create({ data: { name: input.name, email: input.email.trim().toLowerCase(), phone: input.phone ?? null, role: "BARBER", passwordHash } });
-    return tx.barberProfile.create({
+    const profile = await tx.barberProfile.create({
       data: { userId: user.id, displayName: input.displayName, slug: input.slug, bio: input.bio ?? null, avatarUrl: input.avatarUrl ?? null, sortOrder,
         workingHours: { create: Array.from({ length: 7 }, (_, dayOfWeek) => ({ dayOfWeek, startTime: "08:00",
           endTime: dayOfWeek === 6 ? "18:00" : "20:00", isDayOff: dayOfWeek === 0 })) } },
       include: { user: { select: { id: true, name: true, email: true, role: true } }, workingHours: true },
     });
+    return withoutGoogleTokens(profile);
   }, TX_OPTIONS).catch(notFoundOnP2025("Barbeiro"));
 }
 export async function updateBarberProfile(actor: Actor, barberId: string, input: BarberProfileUpdate) {
   assertAdmin(actor);
-  return prisma.barberProfile.update({ where: { id: barberId }, data: input }).catch(notFoundOnP2025("Barbeiro"));
+  const profile = await prisma.barberProfile.update({ where: { id: barberId }, data: input }).catch(notFoundOnP2025("Barbeiro"));
+  return withoutGoogleTokens(profile);
 }
 
 // ---------- settings ----------
