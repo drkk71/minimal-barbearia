@@ -79,6 +79,13 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 model BarberProfile {
+  googleCalendarConnected Boolean @default(false)
+  googleCalendarEmail String?
+  googleCalendarId String?
+  googleAccessToken String?
+  googleRefreshToken String?
+  googleTokenExpiresAt DateTime?
+  googleCalendarSyncError String?
   id String @id @default(cuid())
   userId String @unique
   displayName String
@@ -201,6 +208,7 @@ model PackageUsageLog {
   @@index([appointmentId])
 }
 model Appointment {
+  googleEventId String?
   id String @id @default(cuid())
   clientId String?
   guestName String?
