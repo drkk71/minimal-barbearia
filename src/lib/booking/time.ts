@@ -7,6 +7,8 @@ import { BookingError } from "./errors";
 export const SHOP_TIMEZONE = "America/Sao_Paulo";
 export const MINUTE_MS = 60_000;
 export const DAY_MS = 86_400_000;
+/** Furthest a booking (create, reschedule or availability lookup) may reach into the future. */
+export const MAX_BOOKING_HORIZON_DAYS = 90;
 
 const DATE_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const TIME_RE = /^(?:([01]\d|2[0-3]):([0-5]\d)|24:00)$/;
@@ -118,6 +120,28 @@ export function assertBookableStart(startAt: Date, now: Date, leadMinutes: numbe
   if (startAt.getTime() <= now.getTime()) throw new BookingError("PAST_TIME", "Não é possível agendar no passado.");
   if (!isBookableStart(startAt.getTime(), now.getTime(), leadMinutes))
     throw new BookingError("BOOKING_TOO_SOON", `Agendamentos exigem ${leadMinutes} min de antecedência.`);
+}
+
+/** Latest instant (exclusive of anything after it) a slot may start: `now` + MAX_BOOKING_HORIZON_DAYS. */
+export function bookingHorizonEnd(now: Date | number) {
+  return (typeof now === "number" ? now : now.getTime()) + MAX_BOOKING_HORIZON_DAYS * DAY_MS;
+}
+
+export function isWithinBookingHorizon(startAt: number, now: number) {
+  return startAt <= bookingHorizonEnd(now);
+}
+
+const horizonMessage = `Agendamentos só podem ser feitos com até ${MAX_BOOKING_HORIZON_DAYS} dias de antecedência.`;
+
+/** Server-side ceiling for create/reschedule: never trust the client to cap how far ahead it books. */
+export function assertWithinBookingHorizon(startAt: Date, now: Date) {
+  if (!isWithinBookingHorizon(startAt.getTime(), now.getTime())) throw new BookingError("BEYOND_BOOKING_HORIZON", horizonMessage);
+}
+
+/** Availability lookups: a local date after (today in `timeZone`) + MAX_BOOKING_HORIZON_DAYS is rejected to stop far-future scans. */
+export function assertDateWithinBookingHorizon(date: string, now: Date, timeZone = SHOP_TIMEZONE) {
+  assertDate(date);
+  if (date > addDays(utcToZoned(now, timeZone).date, MAX_BOOKING_HORIZON_DAYS)) throw new BookingError("BEYOND_BOOKING_HORIZON", horizonMessage);
 }
 
 export function assertCancellable(startAt: Date, now: Date, cancelLeadMinutes: number) {

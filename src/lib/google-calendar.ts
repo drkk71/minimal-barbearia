@@ -2,7 +2,19 @@ import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, 
 import type { BarberProfile } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 
-const secret = () => process.env.AUTH_SECRET || "minimal-local-dev-secret";
+const DEV_FALLBACK_SECRET = "minimal-local-dev-secret";
+/**
+ * Key material for token encryption and OAuth state signing. Production must define AUTH_SECRET:
+ * a fixed fallback there would let anyone who reads this repository decrypt stored Google tokens.
+ */
+export function calendarSecret() {
+  const value = process.env.AUTH_SECRET;
+  if (value && value.trim()) return value;
+  if (process.env.NODE_ENV === "production")
+    throw new Error("AUTH_SECRET ausente: defina AUTH_SECRET em produção para proteger os tokens do Google Agenda.");
+  return DEV_FALLBACK_SECRET;
+}
+const secret = calendarSecret;
 const key = () => createHash("sha256").update(secret()).digest();
 export const isGoogleCalendarConfigured = () => Boolean(process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET);
 export function encryptToken(token: string) {

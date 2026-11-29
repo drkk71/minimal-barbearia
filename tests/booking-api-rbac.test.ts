@@ -43,13 +43,17 @@ const call = async (handler: unknown, request: Request, context: Ctx = noCtx) =>
 let ctx: Awaited<ReturnType<typeof seedActors>>;
 let client: Awaited<ReturnType<typeof createClient>>;
 let stranger: Awaited<ReturnType<typeof createClient>>;
+// Route handlers read the real clock: pin only `Date` (timers stay real) inside the 90-day booking
+// horizon of the 2099-06 slots below, so the server-side horizon check applies exactly as in production.
+const CLOCK = new Date("2099-05-15T12:00:00Z");
 beforeAll(async () => {
+  vi.useFakeTimers({ toFake: ["Date"], now: CLOCK });
   await cleanupTestData();
   ctx = await seedActors();
   [client, stranger] = await Promise.all([createClient("api-client"), createClient("api-stranger")]);
 });
 beforeEach(() => mockAuth.mockReset());
-afterAll(async () => { await cleanupTestData(); await prisma.$disconnect(); });
+afterAll(async () => { await cleanupTestData(); await prisma.$disconnect(); vi.useRealTimers(); });
 
 describe("public booking endpoints (no login barrier before choosing)", () => {
   it("GET /api/services and /api/availability work anonymously", async () => {

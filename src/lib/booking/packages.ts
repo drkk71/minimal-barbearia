@@ -96,6 +96,7 @@ export async function activateClientPackage(actor: Actor, input: { clientId: str
       tx.package.findUnique({ where: { id: input.packageId } }),
     ]);
     if (!client) throw new BookingError("NOT_FOUND", "Cliente não encontrado.");
+    if (client.role !== "CLIENT") throw new BookingError("INVALID_INPUT", "Pacotes só podem ser ativados para clientes.");
     if (!pkg || !pkg.isActive) throw new BookingError("NOT_FOUND", "Pacote não encontrado ou inativo.");
     return tx.clientPackage.create({
       data: { clientId: client.id, packageId: pkg.id, remainingCredits: pkg.totalCredits, totalCredits: pkg.totalCredits,

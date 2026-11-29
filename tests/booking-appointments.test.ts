@@ -5,7 +5,8 @@ import { cancelAppointment, canTransition, createAppointment, rescheduleAppointm
 import { isOverlapViolation } from "../src/lib/booking/errors";
 import { at, cleanupTestData, createClient, seedActors, serviceIds, settled } from "./helpers/fixtures";
 
-const NOW = new Date("2099-01-01T00:00:00Z");
+// Within MAX_BOOKING_HORIZON_DAYS (90) of every 2099-04 slot booked below.
+const NOW = new Date("2099-04-01T00:00:00Z");
 let ctx: Awaited<ReturnType<typeof seedActors>>;
 beforeAll(async () => { await cleanupTestData(); ctx = await seedActors(); });
 afterAll(async () => { await cleanupTestData(); await prisma.$disconnect(); });

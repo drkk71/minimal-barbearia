@@ -143,12 +143,13 @@ describe("packages — activation, atomic consumption, refund, expiry and audit 
 
   it("blocks expired packages (EXPIRED), other clients' packages and incompatible services", async () => {
     const [owner, other] = await Promise.all([createClient("pkg-owner"), createClient("pkg-other")]);
-    const past = new Date(Date.now() - 60 * DAY_MS);
+    // Activated 60 days before NOW with 30-day validity → expired at NOW (the booking stays inside the 90-day horizon).
+    const past = new Date(NOW.getTime() - 60 * DAY_MS);
     const expired = await activateClientPackage(ctx.admin, { clientId: owner.user.id, packageId: await packageId("Pacote 4 Cortes") }, past);
     const [corte, barba] = await serviceIds("Corte", "Barba");
-    await expect(createAppointment(owner.actor, { barberId: ctx.thiago.id, serviceIds: [corte], startAt: at("2099-01-07", "08:00"), clientPackageId: expired.id }))
+    await expect(createAppointment(owner.actor, { barberId: ctx.thiago.id, serviceIds: [corte], startAt: at("2099-01-07", "08:00"), clientPackageId: expired.id }, NOW))
       .rejects.toMatchObject({ code: "PACKAGE_EXPIRED" });
-    expect((await listClientPackages(owner.user.id)).find((p) => p.id === expired.id)?.status).toBe("EXPIRED");
+    expect((await listClientPackages(owner.user.id, NOW)).find((p) => p.id === expired.id)?.status).toBe("EXPIRED");
 
     const barbas = await activateClientPackage(ctx.admin, { clientId: owner.user.id, packageId: await packageId("Pacote 4 Barbas") }, NOW);
     await expect(createAppointment(other.actor, { barberId: ctx.thiago.id, serviceIds: [barba], startAt: at("2099-01-07", "09:00"), clientPackageId: barbas.id }, NOW))

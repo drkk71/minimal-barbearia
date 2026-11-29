@@ -5,7 +5,7 @@ vi.mock("next/server", async (original) => ({ ...await original<typeof import("n
 const session = vi.hoisted(() => ({ auth: vi.fn() }));
 vi.mock("@/auth", () => session);
 vi.mock("@/lib/prisma", () => ({ prisma: db }));
-import { encryptToken, decryptToken, signOAuthState, verifyOAuthState, formatAppointmentEventPayload, syncAppointmentCreated, syncAppointmentRescheduled, syncAppointmentCancelled, syncBarberUpcomingAppointments } from "@/lib/google-calendar";
+import { calendarSecret, encryptToken, decryptToken, signOAuthState, verifyOAuthState, formatAppointmentEventPayload, syncAppointmentCreated, syncAppointmentRescheduled, syncAppointmentCancelled, syncBarberUpcomingAppointments } from "@/lib/google-calendar";
 import { GET as status } from "@/app/api/google-calendar/status/route";
 import { GET as connect } from "@/app/api/google-calendar/connect/route";
 import { GET as callback } from "@/app/api/google-calendar/callback/route";
@@ -158,5 +158,30 @@ describe("OAuth access control", () => {
     expect(await response.json()).toEqual({ ok: true });
     expect(db.barberProfile.update.mock.calls[0][0].data).toMatchObject({ googleCalendarConnected: false, googleAccessToken: null, googleRefreshToken: null });
     expect(db.appointment.updateMany).toHaveBeenCalledWith({ where: { barberId: "b1" }, data: { googleEventId: null } });
+  });
+});
+describe("AUTH_SECRET is mandatory in production", () => {
+  it("throws an explicit error in production when AUTH_SECRET is missing, empty or blank — no fixed fallback", () => {
+    vi.stubEnv("NODE_ENV", "production");
+    for (const value of [undefined, "", "   "]) {
+      vi.stubEnv("AUTH_SECRET", value);
+      expect(() => calendarSecret()).toThrow(/AUTH_SECRET/);
+      expect(() => encryptToken("private-token")).toThrow(/AUTH_SECRET/);
+      expect(() => signOAuthState({ barberId: "b1", userId: "u1" })).toThrow(/AUTH_SECRET/);
+      expect(verifyOAuthState("a.b")).toBeNull();
+    }
+  });
+  it("uses the configured AUTH_SECRET in production and keys depend on it", () => {
+    vi.stubEnv("NODE_ENV", "production"); vi.stubEnv("AUTH_SECRET", "prod-secret-A");
+    expect(calendarSecret()).toBe("prod-secret-A");
+    const token = encryptToken("private-token");
+    expect(decryptToken(token)).toBe("private-token");
+    vi.stubEnv("AUTH_SECRET", "prod-secret-B");
+    expect(() => decryptToken(token)).toThrow(); // a different secret cannot read the token
+  });
+  it("keeps the local fallback only outside production", () => {
+    vi.stubEnv("NODE_ENV", "development"); vi.stubEnv("AUTH_SECRET", undefined);
+    expect(calendarSecret()).toBe("minimal-local-dev-secret");
+    expect(decryptToken(encryptToken("t"))).toBe("t");
   });
 });

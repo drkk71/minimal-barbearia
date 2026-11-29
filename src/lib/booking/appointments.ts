@@ -5,7 +5,7 @@ import { assertCanManageBarber, getOwnBarberId, getShopSettings, isStaff, TX_OPT
 import { BookingError, isOverlapViolation } from "./errors";
 import { assertPackageValidForReschedule, consumeLockedPackage, lockUsablePackage, refundAppointmentCredit } from "./packages";
 import { quoteServices } from "./pricing";
-import { assertBookableStart, assertCancellable, MINUTE_MS } from "./time";
+import { assertBookableStart, assertCancellable, assertWithinBookingHorizon, MINUTE_MS } from "./time";
 
 export type CreateAppointmentInput = {
   barberId: string | "any";
@@ -80,12 +80,17 @@ export async function createAppointment(actor: Actor, input: CreateAppointmentIn
 
   return withOverlapGuard(() => prisma.$transaction(async (tx) => {
     const settings = await getShopSettings(tx);
-    if (clientId && clientId !== actor.id && !(await tx.user.findUnique({ where: { id: clientId }, select: { id: true } })))
-      throw new BookingError("NOT_FOUND", "Cliente não encontrado.");
+    if (clientId && actor.role !== "CLIENT") {
+      // Staff booking for a registered client: the recipient must exist AND be a CLIENT (never ADMIN/BARBER).
+      const recipient = await tx.user.findUnique({ where: { id: clientId }, select: { id: true, role: true } });
+      if (!recipient) throw new BookingError("NOT_FOUND", "Cliente não encontrado.");
+      if (recipient.role !== "CLIENT") throw new BookingError("INVALID_INPUT", "O agendamento só pode ser feito para um cliente.");
+    }
     const quote = await quoteServices(tx, input.serviceIds, input.startAt, now);
     const startAt = input.startAt;
     const endAt = new Date(startAt.getTime() + quote.totalDurationMinutes * MINUTE_MS);
     assertBookableStart(startAt, now, settings.minBookingLeadMinutes);
+    assertWithinBookingHorizon(startAt, now);
 
     const candidates = await candidateBarbers(tx, actor, input.barberId);
     const locked = await lockBarbers(tx, candidates.map((c) => c.id));
@@ -135,6 +140,7 @@ export async function rescheduleAppointment(actor: Actor, appointmentId: string,
     if (current.status !== "CONFIRMED") throw new BookingError("INVALID_TRANSITION", "Só agendamentos confirmados podem ser remarcados.");
     if (actor.role === "CLIENT") assertCancellable(current.startAt, now, settings.minCancelLeadMinutes);
     assertBookableStart(input.startAt, now, settings.minBookingLeadMinutes);
+    assertWithinBookingHorizon(input.startAt, now);
 
     const target = input.barberId ?? current.barberId;
     const candidates = await candidateBarbers(tx, actor, target);

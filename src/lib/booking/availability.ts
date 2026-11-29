@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { ACTIVE_APPOINTMENT_STATUSES, getShopSettings, resolveBarber, type Db } from "./context";
 import { BookingError } from "./errors";
-import { dbDate, dayOfWeek, isBookableStart, localDayRange, utcToZoned, zonedToUtc, MINUTE_MS } from "./time";
+import { assertDateWithinBookingHorizon, dbDate, dayOfWeek, isBookableStart, isWithinBookingHorizon, localDayRange, utcToZoned, zonedToUtc, MINUTE_MS } from "./time";
 
 /** Half-open interval [start, end) in epoch milliseconds. */
 export type Interval = { start: number; end: number };
@@ -96,7 +96,8 @@ export function computeSlots(day: DayInputs, opts: { durationMinutes: number; in
   const slots: number[] = [];
   for (const seg of gridSegments(day))
     for (let t = seg.start; t + duration <= seg.end; t += step)
-      if (isBookableStart(t, opts.now.getTime(), opts.leadMinutes) && containsRange(free, t, t + duration)) slots.push(t);
+      if (isBookableStart(t, opts.now.getTime(), opts.leadMinutes) && isWithinBookingHorizon(t, opts.now.getTime())
+        && containsRange(free, t, t + duration)) slots.push(t);
   return slots;
 }
 
@@ -142,6 +143,7 @@ export async function getAvailability(query: AvailabilityQuery, db: Db = prisma)
     throw new BookingError("INVALID_INPUT", "Duração inválida.");
   const settings = await getShopSettings(db);
   const now = query.now ?? new Date();
+  assertDateWithinBookingHorizon(query.date, now, settings.timezone);
   const barbers = query.barber === "any"
     ? await db.barberProfile.findMany({ where: { isActive: true }, orderBy: [{ sortOrder: "asc" }, { id: "asc" }] })
     : [await resolveBarber(db, query.barber)].filter((b) => b.isActive);
