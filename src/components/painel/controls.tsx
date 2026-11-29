@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import s from "./panel.module.css";
 export type Values = Record<string, string | number | boolean | null>;
 export type Option = { value: string; label: string };
@@ -30,6 +30,15 @@ export function Editor({ title, fields, initial = {}, submit = "Salvar alteraç�
 export function Modal({ title, children }: { title: string; children: (close: () => void) => ReactNode }) {
   const dialog = useRef<HTMLDialogElement>(null);
   return <><Button className={s.primary} onClick={() => dialog.current?.showModal()}>{title}</Button><dialog className={s.dialog} ref={dialog} aria-label={title}><h2>{title}</h2>{children(() => dialog.current?.close())}<div className={s.actions}><Button onClick={() => dialog.current?.close()}>Fechar</Button></div></dialog></>;
+}
+/** Controlled rounded modal (bottom-sheet under 768px). Content mounts only while open, so forms start fresh. */
+export function Sheet({ open, title, onClose, children, eyebrow }: { open: boolean; title: string; onClose: () => void; children: ReactNode; eyebrow?: string }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => { const d = dialog.current; if (!d) return; if (open && !d.open) d.showModal(); else if (!open && d.open) d.close(); }, [open]);
+  return <dialog className={s.dialog} ref={dialog} aria-label={title} onClose={onClose} onClick={e => {
+    if (e.target !== e.currentTarget) return; const r = e.currentTarget.getBoundingClientRect();
+    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) e.currentTarget.close(); // backdrop only
+  }}>{open && <><span className={s.grabber} aria-hidden /><div className={s.sheetHead}><div>{eyebrow && <p className={s.eyebrow}>{eyebrow}</p>}<h2>{title}</h2></div><Button className={s.close} aria-label="Fechar" onClick={() => dialog.current?.close()}>✕</Button></div>{children}</>}</dialog>;
 }
 export const text = (key: string, label: string, required = true): Field => ({ key, label, required });
 export const num = (key: string, label: string, min = 0, max = 100000, step = "1"): Field => ({ key, label, type: "number", required: true, min, max, step });
