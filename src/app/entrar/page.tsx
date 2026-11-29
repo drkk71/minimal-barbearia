@@ -2,6 +2,7 @@ import { auth, isGoogleAuthConfigured } from "@/auth";
 import { redirect } from "next/navigation";
 import { ConversionShell } from "@/components/booking/ConversionShell";
 import { LoginCard } from "@/components/booking/LoginCard";
+import { postLoginTarget } from "@/components/booking/client-api";
 import b from "@/components/booking/booking.module.css";
 import s from "@/components/booking/conversion.module.css";
 
@@ -12,7 +13,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const explicit = !!params.callbackUrl && /^\/(?:agendar|minha-conta|painel)(?:\?[^\\\r\n]*)?$/.test(params.callbackUrl);
   const callbackUrl = explicit ? params.callbackUrl! : "/minha-conta";
   const user = (await auth())?.user;
-  if (user) redirect(explicit ? callbackUrl : user.role === "CLIENT" ? "/minha-conta" : "/painel");
+  if (user) redirect(postLoginTarget(user.role, explicit ? callbackUrl : ""));
   return <ConversionShell accountHref="/agendar" accountLabel="Agendar">
     <section className={s.hero}>
       <p className={b.eyebrow}>Sua conta · Minimal Barbearia</p>

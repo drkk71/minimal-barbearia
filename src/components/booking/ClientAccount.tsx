@@ -15,7 +15,7 @@ const statusLabels: Record<string, string> = { ACTIVE: "Ativo", EXPIRED: "Expira
 const TABS = ["Próximos", "Meus Pacotes", "Histórico"] as const;
 type Tab = (typeof TABS)[number];
 
-export function ClientAccount({ name, userId }: { name: string; userId: string }) {
+export function ClientAccount({ name, userId, staff = false }: { name: string; userId: string; staff?: boolean }) {
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [packages, setPackages] = useState<ClientPackage[]>([]);
   const [tab, setTab] = useState<Tab>("Próximos");
@@ -71,6 +71,7 @@ export function ClientAccount({ name, userId }: { name: string; userId: string }
       <p className={s.lead}>Seus próximos cuidados e créditos, em um só lugar.</p>
       <div className={s.heroActions}>
         <a href="/agendar" className={b.primary}>Agendar horário</a>
+        {staff && <a href="/painel" className={b.primary}>Abrir Painel</a>}
         <button type="button" className={s.ghostLink} onClick={() => signOut({ callbackUrl: "/entrar" })}>Sair da conta</button>
       </div>
     </section>

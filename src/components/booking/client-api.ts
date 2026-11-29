@@ -30,4 +30,9 @@ export async function currentUser(): Promise<SessionUser | null> {
 }
 /** Where the "Minha Conta" button leads for this visitor. */
 export const accountHref = (user?: SessionUser | null) => !user ? "/entrar" : user.role === "CLIENT" ? "/minha-conta" : "/painel";
-export const firstName = (name?: string | null) => name?.trim().split(/\s+/)[0] ?? "";
+/** Where to land after login: staff (ADMIN/BARBER) with no target, "/" or "/minha-conta" go to the panel; explicit targets are kept. */
+export const postLoginTarget = (role: Role, target?: string | null) => {
+  const generic = !target || target === "/" || target === "/minha-conta";
+  return generic ? (role === "CLIENT" ? "/minha-conta" : "/painel") : target;
+};
+export const firstName =(name?: string | null) => name?.trim().split(/\s+/)[0] ?? "";
