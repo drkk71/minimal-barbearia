@@ -2,6 +2,8 @@
 
 Sistema de agendamento e site institucional para a Minimal Barbearia, em Perdões (MG). Reúne a página de apresentação, a marcação de horários pelo cliente, a área "Minha conta" e um painel de gestão para o dono e os barbeiros.
 
+Site publicado: https://minimal-barbearia.vercel.app
+
 ![Página inicial da Minimal Barbearia](docs/landing.png)
 
 ## O que o projeto faz
