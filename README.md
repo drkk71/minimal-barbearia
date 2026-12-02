@@ -4,7 +4,7 @@ Sistema de agendamento e site institucional para a Minimal Barbearia, em Perdõe
 
 Site publicado: https://minimal-barbearia.vercel.app
 
-![Página inicial da Minimal Barbearia](docs/landing.png)
+![Página inicial da Minimal Barbearia](docs/landing_minimal-barbearia.jpg)
 
 ## O que o projeto faz
 
