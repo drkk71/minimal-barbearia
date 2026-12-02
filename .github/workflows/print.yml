@@ -15,7 +15,8 @@ jobs:
         run: |
           mkdir -p docs
           google-chrome --headless=new --no-sandbox --hide-scrollbars --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --window-size=1280,800 --virtual-time-budget=20000 --screenshot=/tmp/shot.png https://minimal-barbearia.vercel.app/
-          convert /tmp/shot.png -quality 85 docs/landing_minimal-barbearia.jpg
+          python3 -m pip install --quiet pillow
+          python3 -c "from PIL import Image; Image.open('/tmp/shot.png').convert('RGB').save('docs/landing_minimal-barbearia.jpg', quality=85)"
       - name: Grava a imagem no repositorio
         run: |
           git config user.name "drkk71"
