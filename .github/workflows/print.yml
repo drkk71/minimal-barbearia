@@ -1,0 +1,25 @@
+name: print
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/print.yml
+permissions:
+  contents: write
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tira o print da pagina publicada
+        run: |
+          mkdir -p docs
+          google-chrome --headless=new --no-sandbox --hide-scrollbars --use-gl=angle --use-angle=swiftshader --enable-unsafe-swiftshader --ignore-gpu-blocklist --window-size=1280,800 --virtual-time-budget=20000 --screenshot=/tmp/shot.png https://minimal-barbearia.vercel.app/
+          convert /tmp/shot.png -quality 85 docs/landing_minimal-barbearia.jpg
+      - name: Grava a imagem no repositorio
+        run: |
+          git config user.name "drkk71"
+          git config user.email "drkk71@users.noreply.github.com"
+          git add docs
+          git commit -m "Adiciona imagem da pagina inicial"
+          git push
